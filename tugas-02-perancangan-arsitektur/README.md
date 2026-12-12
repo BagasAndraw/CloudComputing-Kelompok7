@@ -121,3 +121,41 @@ flowchart TB
 - Panggilan sinkron memakai perlindungan dari Tugas 1: timeout, retry berbackoff untuk operasi idempotent, dan circuit breaker.
 
 ---
+
+## 3. Skenario Komunikasi End-to-End
+
+Berikut alur satu pesanan dari pelanggan membuka katalog sampai status penugasan kurir tercatat. Komunikasi sinkron memakai request-response dan menunggu jawaban untuk melanjutkan langkah checkout. Komunikasi asinkron memakai event melalui Message Broker; penerbit tidak menunggu semua subscriber menyelesaikan pekerjaannya.
+
+### Urutan satu pesanan
+
+1. **Melihat katalog.** Aplikasi Pelanggan meminta menu melalui API Gateway. Gateway meneruskan permintaan ke Service Katalog Resto. Katalog mengembalikan daftar menu dan harga melalui respons sinkron yang diteruskan kembali ke aplikasi.
+2. **Mengirim pesanan.** Setelah pelanggan memilih menu, aplikasi mengirim permintaan pembuatan pesanan melalui API Gateway ke Service Pesanan. Pesanan meminta Service Katalog Resto memvalidasi menu dan harga. Katalog mengembalikan hasil validasi; jika tidak valid, Pesanan mengembalikan kegagalan checkout dan tidak meneruskan pesanan ke pembayaran.
+3. **Memproses pembayaran.** Jika validasi berhasil, Service Pesanan meminta Service Pembayaran memproses pembayaran. Pembayaran menghubungi Payment Gateway Eksternal dan menunggu status transaksi. Status itu dikembalikan ke Pesanan melalui respons sinkron. Jika pembayaran ditolak, Pesanan mengembalikan hasil gagal kepada pelanggan dan tidak menerbitkan `OrderPaid`.
+4. **Menerbitkan pesanan yang sudah dibayar.** Setelah menerima status pembayaran berhasil, Service Pesanan menerbitkan event `OrderPaid` ke Message Broker. Broker mengirim event kepada subscriber Service Katalog Resto dan Service Kurir dan Notifikasi. Service Pesanan tidak menunggu kedua subscriber itu selesai memproses event sebelum melanjutkan respons checkout melalui API Gateway kepada aplikasi pelanggan.
+5. **Menindaklanjuti event.** Service Katalog Resto mengurangi stok berdasarkan `OrderPaid`. Service Kurir dan Notifikasi memberi tahu Aplikasi Resto tentang pesanan baru, menentukan kurir, lalu mengirim tugas antar ke Aplikasi Kurir.
+6. **Mencatat penugasan kurir.** Setelah kurir ditentukan, Service Kurir dan Notifikasi menerbitkan `CourierAssigned` ke Message Broker. Broker mengirimkannya ke Service Pesanan, yang memperbarui status pesanan. Dengan demikian, status penugasan tercatat di layanan yang mengelola pesanan; diagram tidak menggambarkan push status langsung ke Aplikasi Pelanggan.
+
+### Komunikasi sinkron (request-response)
+
+| Pengirim → penerima | Tujuan request | Respons yang diharapkan | Mengapa sinkron |
+|---|---|---|---|
+| Aplikasi Pelanggan → API Gateway → Service Katalog Resto | Meminta daftar menu dan harga | Data katalog untuk ditampilkan | Pelanggan perlu hasil untuk memilih menu. |
+| Aplikasi Pelanggan → API Gateway → Service Pesanan | Membuat pesanan dan memperoleh hasil checkout | Hasil validasi, status pembayaran, dan hasil checkout | Aplikasi perlu mengetahui apakah checkout berhasil atau gagal. |
+| Service Pesanan → Service Katalog Resto | Memvalidasi menu dan harga pada pesanan | Hasil valid/tidak valid | Pesanan perlu hasil validasi sebelum meminta pembayaran. |
+| Service Pesanan → Service Pembayaran | Meminta pemrosesan pembayaran | Status pembayaran berhasil atau ditolak | Pada rancangan ini, hasil pembayaran menentukan apakah Pesanan menerbitkan `OrderPaid`. |
+| Service Pembayaran → Payment Gateway Eksternal | Memproses transaksi pembayaran | Status transaksi dari gateway | Service Pembayaran memerlukan hasil transaksi untuk menjawab Service Pesanan. |
+
+Respons pada panggilan-panggilan ini kembali melalui jalur request yang sama. API Gateway meneruskan hasil checkout dari Service Pesanan ke aplikasi; pelanggan tidak perlu menunggu subscriber event menyelesaikan pekerjaan lanjutan.
+
+### Komunikasi asinkron (Publish-Subscribe)
+
+| Event | Penerbit | Broker dan subscriber | Tindakan subscriber |
+|---|---|---|---|
+| `OrderPaid` | Service Pesanan | Message Broker mengirim event ke Service Katalog Resto dan Service Kurir dan Notifikasi | Katalog mengurangi stok; Kurir dan Notifikasi memberi tahu resto dan menugaskan kurir. |
+| `CourierAssigned` | Service Kurir dan Notifikasi | Message Broker mengirim event ke Service Pesanan | Pesanan memperbarui status penugasan kurir. |
+
+Penerbit mengirim event ke Message Broker, bukan membuat panggilan request-response ke setiap subscriber. Setelah broker menerima event, penerbit dapat melanjutkan tanpa menunggu semua subscriber memprosesnya. Sesuai catatan desain di atas, broker menyimpan event secara durable ketika subscriber sedang di-deploy ulang agar dapat diproses setelah subscriber kembali aktif. Karena itu, event yang telah diterbitkan tidak berarti semua tindak lanjut langsung selesai saat pelanggan menerima respons checkout.
+
+**Batas penanganan kegagalan pada rancangan ini:** validasi katalog yang gagal menghentikan checkout sebelum pembayaran; pembayaran yang ditolak tidak menghasilkan `OrderPaid`. Jika subscriber sedang tidak aktif, event yang sudah diterima broker menunggu pemrosesan saat subscriber aktif kembali. README belum menetapkan perilaku ketika broker gagal menerima event, maupun retry atau dead-letter queue untuk subscriber; mekanisme tersebut tidak diasumsikan dalam skenario ini.
+
+---
