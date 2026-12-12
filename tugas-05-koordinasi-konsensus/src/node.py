@@ -141,11 +141,21 @@ class Node:
 
     def declare_leader(self):
         """Node ini menyatakan dirinya leader dan memberi tahu semua node lain."""
-        # TODO 3: set self.leader_id = self.node_id, lalu kirim "COORDINATOR"
-        # ke SEMUA peer (bukan cuma yang lebih tinggi).
+        # Jangan menimpa koordinator ber-ID lebih tinggi yang sudah diketahui,
+        # atau mengulang broadcast jika fungsi ini terpanggil lagi.
         with self.lock:
+            if self.leader_id == self.node_id:
+                return
+            if self.leader_id is not None and self.leader_id > self.node_id:
+                return
             self.leader_id = self.node_id
-        print(f"[Node {self.node_id}] TODO: broadcast COORDINATOR, saya jadi leader")
+
+        print(f"[Node {self.node_id}] Menjadi leader")
+        for peer_id, peer_port in sorted(self.peers.items()):
+            if peer_id == self.node_id:
+                continue
+            if not self.send_message(peer_port, "COORDINATOR"):
+                print(f"[Node {self.node_id}] COORDINATOR tidak terkirim ke node {peer_id} (tidak terjangkau)")
 
     def monitor_leader(self):
         """Loop periodik: cek apakah leader masih hidup, trigger election jika mati."""
