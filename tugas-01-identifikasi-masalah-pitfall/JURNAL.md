@@ -11,6 +11,7 @@
 - ...
 
 ## Review Silang
+- 2026-12-13 — Atas permintaan Bagas Dwi Andra (103072400144), Codex meninjau Pitfall 3 karya Brian. Bukti, alasan, mekanisme beban, dan dampak sudah sesuai skenario. Solusi belum membedakan pemisahan proses dari penambahan kapasitas server. Codex memperjelas kapan pekerja notifikasi perlu dipisah atau dipindahkan serta risiko kurir terlambat menerima informasi penjemputan.
 - [Nama] mengomentari analisis [Nama lain]: ...
 
 ## Log Penggunaan AI (Level 2)
@@ -21,3 +22,4 @@
 |---|---|---|---|---|
 | 2026-12-13 | ChatGPT | Mengerjakan Pitfall 1 FoodGo, memasukkannya ke README, mencatat penggunaan AI, dan memeriksa hasil sesuai instruksi tugas. | AI menyusun analisis berdasarkan bukti asumsi jaringan selalu reliabel dan tidak adanya penanganan kegagalan pada pemanggilan pembayaran; solusi yang disarankan mencakup retry terbatas, backoff, jitter, dan idempotensi. | Atas permintaan pengguna, AI menyusun dan memasukkan teks analisis. Pengguna menyatakan dosen telah mengizinkan AI secara bebas; tidak ada diskusi atau review manusia yang tercatat dalam sesi ini, sehingga isi perlu ditinjau Aria. |
 | 2026-12-13 | ChatGPT | Membaca instruksi repository, menyusun dan memasukkan analisis Pitfall 3 Scalability Bottleneck ke README, serta memeriksa perubahan. | AI mengaitkan batas kapasitas satu proses monolitik dengan persaingan sumber daya saat trafik naik; usulan konsep berupa pemisahan proses bertahap dan penskalaan instans per layanan, beserta trade-off operasional dan kompleksitas komunikasi/data. | Atas permintaan pengguna yang menyatakan dosen mengizinkan penggunaan AI secara bebas, AI menulis dan memasukkan teks analisis langsung. Belum ada pengolahan ulang, diskusi, atau review manusia yang tercatat dalam sesi ini. Aturan tertulis Level 2 dan larangan AI di repository tetap tidak diubah. |
+| 2026-12-13 | Codex | Bagas meminta review enam kriteria Pitfall 3, penyempurnaan solusi dan trade-off untuk tim kecil, pencatatan jurnal, dan pemeriksaan Git. | Ukur beban sebelum memisahkan proses dan pantau usia tugas tertua untuk mendeteksi keterlambatan notifikasi. | Codex meninjau dan menyunting langsung solusi, trade-off, dan jurnal berdasarkan catatan izin AI pada sesi sebelumnya. Belum ada review manusia yang tercatat dalam sesi ini. |

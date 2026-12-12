@@ -86,10 +86,10 @@ Kapasitas satu proses dan satu server menjadi batas bagi seluruh fungsi FoodGo. 
 Lonjakan permintaan pesanan meningkatkan pekerjaan di proses yang sama, sementara pembayaran dan pengiriman notifikasi juga memakai sumber daya server tersebut. Antrean kerja menumpuk dan waktu respons naik; setelah kapasitas server tercapai, sebagian permintaan melambat atau gagal. Karena seluruh modul berada pada satu proses, beban tinggi pada satu fungsi dapat mengurangi kapasitas fungsi lain dan mengganggu alur pesanan secara keseluruhan.
 
 **Solusi desain awal:**
-Secara bertahap pisahkan modul menjadi proses layanan yang dapat dijalankan dan ditambah kapasitasnya secara mandiri. Untuk tim kecil, pemisahan awal dapat dimulai dari notifikasi kurir sebagai pekerja asinkron, kemudian pisahkan layanan pesanan dan pembayaran bila beban menunjukkan kebutuhan. Jika suatu layanan perlu melayani lebih banyak permintaan, jalankan beberapa instans dan distribusikan permintaan ke instans tersebut; rancangan ini memerlukan komponen distribusi permintaan dan penyimpanan data bersama yang direncanakan, bukan menganggapnya sudah tersedia di FoodGo.
+Ukur waktu pemrosesan tiap modul saat trafik tinggi. Jika pengiriman notifikasi memperlambat pesanan, masukkan tugas notifikasi ke antrean agar pekerja terpisah dapat mengirimkannya tanpa membuat proses pesanan menunggu. Pesanan dan pembayaran tetap di aplikasi utama. Di server yang sama, pekerja masih berbagi CPU dan memori dengan aplikasi. Jika server sudah jenuh dan antrean terus bertambah, pindahkan pekerja ke server lain agar kapasitas notifikasi bisa ditambah secara mandiri.
 
 **Trade-off:**
-Pemisahan dan penskalaan mandiri mengurangi persaingan sumber daya antar fungsi, tetapi menambah biaya operasional serta kompleksitas komunikasi dan konsistensi data. Tim kecil perlu memantau beberapa proses dan menangani kemungkinan satu layanan gagal atau tertinggal sementara layanan lain tetap berjalan.
+Pesanan bisa dikonfirmasi lebih cepat, tetapi jika tugas masuk lebih cepat daripada kemampuan pekerja mengirim notifikasi, kurir terlambat menerima informasi penjemputan. Tim perlu memantau usia tugas tertua dalam antrean untuk mendeteksi keterlambatan ini.
 
 ---
 
