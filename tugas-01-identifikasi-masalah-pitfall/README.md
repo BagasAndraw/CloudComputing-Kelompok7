@@ -74,7 +74,7 @@ Rancang retry terbatas dengan jeda yang bertambah (*exponential backoff*) dan *j
 **Trade-off:**
 Retry menambah permintaan dan latensi, dan bila terlalu agresif dapat memperberat service yang sedang tertekan. Pembatasan percobaan dan jeda membantu mengurangi risiko tersebut, tetapi kunci idempotensi menambah kompleksitas desain dan membutuhkan penyimpanan status agar pembayaran tidak diproses berulang.
 
-## Pitfall 3: Scalability Bottleneck — ditulis oleh Brian Alfredo Adhita Putra
+## Pitfall 3: Scalability Bottleneck — ditulis oleh Brian Alfredo Adhita Putra & Bagas Dwi Andra
 
 **Bukti di skenario:**
 Saat trafik naik, satu server yang menangani modul pesanan, pembayaran, dan notifikasi kurir kewalahan karena semua modul berjalan dalam satu proses monolitik.
