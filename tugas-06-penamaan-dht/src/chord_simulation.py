@@ -68,9 +68,17 @@ class ChordRing:
     def register_kurir(self, kurir_id: str, ip_kurir: str):
         """Simpan mapping ID Kurir -> IP di node yang bertanggung jawab."""
         key_hash = hash_id(kurir_id)
-        # TODO 7: panggil find_successor(key_hash) untuk menentukan node
-        # penanggung jawab, lalu simpan (kurir_id, ip_kurir) ke self.data[key_hash].
-        pass
+        node_id = self.find_successor(key_hash)
+        if not self.nodes.get(node_id):
+            raise ValueError(f"Node {node_id} tidak tersedia")
+
+        # Satu slot per hash. Hanya kurir yang sama boleh memperbarui IP.
+        existing = self.data.get(key_hash)
+        if existing is not None and existing[0] != kurir_id:
+            raise ValueError(f"Hash {key_hash} sudah dipakai kurir lain")
+
+        self.data[key_hash] = (kurir_id, ip_kurir)
+        print(f"[REGISTER] {kurir_id} (hash={key_hash}) -> node {node_id}, IP {ip_kurir}")
 
     def lookup(self, kurir_id: str) -> str | None:
         """Cari alamat IP terkini untuk sebuah ID Kurir."""
