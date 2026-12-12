@@ -30,6 +30,8 @@ class Node:
         # TODO 2 perlu memanggil clear() sebelum memulai election baru.
         # threading.Event menyediakan sinkronisasi aman antar-thread.
         self.ok_received = threading.Event()
+        self.election_lock = threading.Lock()
+        self.election_changed = threading.Condition(self.lock)
 
     # ---------- Infrastruktur jaringan (SUDAH LENGKAP, jangan diubah) ----------
 
@@ -81,15 +83,18 @@ class Node:
         if msg_type == "OK":
             if sender_id > self.node_id:
                 # Event aman diset dari thread koneksi dan dapat ditunggu TODO 2.
-                self.ok_received.set()
+                with self.election_changed:
+                    self.ok_received.set()
+                    self.election_changed.notify_all()
                 print(f"[Node {self.node_id}] Menerima OK dari node lebih tinggi {sender_id}")
             else:
                 print(f"[Node {self.node_id}] Mengabaikan OK dari node yang tidak lebih tinggi ({sender_id})")
             return
 
         if msg_type == "COORDINATOR":
-            with self.lock:
+            with self.election_changed:
                 self.leader_id = sender_id
+                self.election_changed.notify_all()
             print(f"[Node {self.node_id}] Leader baru: node {sender_id}")
             return
 
@@ -97,12 +102,42 @@ class Node:
 
     def start_election(self):
         """Dipanggil saat node ini mendeteksi leader tidak ada / tidak merespons."""
-        # TODO 2: kirim "ELECTION" ke SEMUA peer dengan id LEBIH BESAR dari node_id kita.
-        # Tunggu ELECTION_TIMEOUT detik untuk balasan "OK" (gunakan flag/event yang
-        # diset di on_message saat menerima "OK").
-        # Jika TIDAK ADA balasan "OK" dalam waktu tersebut -> panggil declare_leader().
-        higher_peers = {pid: p for pid, p in self.peers.items() if pid > self.node_id}
-        print(f"[Node {self.node_id}] TODO: mulai election ke peer lebih tinggi: {higher_peers}")
+        # Pemicu bersamaan berbagi satu putaran agar sinyal OK tidak terhapus.
+        if not self.election_lock.acquire(blocking=False):
+            return
+        try:
+            with self.lock:
+                self.leader_id = None
+                self.ok_received.clear()
+
+            higher = {pid: port for pid, port in self.peers.items() if pid > self.node_id}
+            if not higher:
+                self.declare_leader()
+                return
+
+            for pid, port in higher.items():
+                print(f"[Node {self.node_id}] Kirim ELECTION ke node {pid}")
+                if not self.send_message(port, "ELECTION"):
+                    print(f"[Node {self.node_id}] Node {pid} tidak terjangkau")
+
+            def has_coordinator():
+                return self.leader_id is not None and self.leader_id > self.node_id
+
+            with self.election_changed:
+                self.election_changed.wait_for(
+                    lambda: self.ok_received.is_set() or has_coordinator(),
+                    timeout=ELECTION_TIMEOUT,
+                )
+                if has_coordinator():
+                    return
+                if self.ok_received.is_set():
+                    if not self.election_changed.wait_for(has_coordinator, timeout=ELECTION_TIMEOUT):
+                        print(f"[Node {self.node_id}] Timeout menunggu COORDINATOR")
+                    return
+
+            self.declare_leader()
+        finally:
+            self.election_lock.release()
 
     def declare_leader(self):
         """Node ini menyatakan dirinya leader dan memberi tahu semua node lain."""
