@@ -43,6 +43,18 @@ tugas-07-konsistensi-data/
 | Usulan solusi client-centric | 25% | Solusi konkret dan dapat diimplementasikan (bukan wacana abstrak) |
 | Proses & kontribusi kelompok | 15% | `JURNAL.md`, commit history (+ bonus jika simulasi dikerjakan) |
 
+## Analisis Pemilihan Model Konsistensi — Aria Restu Pambudi
+
+Untuk saldo e-wallet, dari dua pilihan ini **Sequential Consistency lebih sesuai** daripada Eventual Consistency. Replika perlu menerapkan operasi saldo dalam satu urutan yang sama sambil mempertahankan urutan operasi tiap pelanggan. Dalam skenario FoodGo, top-up yang diterima Jakarta harus mendahului pembacaan saldo untuk checkout berikutnya di Bandung.
+
+Eventual Consistency hanya menjamin replika akan menyatu pada akhirnya; model ini tidak menjamin kapan Bandung melihat top-up. Karena itu, model tersebut tidak cukup untuk memutuskan apakah saldo saat ini mencukupi. Pada contoh skenario, saldo lama yang lebih rendah dapat menolak pesanan yang sebenarnya mampu dibayar, menyebabkan checkout gagal, pelanggan mengulang atau membatalkan pesanan, dan menurunkan kepercayaan terhadap saldo e-wallet. Jika nilai stale justru lebih tinggi setelah debit sebelumnya, sistem berisiko menyetujui pengeluaran melebihi saldo yang tersisa dan menimbulkan selisih pencatatan.
+
+Sequential Consistency lebih tepat untuk keputusan saldo karena replika tidak semestinya mengambil keputusan berdasarkan urutan operasi yang saling bertentangan. Namun, jaminan ini tidak menyatakan bahwa semua replika langsung mengetahui operasi terbaru menurut waktu nyata, dan tidak dengan sendirinya membuat pemeriksaan saldo serta debit menjadi satu operasi atomik. Transaksi debit bersamaan tetap perlu perlindungan agar saldo tidak dibelanjakan dua kali. Replikasi yang harus berkoordinasi juga dapat menambah latensi atau menunda keputusan saat wilayah lain tidak dapat dijangkau.
+
+Karena pelanggan melakukan top-up di Jakarta lalu berpindah ke Bandung, diperlukan pula jaminan client-centric **Read-Your-Writes**: pelanggan tidak boleh membaca saldo yang lebih lama daripada top-up miliknya yang sudah berhasil. Detail mekanisme jaminan client-centric menjadi bagian analisis anggota yang bertanggung jawab atas bagian tersebut.
+
+---
+
 ## Batasan Penggunaan AI (Level 2)
 
 Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — lihat [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Boleh bertanya konsep umum consistency model ke AI untuk brainstorming; **tidak boleh** meminta AI menuliskan analisis akhir/sequence diagram atau isi `# TODO` di `src/replica_simulation.py` yang tinggal ditempel. Catat pemakaian AI di "Log Penggunaan AI" pada `JURNAL.md`.
