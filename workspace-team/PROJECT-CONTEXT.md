@@ -15,11 +15,11 @@ Tugas 8 merupakan UTS dan tidak termasuk pekerjaan take-home dalam alur pengerja
 
 Daftar anggota berdasarkan dokumen pembagian prompt kelompok:
 
-1. Aria Restu Pambudi
-2. Bagas Dwi Andra
-3. Brian Alfredo Adhita Putra
-4. M Andra Putra Hendriyanto
-5. M Gibran Khalilullah
+1. Aria Restu Pambudi - 103072400168
+2. Bagas Dwi Andra - 103072400144
+3. Brian Alfredo Adhita Putra - 103072400165
+4. M Andra Putra Hendriyanto - 103072400138
+5. M Gibran Khalilullah - 103072430014
 
 Catatan:
 - Jangan mengarang NIM anggota.
