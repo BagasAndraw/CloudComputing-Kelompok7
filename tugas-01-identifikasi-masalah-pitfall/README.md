@@ -74,6 +74,23 @@ Rancang retry terbatas dengan jeda yang bertambah (*exponential backoff*) dan *j
 **Trade-off:**
 Retry menambah permintaan dan latensi, dan bila terlalu agresif dapat memperberat service yang sedang tertekan. Pembatasan percobaan dan jeda membantu mengurangi risiko tersebut, tetapi kunci idempotensi menambah kompleksitas desain dan membutuhkan penyimpanan status agar pembayaran tidak diproses berulang.
 
+## Pitfall 3: Scalability Bottleneck — ditulis oleh Brian Alfredo Adhita Putra
+
+**Bukti di skenario:**
+Saat trafik naik, satu server yang menangani modul pesanan, pembayaran, dan notifikasi kurir kewalahan karena semua modul berjalan dalam satu proses monolitik.
+
+**Kenapa ini keliru:**
+Kapasitas satu proses dan satu server menjadi batas bagi seluruh fungsi FoodGo. Modul-modul dengan kebutuhan komputasi berbeda tidak dapat diberi kapasitas secara terpisah: menambah kapasitas untuk notifikasi, misalnya, juga berarti menambah kapasitas proses yang sama untuk pesanan dan pembayaran. Ketika satu komponen sibuk, komponen lain ikut bersaing atas CPU, memori, thread, dan koneksi yang tersedia.
+
+**Dampak ke FoodGo:**
+Lonjakan permintaan pesanan meningkatkan pekerjaan di proses yang sama, sementara pembayaran dan pengiriman notifikasi juga memakai sumber daya server tersebut. Antrean kerja menumpuk dan waktu respons naik; setelah kapasitas server tercapai, sebagian permintaan melambat atau gagal. Karena seluruh modul berada pada satu proses, beban tinggi pada satu fungsi dapat mengurangi kapasitas fungsi lain dan mengganggu alur pesanan secara keseluruhan.
+
+**Solusi desain awal:**
+Secara bertahap pisahkan modul menjadi proses layanan yang dapat dijalankan dan ditambah kapasitasnya secara mandiri. Untuk tim kecil, pemisahan awal dapat dimulai dari notifikasi kurir sebagai pekerja asinkron, kemudian pisahkan layanan pesanan dan pembayaran bila beban menunjukkan kebutuhan. Jika suatu layanan perlu melayani lebih banyak permintaan, jalankan beberapa instans dan distribusikan permintaan ke instans tersebut; rancangan ini memerlukan komponen distribusi permintaan dan penyimpanan data bersama yang direncanakan, bukan menganggapnya sudah tersedia di FoodGo.
+
+**Trade-off:**
+Pemisahan dan penskalaan mandiri mengurangi persaingan sumber daya antar fungsi, tetapi menambah biaya operasional serta kompleksitas komunikasi dan konsistensi data. Tim kecil perlu memantau beberapa proses dan menangani kemungkinan satu layanan gagal atau tertinggal sementara layanan lain tetap berjalan.
+
 ---
 
 ## Batasan Penggunaan AI (Level 2)
