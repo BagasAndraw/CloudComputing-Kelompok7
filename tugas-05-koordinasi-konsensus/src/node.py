@@ -26,6 +26,10 @@ class Node:
         self.peers = peers
         self.leader_id = None
         self.lock = threading.Lock()
+        # Diset oleh on_message("OK") dan dapat ditunggu oleh TODO 2.
+        # TODO 2 perlu memanggil clear() sebelum memulai election baru.
+        # threading.Event menyediakan sinkronisasi aman antar-thread.
+        self.ok_received = threading.Event()
 
     # ---------- Infrastruktur jaringan (SUDAH LENGKAP, jangan diubah) ----------
 
@@ -60,14 +64,36 @@ class Node:
 
     def on_message(self, sender_id: int, msg_type: str):
         """Dipanggil setiap kali node ini menerima pesan dari node lain."""
-        # TODO 1: tangani tiga jenis pesan berikut:
-        #   - "ELECTION": node lain memulai election. Jika node_id kita LEBIH BESAR
-        #     dari sender_id, balas dengan mengirim "OK" ke sender, lalu mulai
-        #     election kita sendiri (start_election()) karena kita berpotensi jadi leader.
-        #   - "OK": tandai bahwa ada node lebih tinggi yang masih hidup, sehingga
-        #     kita TIDAK boleh mendeklarasikan diri sebagai leader.
-        #   - "COORDINATOR": simpan sender_id sebagai leader_id yang baru.
-        print(f"[Node {self.node_id}] Menerima pesan '{msg_type}' dari node {sender_id} (TODO: proses ini)")
+        if msg_type == "ELECTION":
+            print(f"[Node {self.node_id}] Menerima ELECTION dari node {sender_id}")
+            if self.node_id > sender_id:
+                sender_port = self.peers.get(sender_id)
+                if sender_port is None:
+                    print(f"[Node {self.node_id}] Tidak mengenali peer node {sender_id}; OK tidak dikirim")
+                    return
+
+                self.send_message(sender_port, "OK")
+                # start_election dapat menunggu ELECTION_TIMEOUT pada TODO 2.
+                # Jalankan terpisah agar thread penerima pesan tetap tersedia.
+                threading.Thread(target=self.start_election, daemon=True).start()
+            return
+
+        if msg_type == "OK":
+            if sender_id > self.node_id:
+                # Event aman diset dari thread koneksi dan dapat ditunggu TODO 2.
+                self.ok_received.set()
+                print(f"[Node {self.node_id}] Menerima OK dari node lebih tinggi {sender_id}")
+            else:
+                print(f"[Node {self.node_id}] Mengabaikan OK dari node yang tidak lebih tinggi ({sender_id})")
+            return
+
+        if msg_type == "COORDINATOR":
+            with self.lock:
+                self.leader_id = sender_id
+            print(f"[Node {self.node_id}] Leader baru: node {sender_id}")
+            return
+
+        print(f"[Node {self.node_id}] Mengabaikan jenis pesan tidak dikenal '{msg_type}' dari node {sender_id}")
 
     def start_election(self):
         """Dipanggil saat node ini mendeteksi leader tidak ada / tidak merespons."""
