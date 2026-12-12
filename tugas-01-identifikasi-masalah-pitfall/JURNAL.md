@@ -19,4 +19,4 @@
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| ... | ... | ... | ... | ... |
+| 2026-12-13 | ChatGPT | Mengerjakan Pitfall 1 FoodGo, memasukkannya ke README, mencatat penggunaan AI, dan memeriksa hasil sesuai instruksi tugas. | AI menyusun analisis berdasarkan bukti asumsi jaringan selalu reliabel dan tidak adanya penanganan kegagalan pada pemanggilan pembayaran; solusi yang disarankan mencakup retry terbatas, backoff, jitter, dan idempotensi. | Atas permintaan pengguna, AI menyusun dan memasukkan teks analisis. Pengguna menyatakan dosen telah mengizinkan AI secara bebas; tidak ada diskusi atau review manusia yang tercatat dalam sesi ini, sehingga isi perlu ditinjau Aria. |

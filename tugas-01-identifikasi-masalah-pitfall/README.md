@@ -57,6 +57,25 @@ Gunakan [`ANALISIS-TEMPLATE.md`](ANALISIS-TEMPLATE.md) sebagai kerangka — sali
 | Kualitas solusi & trade-off | 25% | Solusi realistis untuk tim kecil (bukan solusi enterprise berlebihan), trade-off disadari |
 | Proses & kontribusi kelompok | 20% | `JURNAL.md` menunjukkan diskusi asli, tiap anggota terlihat kontribusinya |
 
+## Analisis Pitfall 1: The Network Is Reliable — ditulis oleh Aria Restu Pambudi
+
+**Bukti di skenario:**
+Kode FoodGo memuat asumsi `# network is always reliable, no need for retry`. Skenario juga menyebut tidak ada penanganan kegagalan ketika modul pesanan memanggil modul pembayaran.
+
+**Kenapa ini keliru:**
+Komunikasi antar komponen yang terpisah bergantung pada jaringan. Pesan atau respons dapat terlambat, hilang, atau koneksinya terputus. Pemanggil tidak selalu dapat mengetahui apakah permintaan tidak pernah diproses atau sudah diproses tetapi responsnya gagal sampai. Karena itu, keberhasilan komunikasi tidak boleh diasumsikan dan kegagalan sementara perlu ditangani.
+
+**Dampak ke FoodGo:**
+Jika pemanggilan pembayaran gagal sementara, modul pesanan tidak memiliki mekanisme pemulihan yang disebutkan dalam skenario. Proses pesanan dapat berakhir gagal atau hasil pembayaran menjadi tidak pasti bagi alur pemesanan. Pelanggan mungkin perlu mencoba lagi, sementara kegagalan komunikasi saat lonjakan pesanan dapat memengaruhi lebih banyak transaksi. Skenario tidak memastikan apakah pembayaran yang responsnya hilang tetap diproses, sehingga risiko transaksi ganda perlu dicegah apabila permintaan dicoba ulang.
+
+**Solusi desain awal:**
+Rancang retry terbatas dengan jeda yang bertambah (*exponential backoff*) dan *jitter* untuk kegagalan sementara. Gunakan kunci idempotensi pada permintaan pembayaran agar pengulangan permintaan yang sama tidak membuat pembayaran diproses dua kali. Tetapkan batas percobaan dan jalur penanganan ketika seluruh percobaan gagal, sehingga hasilnya dapat ditandai untuk ditangani lebih lanjut alih-alih mengulang tanpa batas.
+
+**Trade-off:**
+Retry menambah permintaan dan latensi, dan bila terlalu agresif dapat memperberat service yang sedang tertekan. Pembatasan percobaan dan jeda membantu mengurangi risiko tersebut, tetapi kunci idempotensi menambah kompleksitas desain dan membutuhkan penyimpanan status agar pembayaran tidak diproses berulang.
+
+---
+
 ## Batasan Penggunaan AI (Level 2)
 
 Tugas ini memakai kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** — lihat [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md) untuk aturan lengkap. Boleh memakai AI untuk brainstorming pitfall apa saja yang mungkin relevan atau menyusun outline analisis; **tidak boleh** meminta AI menuliskan analisis akhirnya (kaitan ke skenario, penjelasan dampak, usulan solusi) yang tinggal ditempel ke `README.md`. Catat setiap sesi pemakaian AI di bagian "Log Penggunaan AI" pada `JURNAL.md`.
