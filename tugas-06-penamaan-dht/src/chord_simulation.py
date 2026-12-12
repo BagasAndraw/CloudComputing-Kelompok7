@@ -54,9 +54,16 @@ class ChordRing:
         """Cari node_id dengan nilai hash TERKECIL yang >= key_hash
         (successor menurut aturan Chord). Jika tidak ada, wrap-around
         ke node dengan hash terkecil di ring (karena ring melingkar)."""
-        # TODO 6: implementasikan logika successor di atas menggunakan
-        # self.nodes.keys(). Kembalikan node_id (bukan IP).
-        pass
+        node_ids = sorted(self.nodes.keys())
+        if not node_ids:
+            raise ValueError("Cannot find a successor in an empty Chord ring")
+
+        for node_id in node_ids:
+            if node_id >= key_hash:
+                return node_id
+
+        # Key berada setelah node terbesar; successor-nya adalah node terkecil.
+        return node_ids[0]
 
     def register_kurir(self, kurir_id: str, ip_kurir: str):
         """Simpan mapping ID Kurir -> IP di node yang bertanggung jawab."""
