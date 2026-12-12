@@ -79,45 +79,39 @@ Kombinasi ini menjaga panggilan langsung pada langkah yang membutuhkan jawaban u
 
 ## 2. Diagram Komponen
 
-Garis *solid* = komunikasi sinkron (request-response). <br>
-Garis *putus-putus* = komunikasi asinkron (event / push).
+**Garis utuh** menunjukkan permintaan sinkron dari pemanggil ke tujuan. Respons kembali melalui panggilan yang sama. **Garis putus-putus** menunjukkan komunikasi asinkron. Label *publish* dan *kirim* menandai aliran event melalui broker, sedangkan *push* menandai notifikasi ke aplikasi.
 
 ```mermaid
-flowchart LR
-  Pelanggan["Aplikasi Pelanggan"]
-  Resto["Aplikasi Resto"]
-  Kurir["Aplikasi Kurir"]
-  GW["API Gateway"]
+flowchart TB
+  Pelanggan["Aplikasi Pelanggan"] -->|"HTTPS · lihat menu atau pesan"| GW["API Gateway"]
 
-  subgraph Core["Service Inti (SOA, sinkron)"]
+  subgraph Core["Layanan inti FoodGo (SOA)"]
     Order["Service Pesanan"]
-    Payment["Service Pembayaran"]
     Catalog["Service Katalog Resto"]
+    Payment["Service Pembayaran"]
   end
 
-  subgraph Async["Sisi Event (Pub-Sub, asinkron)"]
-    Broker[("Message Broker")]
-    Notif["Service Kurir dan Notifikasi"]
-  end
+  GW -->|"REST · buat pesanan"| Order
+  GW -->|"REST · lihat menu"| Catalog
+  Order -->|"REST · validasi menu dan harga"| Catalog
+  Order -->|"REST · bayar dengan kunci idempotensi"| Payment
+  Payment -->|"HTTPS · proses pembayaran"| PG["Payment Gateway Eksternal"]
 
-  PG["Payment Gateway Eksternal"]
-
-  Pelanggan -->|"HTTPS"| GW
-  GW -->|"REST: buat pesanan"| Order
-  GW -->|"REST: lihat menu"| Catalog
-  Order -->|"REST: validasi menu dan harga"| Catalog
-  Order -->|"REST + idempotency key"| Payment
-  Payment -->|"HTTPS"| PG
-
-  Order -.->|"publish OrderPaid"| Broker
-  Broker -.->|"subscribe OrderPaid"| Notif
-  Broker -.->|"subscribe OrderPaid: kurangi stok"| Catalog
+  Order -.->|"publish OrderPaid"| Broker[("Message Broker")]
+  Broker -.->|"kirim OrderPaid"| Catalog
+  Broker -.->|"kirim OrderPaid"| Notif["Service Kurir dan Notifikasi"]
   Notif -.->|"publish CourierAssigned"| Broker
-  Broker -.->|"subscribe CourierAssigned"| Order
+  Broker -.->|"kirim CourierAssigned"| Order
 
-  Notif -.->|"push: pesanan baru"| Resto
-  Notif -.->|"push: tugas antar"| Kurir
+  Notif -.->|"push · pesanan baru"| Resto["Aplikasi Resto"]
+  Notif -.->|"push · tugas antar"| Kurir["Aplikasi Kurir"]
 ```
+
+**Tanggung jawab layanan dan aliran data**
+
+- **Checkout sinkron.** Katalog mengembalikan hasil validasi menu dan harga. Pembayaran meneruskan transaksi ke gateway eksternal dan mengembalikan status pembayaran. Pesanan menggunakan kedua hasil tersebut untuk menjawab permintaan pelanggan melalui API Gateway.
+- **Penerima event `OrderPaid`.** Setelah pembayaran berhasil, Pesanan menerbitkan `OrderPaid`. Broker mengirim salinan event ke dua layanan yang berlangganan secara terpisah. Katalog mengurangi stok, sedangkan Kurir dan Notifikasi memberi tahu resto dan menugaskan kurir.
+- **Pembaruan status kurir.** Setelah menentukan kurir, Service Kurir dan Notifikasi mengirim tugas ke aplikasi kurir dan menerbitkan `CourierAssigned`. Pesanan menerima event itu melalui broker untuk memperbarui status pesanan.
 
 **Catatan desain:**
 
