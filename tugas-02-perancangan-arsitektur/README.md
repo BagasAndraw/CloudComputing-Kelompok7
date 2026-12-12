@@ -62,19 +62,18 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 
 ## 1. Gaya Arsitektur yang Dipilih
 
-Kami memilih **kombinasi SOA + Publish-Subscribe**:
+Kami memilih **kombinasi SOA + Publish-Subscribe** karena alur FoodGo memiliki dua kebutuhan komunikasi yang berbeda. SOA menetapkan batas layanan untuk Pesanan, Pembayaran, dan Katalog Resto; untuk validasi menu/harga dan permintaan pembayaran pada diagram, layanan inti menggunakan *request-response* sinkron agar Service Pesanan dapat memberi hasil checkout kepada pelanggan. Sinkron di sini adalah pilihan pola komunikasi pada panggilan tersebut, bukan sifat yang diwajibkan oleh SOA.
 
-- **SOA untuk jalur transaksi inti** (Pesanan, Pembayaran, Katalog Resto). Langkah-langkah ini butuh jawaban langsung dan berurutan. Pelanggan harus tahu seketika apakah menu valid dan pembayaran berhasil, sehingga pola *request-response* sinkron cocok.
-- **Pub-Sub untuk efek samping setelah pesanan dibayar** (notifikasi ke resto, penugasan kurir, pengurangan stok, update status). Langkah-langkah ini tidak perlu memblokir pelanggan, dan sebaiknya tidak membuat Service Pesanan tahu siapa saja yang berkepentingan.
+Setelah pembayaran berhasil, Service Pesanan menerbitkan event `OrderPaid`. Service Notifikasi dan Katalog menjadi konsumen event, sedangkan penugasan kurir dan perubahan status disalurkan melalui event `CourierAssigned`. Dengan demikian, Service Pesanan tidak perlu memanggil satu per satu penerima notifikasi atau mengetahui seluruh konsumen yang merespons pesanan. Jika event sudah diterima broker, gangguan atau deployment ulang pada konsumennya tidak perlu menahan request checkout; sesuai catatan desain, broker menyimpan event sampai konsumen dapat memprosesnya.
 
 **Kenapa kombinasi, bukan salah satu saja?**
 
-| Jika hanya... | Masalahnya untuk FoodGo |
+| Pilihan | Dampaknya untuk FoodGo |
 |---|---|
-| SOA murni (semua sinkron) | Service Pesanan harus memanggil Notifikasi dan Kurir secara langsung. Jika tim kurir men-*deploy* ulang atau service-nya lambat, proses pesanan ikut tertahan, sama persis dengan kegagalan *cascading* di Tugas 1. |
-| Pub-Sub murni (semua event) | Pembayaran butuh kepastian hasil sebelum pesanan diteruskan, dan validasi menu/harga butuh jawaban langsung. Memaksa semuanya jadi event membuat alur checkout rumit dan status pesanan membingungkan pelanggan. |
+| SOA dengan seluruh interaksi langsung dan sinkron | Service Pesanan perlu menunggu layanan yang dipanggilnya. Jika notifikasi resto atau penugasan kurir dilakukan lewat panggilan langsung, konsumen yang lambat atau sedang di-deploy dapat menambah latensi dan mengikat ketersediaan proses checkout. Ini mempertahankan ketergantungan runtime yang ingin dikurangi FoodGo. |
+| Publish-Subscribe untuk seluruh alur, termasuk checkout | Jika validasi katalog dan pembayaran juga dibuat sepenuhnya asinkron, pelanggan menerima hasil secara bertahap dan pesanan perlu memiliki status menunggu/berhasil/gagal serta korelasi antar-event. Pola itu dapat dipilih, tetapi menambah pengelolaan status untuk kebutuhan yang pada rancangan ini memerlukan hasil checkout langsung. |
 
-Kombinasi ini menempatkan komunikasi sinkron hanya di tempat yang memang butuh kepastian, dan asinkron di tempat yang butuh keterlepasan (*decoupling*).
+Kombinasi ini menjaga panggilan langsung pada langkah yang membutuhkan jawaban untuk melanjutkan checkout, lalu memakai event untuk pekerjaan lanjutan yang tidak perlu menahan pelanggan dan dapat memiliki beberapa konsumen. Pemisahan tersebut mengurangi coupling runtime pada notifikasi dan penugasan kurir, tetapi tidak menghilangkan ketergantungan sinkron Pesanan terhadap Pembayaran dan Katalog; karena itu timeout dan penanganan kegagalan pada panggilan inti tetap diperlukan, selaras dengan temuan Tugas 1.
 
 ---
 
