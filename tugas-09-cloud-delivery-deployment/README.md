@@ -11,6 +11,81 @@ Pemerintah ingin membangun **Sistem Data Kependudukan** (nama, NIK, alamat, data
 - Diakses oleh **ribuan instansi** (dukcapil daerah, kepolisian, bank untuk verifikasi KYC) dengan pola akses yang **tidak rata** (lonjakan saat musim pemilu/pendaftaran sekolah).
 - Butuh **skalabilitas** agar tidak downtime saat lonjakan akses, tapi **tidak boleh** datanya berada di infrastruktur yang tidak terkendali penuh oleh negara.
 
+## Analisis Deployment Model (Kontribusi Aria Restu Pambudi)
+
+NIST membedakan deployment model berdasarkan siapa yang menggunakan cloud serta bagaimana infrastrukturnya disediakan dan dioperasikan. Lima karakteristik esensial—on-demand self-service, broad network access, resource pooling, rapid elasticity, dan measured service—menjelaskan kemampuan cloud, bukan jenis deployment model. Analisis berikut menerapkannya pada sistem kependudukan yang menyimpan NIK dan biometrik serta melayani banyak instansi. [NIST SP 800-145](https://csrc.nist.gov/pubs/sp/800/145/final)
+
+### Public Cloud
+
+Public cloud menyediakan infrastruktur untuk penggunaan umum dan dioperasikan dalam lingkungan penyedia. Pemerintah menggunakan layanan penyedia, sementara sumber daya fisik umumnya menjadi bagian dari kumpulan yang melayani banyak pelanggan.
+
+- **Kesesuaian dan manfaat:** penyediaan kapasitas sesuai permintaan, akses jaringan luas, dan elastisitas dapat membantu melayani banyak instansi dan menghadapi lonjakan. Pengukuran pemakaian juga dapat memudahkan pemantauan konsumsi.
+- **Keterbatasan dan kendali:** negara tidak otomatis mengendalikan fasilitas, operasi perangkat keras, administrator penyedia, maupun seluruh rantai pemrosesan. Kontrak, lokasi pemrosesan, akses operator, kunci enkripsi, audit, dan kemampuan memindahkan layanan perlu diverifikasi. Label public cloud saja tidak membuktikan terpenuhinya kedaulatan.
+- **Implikasi data:** penyimpanan atau pencocokan NIK dan biometrik menuntut kepastian atas lokasi, akses, kunci, cadangan, dan penghapusan. Enkripsi membantu, tetapi tidak menggantikan kontrol operasional ketika layanan perlu memproses data.
+- **Risiko utama:** salah konfigurasi atau kontrol akses dapat membuka data; ketergantungan penyedia dapat menyulitkan audit maupun pemindahan sistem; kapasitas elastis dapat meningkatkan biaya saat lonjakan.
+
+Untuk sistem ini, public cloud murni menawarkan elastisitas, tetapi menjadi sulit dipilih apabila negara tidak dapat memastikan kendali penuh atas infrastruktur dan data.
+
+### Private Cloud
+
+Private cloud disediakan secara eksklusif untuk satu organisasi. Pemerintah dapat memiliki, mengelola, dan mengoperasikannya sendiri atau menggunakan pihak ketiga. Istilah *private* menjelaskan lingkup pengguna, bukan jaminan bahwa negara memiliki atau mengoperasikan infrastrukturnya.
+
+- **Kesesuaian dan manfaat:** bila fasilitas dan operasi berada di bawah kewenangan negara, pemerintah dapat menetapkan lokasi data, segmentasi, kebijakan akses, pengelolaan kunci, serta prosedur audit. Isolasi khusus mendukung kontrol ketat untuk data inti dan pemrosesan biometrik.
+- **Keterbatasan dan kendali:** tingkat kendali dapat tinggi hanya jika pemerintah menguasai fasilitas, administrator, kunci, jaringan, cadangan, dan operasi. Pengelolaan sendiri memerlukan tenaga ahli, investasi, pemeliharaan, dan pemulihan bencana yang memadai.
+- **Implikasi data:** NIK dan biometrik dapat disimpan serta diproses di lingkungan yang ditetapkan negara. Tetap diperlukan pembatasan akses berbasis tugas, pemisahan lingkungan, pencatatan akses, perlindungan kunci, serta aturan bagi salinan dan pemulihan.
+- **Lonjakan dan karakteristik NIST:** portal layanan mandiri dapat mempercepat alokasi kapasitas kepada instansi berwenang; jaringan luas dapat diberikan melalui koneksi dan identitas terkontrol. Resource pooling berlaku dalam kapasitas yang dipasang. Rapid elasticity dibatasi kapasitas cadangan dan waktu ekspansi, sehingga kapasitas puncak harus disiapkan. Measured service membantu mengelola kuota, kapasitas, dan biaya.
+- **Resource pooling secara operasional:** kapasitas komputasi, penyimpanan, dan jaringan dapat dialokasikan serta disesuaikan secara dinamis kepada instansi pusat dan daerah dari kumpulan sumber daya bersama. Kebijakan kuota dan prioritas per instansi membantu menjaga kapasitas layanan kritis sekaligus menghindari satu instansi menghabiskan seluruh kapasitas saat lonjakan.
+- **Risiko utama:** kapasitas kurang dapat menyebabkan antrean atau gangguan saat permintaan serentak meningkat. Kelemahan operasi seperti pembaruan terlambat, salah konfigurasi, atau pemulihan yang tidak diuji dapat berdampak besar karena pemerintah memegang tanggung jawab operasional.
+
+Private cloud yang dikelola dan diawasi negara paling langsung mendukung kedaulatan komponen inti. Kecukupannya untuk lonjakan tetap bergantung pada perencanaan kapasitas, uji beban, redundansi, dan kesiapan pemulihan.
+
+### Hybrid Cloud
+
+Hybrid cloud menggabungkan sedikitnya dua infrastruktur cloud yang tetap merupakan lingkungan terpisah, misalnya private cloud dengan community cloud atau public cloud, lalu menghubungkannya agar data atau aplikasi dapat berpindah sesuai rancangan. Identitas, jaringan, kebijakan, dan integrasi perlu dikelola lintas lingkungan.
+
+- **Kesesuaian dan manfaat:** data inti dapat berada di private cloud sementara beban pendukung yang tidak memerlukan data sensitif ditempatkan pada lingkungan lain. Jika lingkungan tambahan juga sepenuhnya dikendalikan negara, gabungan tersebut dapat menambah kapasitas tanpa menyerahkan kendali kepada pihak luar.
+- **Keterbatasan dan kendali:** kendali berbeda menurut lingkungan yang digabungkan. Hybrid yang memasukkan public cloud tidak otomatis memenuhi syarat kedaulatan. Integrasi menambah komponen, jalur data, serta kebutuhan koordinasi operasi.
+- **Implikasi data:** pemisahan harus mencakup salinan sementara, cache, indeks pencarian, log, telemetri, cadangan, dan data analitik. Penskalaan beban pendukung hanya aman jika tidak mengirimkan data inti atau pengenal yang dapat mengungkap identitas.
+- **Lonjakan dan karakteristik NIST:** layanan mandiri, akses jaringan, pooling, elastisitas, dan pengukuran dapat berbeda antarlingkungan. *Cloud bursting* membantu hanya jika beban dapat dipindah, koneksi tersedia, dan lingkungan tujuan berwenang menangani datanya. Permintaan pencocokan biometrik yang bergantung pada sistem inti tidak otomatis ikut terskalakan.
+- **Risiko utama:** kebijakan akses atau konfigurasi jaringan yang tidak konsisten dapat membuka jalur ke data inti. Replikasi dan sinkronisasi dapat menghasilkan data usang, duplikasi, atau salinan yang tidak terhapus. Mitigasi memerlukan klasifikasi data, pembatasan aliran, enkripsi, identitas terpadu, pencatatan lintas lingkungan, dan pengujian pemulihan.
+
+Hybrid dapat menyeimbangkan kendali dan elastisitas, tetapi hanya bila batas data dan lingkungan tambahan dirancang ketat. Memindahkan komputasi tidak berarti data sensitif harus ikut dipindahkan.
+
+### Community Cloud
+
+Community cloud disediakan secara eksklusif untuk komunitas organisasi dengan kebutuhan bersama, misalnya misi, keamanan, kebijakan, atau kepatuhan. Beberapa instansi pemerintah dapat memakai infrastruktur bersama yang dikelola satu atau lebih anggota komunitas, operator pihak ketiga, atau kombinasi keduanya.
+
+- **Kesesuaian dan manfaat:** model ini dapat menyatukan standar, kapasitas, dan tata kelola instansi pemerintah. Resource pooling lintas instansi berpotensi lebih efisien daripada setiap daerah menyediakan private cloud sendiri; layanan bersama dapat memberi akses seragam kepada instansi berwenang.
+- **Keterbatasan dan kendali:** kendali negara bergantung pada pemilik, pengelola, dan operator sebenarnya. Penggunaan bersama menuntut kesepakatan tentang hak keputusan, pembiayaan, kuota, isolasi tenant, audit, insiden, dan tanggung jawab. Bank pengguna verifikasi KYC perlu diperlakukan sebagai konsumen akses berizin, bukan otomatis anggota komunitas pemerintah.
+- **Implikasi data:** penyimpanan dan pemrosesan dapat tetap dalam kendali negara jika fasilitas, administrator, kunci, dan operasi dikuasai pemerintah. Pemisahan antarinstansi dan pembatasan tujuan akses perlu mencegah anggota memperoleh data yang tidak diperlukan.
+- **Lonjakan dan karakteristik NIST:** layanan mandiri dapat memakai persetujuan dan kuota bersama; akses jaringan luas menghubungkan instansi pusat dan daerah dengan autentikasi kuat. Pooling mendukung pemakaian kapasitas bersama. Elastisitas bergantung pada kapasitas agregat dan aturan prioritas. Pengukuran per instansi membantu alokasi dan evaluasi kapasitas.
+- **Risiko utama:** lonjakan bersamaan dapat membuat instansi bersaing atas kapasitas; kompromi satu tenant atau kredensial dapat menjalar bila isolasi lemah. Tata kelola yang kabur juga memperlambat keputusan insiden.
+
+Community cloud merupakan alternatif kuat apabila komunitas dan operator tunduk pada tata kelola negara yang tegas. Manfaat berbagi kapasitas perlu diseimbangkan dengan isolasi dan aturan prioritas yang dapat dijalankan.
+
+### Perbandingan berdasarkan kebutuhan kasus dan karakteristik NIST
+
+| Model | Kendali negara | Self-service dan akses luas | Pooling dan elastisitas saat lonjakan | Pengukuran dan dampak terhadap NIK/biometrik | Kesesuaian |
+|---|---|---|---|---|---|
+| Public | Bergantung pada kontrak dan kontrol penyedia; kendali fisik dan operasional menjadi pertanyaan utama. | Provisioning dan jaringan luas umumnya mudah disediakan, mengikuti aturan layanan penyedia. | Pooling besar dan elastisitas tinggi; biaya dan batas layanan perlu dipantau. | Pengukuran mudah, tetapi lokasi, akses operator, kunci, log, dan cadangan perlu diverifikasi. | Rendah sebagai model tunggal untuk sistem inti bila kendali negara tidak dapat dibuktikan. |
+| Private | Tinggi jika negara menguasai fasilitas, operasi, administrator, dan kunci. | Dapat mandiri dan melayani banyak instansi lewat akses terkontrol. | Pooling dalam kapasitas terpasang; elastisitas bergantung pada kapasitas cadangan dan waktu ekspansi. | Pemerintah dapat mengatur pengukuran, akses, lokasi, dan salinan data inti. | Tinggi untuk komponen inti, dengan kapasitas puncak dan ketersediaan yang direncanakan. |
+| Hybrid | Bervariasi menurut tiap lingkungan; semua segmen harus memenuhi kendali yang disyaratkan. | Kebijakan dan akses perlu terkoordinasi lintas cloud. | Beban yang sesuai dapat dipindah; beban yang terkait biometrik mungkin tetap dibatasi sistem inti. | Pengukuran lintas lingkungan harus konsisten; risiko salinan dan sinkronisasi meningkat. | Bersyarat; menarik jika kedua lingkungan terkendali dan batas data dapat dibuktikan. |
+| Community | Tinggi hanya jika tata kelola, operator, fasilitas, dan kunci berada di bawah kendali negara. | Cocok untuk instansi anggota; akses bank dan konsumen eksternal perlu dibatasi serta diaudit. | Pooling lintas anggota membantu, tetapi lonjakan serentak dan prioritas perlu diatur. | Pengukuran per anggota membantu alokasi; isolasi untuk data kependudukan wajib kuat. | Menjanjikan bagi layanan lintas pemerintah, dengan tata kelola bersama yang matang. |
+
+### Rekomendasi dan argumentasi
+
+Untuk kebutuhan yang diberikan, **private cloud yang dimiliki, dikelola, dan dioperasikan pemerintah** menjadi pilihan utama bagi sistem inti kependudukan, terutama penyimpanan dan pencocokan biometrik. Pilihan ini bukan karena private cloud otomatis paling aman, melainkan karena memberi negara peluang paling langsung untuk menetapkan dan menegakkan kendali atas fasilitas, lokasi pemrosesan, administrator, jaringan, kunci, cadangan, serta audit. Semua itu harus menjadi syarat yang dapat diperiksa, bukan asumsi dari nama model.
+
+Skalabilitas perlu disediakan melalui resource pooling antarlayanan pemerintah, kapasitas cadangan untuk periode puncak, pengujian beban yang mewakili ribuan instansi, redundansi lintas lokasi yang tetap dikuasai negara, serta pemantauan kapasitas. Sumber daya komputasi, penyimpanan, dan jaringan dapat dialokasikan dinamis kepada berbagai instansi sesuai kebutuhan dan kuota yang ditetapkan. Load balancer dapat membagi permintaan ke beberapa server aplikasi agar lonjakan tidak membebani satu server; kuota, pembatasan laju, dan prioritas layanan membantu mengendalikan beban serentak. Replikasi database pada lokasi atau node yang dikuasai negara mendukung ketersediaan, sedangkan backup berkala memberi salinan pemulihan dari kehilangan atau kerusakan data. Disaster recovery perlu mencakup fasilitas cadangan dan prosedur pengalihan layanan. Pengujian pemulihan secara berkala diperlukan untuk memastikan backup dapat dipulihkan dan layanan benar-benar dapat beroperasi setelah kegagalan infrastruktur.
+
+On-demand self-service dapat mempercepat permintaan sumber daya oleh tim berwenang, sementara broad network access disediakan lewat koneksi aman, autentikasi instansi, dan pembatasan hak. Rapid elasticity private cloud tetap dibatasi perangkat yang tersedia; kapasitas komputasi, jaringan, dan penyimpanan cadangan karena itu harus disiapkan sebelum pemilu atau pendaftaran sekolah. Load balancing membantu mendistribusikan lonjakan, sementara replikasi dan disaster recovery mengurangi dampak kegagalan node atau lokasi. Measured service membantu mengetahui pemakaian per instansi, mendeteksi beban tidak wajar, serta merencanakan kapasitas dan pemulihan.
+
+Public cloud murni tidak dipilih untuk data inti karena kendali infrastruktur dan operasi penyedia menjadi kendala terhadap persyaratan kasus. Hybrid dapat dipertimbangkan untuk menggabungkan private cloud dengan lingkungan tambahan yang juga dikendalikan negara, tetapi aliran data dan integrasi menambah risiko. Community cloud dapat menjadi cara berbagi kapasitas antarlembaga pemerintah, tetapi memerlukan kesepakatan kuat mengenai operator, prioritas, isolasi, dan akuntabilitas. Jika komunitas pemerintah mampu menetapkan kendali tersebut, community cloud layak dinilai kembali sebagai alternatif atau evolusi desain.
+
+Trade-off private cloud adalah investasi dan kemampuan operasional negara untuk menyediakan kapasitas puncak serta menjaga ketersediaan. Jika pemerintah tidak dapat memenuhinya, pilihan perlu dievaluasi ulang bersama opsi community cloud pemerintah yang dikelola ketat. Kelompok perlu menyepakati rancangan dan syarat kendali akhir.
+
+**Skenario tandingan—instansi daerah tidak memiliki private cloud sendiri:** setiap daerah tidak perlu membangun infrastruktur terpisah. Layanan dapat disediakan dari private cloud nasional yang dioperasikan pemerintah dan diakses melalui jaringan aman dengan identitas serta hak akses per instansi. Redundansi di beberapa fasilitas negara dan kapasitas cadangan mengurangi ketergantungan pada satu lokasi; beban yang tidak mendesak dapat diberi antrean atau prioritas lebih rendah saat puncak, tanpa membuat salinan biometrik lokal yang tidak terkendali.
+
 ## Tugas Kelompok
 
 1. **Rekomendasikan Deployment Model** (Public / Private / Hybrid / Community Cloud) yang paling tepat untuk sistem ini. Jelaskan alasannya berdasarkan **karakteristik NIST** (on-demand self-service, broad network access, resource pooling, rapid elasticity, measured service) dikaitkan dengan kebutuhan kerahasiaan vs skalabilitas.
