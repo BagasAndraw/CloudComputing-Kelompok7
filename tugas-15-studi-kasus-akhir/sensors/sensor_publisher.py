@@ -30,11 +30,13 @@ def buat_channel():
 
 
 def baca_nilai_sensor(tipe: str) -> float:
-    # TODO 2: kembalikan nilai simulasi sesuai tipe sensor, misalnya:
-    # - lampu_jalan: 0 (mati) atau 1 (nyala)
-    # - kualitas_udara: nilai AQI acak 20-200
-    # - okupansi_parkir: jumlah slot terisi acak 0-50
-    return random.uniform(0, 100)
+    if tipe == "lampu_jalan":
+        return float(random.choice([0, 1]))
+    if tipe == "kualitas_udara":
+        return float(random.randint(20, 200))
+    if tipe == "okupansi_parkir":
+        return float(random.randint(0, 50))
+    raise ValueError(f"Tipe sensor tidak dikenal: {tipe}")
 
 
 def jalankan_sensor(sensor: dict):
@@ -47,8 +49,13 @@ def jalankan_sensor(sensor: dict):
                 "nilai": baca_nilai_sensor(sensor["tipe"]),
                 "timestamp": time.time(),
             }
-            # TODO 3: publish `pesan` (json-encoded) ke QUEUE_NAME.
-            print(f"[{sensor['id']}] TODO: kirim {pesan}")
+            channel.basic_publish(
+                exchange="",
+                routing_key=QUEUE_NAME,
+                body=json.dumps(pesan),
+                properties=pika.BasicProperties(delivery_mode=2),
+            )
+            print(f"[{sensor['id']}] Mengirim data: {pesan}")
             time.sleep(random.uniform(2, 5))
     finally:
         connection.close()

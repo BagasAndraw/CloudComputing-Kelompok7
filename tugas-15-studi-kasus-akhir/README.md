@@ -87,3 +87,11 @@ tugas-15-studi-kasus-akhir/
 Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — lihat [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Boleh bertanya ke AI opsi konsep sistem terdistribusi mana yang cocok diintegrasikan untuk brainstorming; **tidak boleh** meminta AI menuliskan isi `# TODO` di `sensor_publisher.py`/`consumer_to_storage.py` atau laporan akhir. Catat pemakaian AI di "Log Penggunaan AI" pada `JURNAL.md`.
 
 - Karena ini proyek akhir, video demo di `bukti/` wajib lebih lengkap dari tugas lain: tunjukkan sistem berjalan end-to-end, lalu jalankan skenario gangguan (mis. matikan salah satu komponen) secara langsung dalam rekaman yang sama — bukan potongan klip terpisah yang bisa disunting untuk menyembunyikan kegagalan.
+
+## Kontribusi yang sudah dikerjakan
+
+| Nama | NIM | Kontribusi |
+|---|---|---|
+| Aria Restu Pambudi | 103072400168 | Implementasi dan uji publisher sensor bertipe menggunakan thread, JSON, dan antrean RabbitMQ durable. |
+
+Pembagian bagian untuk anggota lain belum tercatat di dokumen ini. Implementasi consumer, penyimpanan MinIO, skenario gangguan end-to-end, diagram dan refleksi akhir kelompok masih menunggu koordinasi serta pengujian kelompok.
