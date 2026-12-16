@@ -73,3 +73,9 @@ tugas-04-rpc-message-queue/
 Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — lihat [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Boleh bertanya konsep umum RPC/message queue ke AI; **tidak boleh** meminta AI menuliskan isi `# TODO` di `rpc/server.py`, `rpc/client.py`, `mq/publisher.py`, atau `mq/consumer.py`. Catat pemakaian AI di "Log Penggunaan AI" pada `JURNAL.md`.
 
 - `JURNAL.md` wajib menjelaskan apa yang terjadi pada request RPC jika server mati di tengah proses (Jalur A), atau ke mana pesan "hilang sementara" tersimpan saat consumer mati (Jalur B) — jawaban generik/hafalan istilah tanpa mengaitkan ke hasil percobaan sendiri akan dinilai rendah.
+
+## Pembagian Tugas
+
+| Nama | NIM | Kontribusi |
+|---|---|---|
+| Aria Restu Pambudi | 103072400168 | Implementasi Publisher dan Consumer menggunakan RabbitMQ serta pengujian asynchronous decoupling untuk memastikan pesan tetap tersimpan ketika consumer tidak aktif. |

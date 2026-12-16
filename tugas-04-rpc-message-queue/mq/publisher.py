@@ -11,27 +11,35 @@ QUEUE_NAME = "pembayaran_berhasil"
 
 
 def main():
-    # TODO 1: buat koneksi ke RabbitMQ di localhost (pika.BlockingConnection
-    # dengan ConnectionParameters(host="localhost")), lalu buat channel.
     connection = None
-    channel = None
+    try:
+        connection = pika.BlockingConnection(
+            pika.ConnectionParameters(host="localhost")
+        )
+        channel = connection.channel()
+        channel.queue_declare(queue=QUEUE_NAME, durable=True)
 
-    # TODO 2: deklarasikan queue dengan nama QUEUE_NAME (channel.queue_declare),
-    # gunakan durable=True supaya pesan tidak hilang walau RabbitMQ restart.
+        for i in range(1, 4):
+            pesan = {
+                "user_id": f"user{i}",
+                "jumlah": 20000 * i,
+                "timestamp": time.time(),
+            }
+            channel.basic_publish(
+                exchange="",
+                routing_key=QUEUE_NAME,
+                body=json.dumps(pesan),
+                properties=pika.BasicProperties(delivery_mode=2),
+            )
+            print(f"Event terkirim: {pesan}")
+            time.sleep(1)
 
-    for i in range(1, 4):
-        pesan = {
-            "user_id": f"user{i}",
-            "jumlah": 20000 * i,
-            "timestamp": time.time(),
-        }
-        # TODO 3: publish `pesan` (di-encode json) ke QUEUE_NAME memakai
-        # channel.basic_publish(...). Cetak log "Event terkirim: ..." setiap publish.
-        print(f"[TODO] Event belum benar-benar terkirim: {pesan}")
-        time.sleep(1)
-
-    # TODO 4: tutup koneksi (connection.close()) setelah selesai.
-    print("Publisher selesai mengirim event.")
+        print("Publisher selesai mengirim event.")
+    except pika.exceptions.AMQPConnectionError as error:
+        print(f"Gagal terhubung ke RabbitMQ: {error}")
+    finally:
+        if connection is not None and connection.is_open:
+            connection.close()
 
 
 if __name__ == "__main__":
