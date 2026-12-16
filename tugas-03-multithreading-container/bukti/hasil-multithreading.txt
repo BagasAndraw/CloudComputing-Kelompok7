@@ -1,45 +1,129 @@
-Hasil Pengujian Multithreading FoodGo
-Tanggal: 2026-12-16
-Python: 3.13.15
-Direktori kerja: tugas-03-multithreading-container
-Jumlah pesanan: 100
-Jumlah thread: 10
+# HASIL PENGUJIAN MULTITHREADING
+## Tugas 3 — Efisiensi Proses & Kontainer
+### Studi Kasus: Simulasi Pemrosesan Pesanan FoodGo
 
-Pengujian tanpa Lock
-Perintah: python src/order_simulator.py --mode no-lock
-Percobaan 1: [tanpa Lock] Total pesanan diproses: 92 (seharusnya 100)
-Percobaan 2: [tanpa Lock] Total pesanan diproses: 87 (seharusnya 100)
-Percobaan 3: [tanpa Lock] Total pesanan diproses: 86 (seharusnya 100)
-Percobaan 4: [tanpa Lock] Total pesanan diproses: 98 (seharusnya 100)
-Percobaan 5: [tanpa Lock] Total pesanan diproses: 87 (seharusnya 100)
-Kesimpulan: seluruh percobaan menunjukkan lost update akibat race condition.
+**Identitas Penguji**
 
-Pengujian dengan Lock
-Perintah: python src/order_simulator.py --mode with-lock
-Hasil: [dengan Lock] Total pesanan diproses: 100 (seharusnya 100)
+- Nama: Aria Restu Pambudi
+- NIM: 103072400168
+- Bahasa Pemrograman: Python
+- Versi Python: 3.13.15
+- Jumlah Pesanan: 100
+- Jumlah Worker: 10 Thread
 
-Pengujian gabungan
-Perintah: python src/order_simulator.py --mode both
-Hasil tanpa Lock: [tanpa Lock] Total pesanan diproses: 86 (seharusnya 100)
-Hasil dengan Lock: [dengan Lock] Total pesanan diproses: 100 (seharusnya 100)
+---
 
-Pemeriksaan sintaks
-Perintah: python -m py_compile src/order_simulator.py
-Hasil: selesai tanpa error.
+## 1. Tujuan Pengujian
 
-Kesimpulan
-Counter tanpa Lock kehilangan sebagian kenaikan pada seluruh percobaan ini. Lock yang sama digunakan oleh semua thread untuk melindungi operasi kenaikan counter; hasil akhir dengan Lock sesuai jumlah 100 pesanan.
+Pengujian ini dilakukan untuk mengetahui pengaruh penggunaan multithreading terhadap simulasi pemrosesan pesanan FoodGo. Selain itu, pengujian bertujuan menunjukkan kemungkinan terjadinya race condition ketika beberapa thread mengakses dan memperbarui variabel bersama (*shared variable*) tanpa mekanisme sinkronisasi.
 
-Verifikasi akhir setelah dokumentasi
-Perintah: python src/order_simulator.py --mode no-lock
-Hasil: [tanpa Lock] Total pesanan diproses: 90 (seharusnya 100)
+Pengujian dilakukan dalam dua kondisi, yaitu pemrosesan tanpa Lock dan pemrosesan dengan menggunakan `threading.Lock()`.
 
-Perintah: python src/order_simulator.py --mode with-lock
-Hasil: [dengan Lock] Total pesanan diproses: 100 (seharusnya 100)
+## 2. Pengujian Tanpa Lock
 
-Perintah: python src/order_simulator.py --mode both
-Hasil tanpa Lock: [tanpa Lock] Total pesanan diproses: 92 (seharusnya 100)
-Hasil dengan Lock: [dengan Lock] Total pesanan diproses: 100 (seharusnya 100)
+**Perintah yang dijalankan:**
 
-Perintah: python -m py_compile src/order_simulator.py
-Hasil: selesai tanpa error.
+```bash
+python src/order_simulator.py --mode no-lock
+```
+
+**Hasil pengujian:**
+
+```text
+[tanpa Lock] Total pesanan diproses: 96 (seharusnya 100)
+RACE CONDITION TERDETEKSI: counter tidak sesuai.
+```
+
+**Analisis:**
+
+Pada pengujian tanpa Lock, beberapa thread mengakses dan memperbarui variabel `processed_count` secara bersamaan tanpa mekanisme perlindungan. Kondisi tersebut memungkinkan terjadinya *race condition*, yaitu ketika beberapa thread saling memengaruhi hasil pembaruan data bersama.
+
+Hasil pengujian menunjukkan bahwa jumlah pesanan yang tercatat hanya 96 dari target 100 pesanan. Terdapat selisih 4 pada counter yang menunjukkan kemungkinan terjadinya *lost update*, yaitu pembaruan nilai dari suatu thread tertimpa oleh thread lainnya.
+
+**Kesimpulan:**
+
+Penggunaan shared counter tanpa sinkronisasi dapat menghasilkan perhitungan yang tidak sesuai ketika beberapa thread mengakses data secara bersamaan.
+
+## 3. Pengujian Dengan Lock
+
+**Perintah yang dijalankan:**
+
+```bash
+python src/order_simulator.py --mode with-lock
+```
+
+**Hasil pengujian:**
+
+```text
+[dengan Lock] Total pesanan diproses: 100 (seharusnya 100)
+```
+
+**Analisis:**
+
+Pada pengujian ini, mekanisme `threading.Lock()` digunakan untuk melindungi bagian kode yang melakukan pembaruan terhadap shared counter.
+
+Lock memastikan bahwa hanya satu thread yang dapat memasuki bagian kritis (*critical section*) pada satu waktu. Dengan demikian, proses pembaruan counter tidak saling bertabrakan.
+
+Hasil pengujian menunjukkan bahwa seluruh 100 pesanan berhasil tercatat sesuai jumlah yang ditargetkan.
+
+**Kesimpulan:**
+
+Penggunaan `threading.Lock()` dapat mencegah terjadinya konflik pembaruan pada shared counter sehingga hasil perhitungan menjadi konsisten.
+
+## 4. Pengujian Kedua Mode
+
+**Perintah yang dijalankan:**
+
+```bash
+python src/order_simulator.py --mode both
+```
+
+**Hasil pengujian:**
+
+```text
+[tanpa Lock] Total pesanan diproses: 96 (seharusnya 100)
+RACE CONDITION TERDETEKSI: counter tidak sesuai.
+[dengan Lock] Total pesanan diproses: 100 (seharusnya 100)
+```
+
+**Analisis:**
+
+Pengujian gabungan dilakukan untuk membandingkan hasil pemrosesan tanpa Lock dan dengan Lock dalam satu kali eksekusi program.
+
+Pada kondisi tanpa Lock, counter hanya mencapai 96. Sementara itu, pada kondisi dengan Lock, counter berhasil mencapai 100 sesuai jumlah pesanan yang ditargetkan.
+
+Hasil tersebut memperlihatkan bahwa penggunaan mekanisme sinkronisasi diperlukan ketika beberapa thread mengakses dan memperbarui data bersama.
+
+## 5. Ringkasan Hasil Pengujian
+
+| Mode Pengujian | Counter Akhir | Target | Keterangan |
+|---|---:|---:|---|
+| Tanpa Lock | 96 | 100 | Race condition terdeteksi |
+| Dengan Lock | 100 | 100 | Berhasil |
+| Kedua Mode | 96 dan 100 | 100 | Perbedaan berhasil diamati |
+
+## 6. Kesimpulan Akhir
+
+Berdasarkan hasil pengujian, program simulasi FoodGo menggunakan 10 worker thread untuk memproses 100 pesanan.
+
+Pada pengujian tanpa Lock, counter akhir hanya mencapai 96. Hal ini menunjukkan adanya race condition berupa *lost update* ketika beberapa thread melakukan pembaruan terhadap shared counter secara bersamaan.
+
+Setelah diterapkan `threading.Lock()`, counter berhasil mencapai 100 sesuai jumlah pesanan yang ditargetkan. Mekanisme Lock melindungi bagian kritis sehingga pembaruan data bersama dapat dilakukan secara terkontrol.
+
+Dari pengujian ini dapat disimpulkan bahwa multithreading memungkinkan beberapa pekerjaan diproses secara konkuren, tetapi akses terhadap data bersama tetap memerlukan sinkronisasi untuk menjaga konsistensi hasil.
+
+## 7. Informasi Bukti Pengujian
+
+Bukti pengujian yang dilampirkan:
+
+1. `01-pengujian-no-lock.png`
+2. `02-pengujian-with-lock.png`
+3. `03-perbandingan-mode.png`
+
+Seluruh screenshot diambil secara langsung dari terminal saat program dijalankan.
+
+**Lokasi bukti:**
+
+`tugas-03-multithreading-container/bukti/`
+
+**Catatan:** Hasil tanpa Lock dapat berbeda pada eksekusi berikutnya karena race condition bersifat nondeterministik. Angka yang dicantumkan dalam laporan ini merupakan hasil pengujian yang telah dilakukan.
