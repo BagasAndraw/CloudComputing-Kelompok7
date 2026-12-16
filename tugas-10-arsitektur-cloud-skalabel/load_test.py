@@ -20,18 +20,15 @@ lock = threading.Lock()
 
 
 def kirim_request():
-    # TODO 1: lakukan GET request ke TARGET_URL, baca body response
-    # (yang berisi INSTANCE_ID dari app/app.py), lalu update `hasil`
-    # (Counter) dengan lock supaya thread-safe.
     try:
         with urllib.request.urlopen(TARGET_URL, timeout=5) as resp:
             body = resp.read().decode()
-            # TODO 2: ekstrak instance_id dari `body` sesuai format response
-            # yang kalian buat di app.py, lalu:
-            # with lock:
-            #     hasil[instance_id] += 1
-            pass
-    except Exception as e:
+            instance_id = body.strip().split(":")[-1].strip()
+            if instance_id not in {"app1", "app2", "app3"}:
+                raise ValueError(f"ID instance tidak dikenali: {body!r}")
+            with lock:
+                hasil[instance_id] += 1
+    except Exception:
         with lock:
             hasil["ERROR"] += 1
 
@@ -40,22 +37,31 @@ def main():
     print(f"Mengirim {TOTAL_REQUESTS} request dengan concurrency {CONCURRENCY} ...")
     start = time.time()
 
-    threads = []
-    for _ in range(TOTAL_REQUESTS):
-        t = threading.Thread(target=kirim_request)
-        threads.append(t)
-        t.start()
-        # TODO 3: batasi jumlah thread aktif bersamaan sesuai CONCURRENCY
-        # (mis. dengan semaphore, atau proses batch per CONCURRENCY thread).
-
-    for t in threads:
-        t.join()
+    for batch_start in range(0, TOTAL_REQUESTS, CONCURRENCY):
+        threads = []
+        batch_size = min(CONCURRENCY, TOTAL_REQUESTS - batch_start)
+        for _ in range(batch_size):
+            thread = threading.Thread(target=kirim_request)
+            threads.append(thread)
+            thread.start()
+        for thread in threads:
+            thread.join()
 
     durasi = time.time() - start
     print(f"\nSelesai dalam {durasi:.2f} detik")
-    print("Distribusi beban per instance:")
+    berhasil = sum(
+        jumlah for instance_id, jumlah in hasil.items() if instance_id != "ERROR"
+    )
+    gagal = hasil["ERROR"]
+    print(f"Total request: {TOTAL_REQUESTS}")
+    print(f"Request berhasil: {berhasil}")
+    print(f"Request gagal: {gagal}")
+    print("Distribusi request per instance:")
     for instance_id, jumlah in hasil.most_common():
-        print(f"  {instance_id}: {jumlah} request")
+        if instance_id != "ERROR":
+            print(f"  {instance_id}: {jumlah} request")
+    if gagal:
+        print(f"  ERROR: {gagal} request")
 
 
 if __name__ == "__main__":

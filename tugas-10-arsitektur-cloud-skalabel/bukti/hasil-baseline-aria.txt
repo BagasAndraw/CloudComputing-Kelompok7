@@ -1,0 +1,64 @@
+Hasil Pengujian Tugas 10 — Kontribusi Aria
+Tanggal: 2026-12-16
+Lingkungan: Windows 11, PowerShell
+Docker: 29.10.2
+Docker Compose: v5.8.1
+Python lokal (load test): 3.13.15
+Arsitektur: Nginx pada localhost:8080, tiga app identik (app1, app2, app3)
+Konfigurasi load test: 300 request, concurrency maksimum 30
+
+Validasi konfigurasi
+Perintah: docker compose config
+Hasil: konfigurasi Compose valid.
+Perintah: docker compose exec -T nginx nginx -t
+Hasil: syntax ok; configuration test successful.
+Perintah: python -m py_compile app/app.py load_test.py
+Hasil: selesai tanpa error.
+
+Baseline — tiga instance aktif
+Perintah: docker compose up --build -d
+Status: app1, app2, app3, dan nginx seluruhnya berstatus Up.
+Perintah: python load_test.py
+Durasi: 1.09 detik
+Total request: 300
+Request berhasil: 300
+Request gagal: 0
+Distribusi: app1 100, app2 100, app3 100.
+
+Pengujian — app2 dihentikan
+Perintah penghentian: docker compose stop app2
+Status saat pengujian: app1, app3, dan nginx Up; app2 berhenti.
+Perintah: python load_test.py
+Durasi: 24.80 detik
+Total request: 300
+Request berhasil: 260
+Request gagal: 40
+Distribusi request berhasil: app1 130, app3 130.
+Log Nginx memuat kegagalan koneksi upstream app2: `connect() failed (113: Host is unreachable)`.
+Nginx masih meneruskan sebagian request melalui instance tersisa, tetapi 40 request gagal.
+
+Pemulihan — app2 dinyalakan kembali
+Perintah: docker compose start app2
+Status: app1, app2, app3, dan nginx kembali berstatus Up.
+Perintah: python load_test.py
+Durasi: 0.94 detik
+Total request: 300
+Request berhasil: 300
+Request gagal: 0
+Distribusi: app1 102, app2 96, app3 102.
+
+Pengulangan baseline setelah pemeriksaan akhir
+Perintah: python load_test.py
+Durasi: 1.58 detik
+Total request: 300
+Request berhasil: 300
+Request gagal: 0
+Distribusi: app1 100, app2 100, app3 100.
+
+Kendala dan kesimpulan pengujian
+Docker Compose menampilkan peringatan bahwa atribut `version` pada compose file
+obsolete; konfigurasi tetap berjalan, sehingga file tersebut tidak diubah.
+Pada saat app2 berhenti, Nginx mencatat upstream app2 tidak dapat dijangkau dan
+sebagian request gagal. Setelah app2 hidup kembali, seluruh 300 request berhasil.
+Hasil ini hanya mencakup baseline tiga instance dan uji pemulihan Aria; pengujian
+scale-up empat instance serta vertical scaling belum dilakukan.
