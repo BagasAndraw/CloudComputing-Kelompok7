@@ -63,3 +63,66 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 
 - Karena hasil akhirnya adalah link publik yang bisa dicek langsung, dosen/asisten akan mengakses aplikasi kalian **secara langsung saat penilaian** — pastikan tetap aktif (tidak di-sleep karena tidak dipakai lama, atau kalian tahu cara membangunkannya) sampai jadwal penilaian selesai.
 - `JURNAL.md` wajib mencatat langkah konfigurasi apa saja yang dilakukan di dashboard platform (bukan cuma "klik deploy") beserta screenshot tiap langkah penting di `bukti/`.
+
+## Implementasi Aria — FoodGo PaaS
+
+### Aplikasi dan pengujian lokal
+
+Aplikasi Flask menampilkan identitas kelompok dan waktu server pada `/`. Endpoint `/health` mengembalikan JSON berisi status dan timestamp. Port dapat diatur melalui environment variable `PORT` (default `5000`), dan server pengembangan mendengarkan pada `0.0.0.0`.
+
+Jalankan dari PowerShell:
+
+```powershell
+cd tugas-12-implementasi-paas/app
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python app.py
+```
+
+Buka `http://localhost:5000/` dan `http://localhost:5000/health`. Untuk menguji port yang berbeda, set `$env:PORT='5050'` sebelum menjalankan `python app.py`, lalu akses `http://localhost:5050/`.
+
+Pada pengujian lokal Aria (17 Desember 2026, Python 3.13.15), kedua endpoint merespons HTTP 200 pada port default 5000 dan port uji 5055; `/` menampilkan `Kelompok 7`, dan `/health` memberikan `status: ok`. `py_compile` juga selesai tanpa error. Gunicorn tidak dapat dijalankan native pada Windows karena dependensi Unix `fcntl`; Gunicorn 22.0.0 berhasil diuji di kontainer Linux sementara, dan kedua endpoint merespons melalui Gunicorn. Deployment PaaS belum dilakukan.
+
+### Persiapan deployment Render
+
+Pilihan awal adalah Render Web Service pada paket Free, selama dashboard mengizinkan pembuatan layanan tanpa metode pembayaran. Dokumentasi Render saat ini menjelaskan deploy gratis melalui Web Service. Layanan Free dapat tidur setelah 15 menit tanpa trafik, membutuhkan waktu untuk bangun, memakai filesystem sementara, dan memiliki batas penggunaan bulanan; karena itu cocok untuk demo kelas, bukan layanan produksi. [Panduan deploy Render](https://render.com/docs/your-first-deploy), [batas free instance](https://render.com/docs/free).
+
+Konfigurasi untuk repository ini:
+
+| Pengaturan Render | Nilai |
+|---|---|
+| Service type | Web Service |
+| Branch | `main` |
+| Root Directory | `tugas-12-implementasi-paas/app` |
+| Runtime | Python 3 |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `gunicorn app:app --bind 0.0.0.0:$PORT` |
+| Instance type | Free |
+
+Dashboard belum dikonfigurasi dan deployment belum dijalankan. **URL publik dan bukti aplikasi live: menunggu deployment manual oleh Aria.** Jika dashboard meminta kartu/metode pembayaran atau menawarkan upgrade berbayar, jangan lanjutkan. PythonAnywhere Beginner merupakan alternatif gratis sesuai README tugas, tetapi cek masa berlaku dan batas akun sebelum memilih; dokumentasi saat ini menyebut satu web app free dengan masa berlaku satu bulan. [Fitur akun gratis PythonAnywhere](https://help.pythonanywhere.com/pages/FreeAccountsFeatures/).
+
+### Pembagian tanggung jawab PaaS dan IaaS
+
+| Area | PaaS pada aplikasi FoodGo | IaaS seperti implementasi Tugas 11 |
+|---|---|---|
+| Kode dan dependency Python | Developer menulis Flask dan mencantumkan Flask/Gunicorn di `requirements.txt`; platform memasang dependency saat build. | Developer menulis aplikasi dan memasang Python serta dependency di VM/container. |
+| Sistem operasi | Provider mengelola OS host, patching, dan runtime platform. Developer tetap menjaga kode dan dependency aplikasi. | Developer mengelola konfigurasi OS guest, update keamanan, paket sistem, dan proses backup sesuai rancangan. Pada Tugas 11, Dockerfile memilih Ubuntu dan `provision.sh` memasang cron/rsync serta menyiapkan backup. |
+| Web server dan jaringan aplikasi | Developer memberi start command dan aplikasi mendengarkan port yang disediakan; platform menangani routing publik dan TLS yang ditawarkan servicenya. | Developer memasang/mengonfigurasi web server atau reverse proxy, port, firewall, dan sertifikat TLS. |
+| Operasi dan data | Developer memantau log aplikasi, mengamankan kode/config, serta memilih penyimpanan yang sesuai; perilaku restart, sleep, dan persistence bergantung pada paket platform. | Developer merancang proses start, monitoring, penyimpanan, backup, dan pemulihan di VM/container. |
+
+PaaS mengurangi pekerjaan operasional server tetapi tidak menghilangkan tanggung jawab developer atas bug, validasi input, dependency, rahasia konfigurasi, dan data. Untuk demo FoodGo ini, Flask stateless yang hanya menampilkan teks dan health status sesuai dengan model tersebut.
+
+### Batasan library sistem dan pilihan IaaS
+
+PaaS Python standar membatasi kontrol atas paket OS, kernel, driver perangkat, serta konfigurasi host. Jika FoodGo membutuhkan driver perangkat tertentu atau library native yang tidak tersedia di image/runtime platform, instalasi bisa gagal atau tidak dapat dipertahankan setelah build. Pilih IaaS atau PaaS yang mendukung custom container ketika kebutuhan itu mengharuskan paket OS khusus, kontrol versi sistem, konfigurasi jaringan yang lebih rinci, atau akses perangkat. IaaS memberi kontrol lebih besar tetapi tim kembali bertanggung jawab atas patching, proses server, pemantauan, dan backup—seperti yang terlihat pada otomasi container Tugas 11.
+
+### Kontribusi
+
+| Nama | NIM | Kontribusi |
+|---|---|---|
+| Aria Restu Pambudi | 103072400168 | Implementasi aplikasi Flask, pengujian lokal, persiapan konfigurasi PaaS, dan dokumentasi perbandingan PaaS dengan IaaS. |
+
+### Status bukti
+
+Folder `bukti/` belum berisi screenshot. Ambil screenshot secara manual setelah pengujian/deployment: terminal aplikasi dan endpoint, halaman utama lokal, halaman `/health`, konfigurasi service dan build log dashboard, serta halaman aplikasi publik setelah benar-benar live. Simpan di `tugas-12-implementasi-paas/bukti/` dan jangan mencantumkan URL sebelum service berhasil diuji.
