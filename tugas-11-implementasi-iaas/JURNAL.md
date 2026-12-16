@@ -1,24 +1,36 @@
 # Jurnal Proses — Tugas 11
 
 ## Pemilihan skenario otomasi
-- Skenario yang dipilih: automatic backup memakai cron. Jadwal satu menit digunakan hanya untuk demonstrasi agar beberapa hasil backup dapat diamati dalam sesi pengujian.
-- Sumber data berada di `/data/penting`, hasil di `/data/backup`. Setiap jadwal membuat direktori berisi timestamp, menyalin dengan rsync, dan mencatat hasil ke `/opt/provision/provision.log`.
+
+- **Skenario yang dipilih:** Automatic backup menggunakan Cron pada Ubuntu 22.04.
+- Otomasi ini digunakan untuk menyimulasikan proses pencadangan data otomatis pada server perusahaan. Jadwal satu menit diterapkan khusus untuk demonstrasi agar proses backup dapat diamati selama pengujian.
+- Direktori sumber data berada di `/data/penting`, sedangkan hasil pencadangan disimpan di `/data/backup`.
+- Setiap proses backup membuat direktori baru dengan nama berdasarkan timestamp. Proses penyalinan menggunakan `rsync`, sedangkan aktivitas dan hasil backup dicatat dalam `/opt/provision/provision.log`.
+- Script `provision.sh` memiliki dua mode, yaitu mode provisioning untuk membuat konfigurasi Cron dan menjalankan daemon Cron, serta mode `--backup` untuk menjalankan proses pencadangan secara langsung oleh Cron.
 
 ## Kendala saat build/run
-- Build pertama gagal saat mirror Ubuntu mengembalikan HTTP 404 untuk paket rsync. Build ulang dengan indeks apt yang baru berhasil memasang cron dan rsync.
-- Pemeriksaan Bash awal menemukan `provision.sh` ber-line-ending CRLF, sehingga Bash di container memberi syntax error pada deklarasi fungsi. File kerja dinormalisasi ke LF dan Dockerfile juga menormalisasi salinan script saat build agar tetap dapat dijalankan jika checkout Windows mengubah line ending.
+
+- Build pertama mengalami kegagalan karena mirror Ubuntu mengembalikan HTTP 404 ketika mengunduh paket `rsync`. Build ulang dengan indeks paket yang diperbarui berhasil memasang dependensi yang dibutuhkan, yaitu `cron` dan `rsync`.
+- Pemeriksaan awal menemukan file `provision.sh` menggunakan line ending CRLF. Kondisi tersebut menyebabkan Bash di dalam container mengalami syntax error ketika membaca deklarasi fungsi. File kerja kemudian dinormalisasi menggunakan LF dan penanganan line ending disesuaikan pada proses build Docker agar script dapat dijalankan dengan benar.
+- Saat menjalankan container, sempat ditemukan bahwa nama container `tugas11-iaas` sudah digunakan. Container yang sudah ada diperiksa dan digunakan kembali sehingga tidak perlu membuat container dengan nama yang sama.
 
 ## Bukti otomasi berjalan
-- Container bernama `tugas11-iaas` berjalan dengan proses cron sebagai PID 1. Pengujian manual saat sumber kosong mencatat “Backup dilewati” dan tidak membuat salinan.
-- File dummy `data-uji.txt` dibuat di sumber pada 2026-12-16 15:57:55 UTC. Backup terjadwal pertama tercatat pada 15:58:01 UTC; job berikutnya berjalan per menit. Pemeriksaan akhir pada 16:15:58 UTC menemukan 18 direktori backup, dengan backup terakhir tercatat pada 16:15:01 UTC.
-- Checksum SHA-256 sumber dan semua 18 file backup cocok (`b76f1ea6a47daa01bb67670252d17c638e16ed95643ea9c3897e774b4c1c5f5d`).
-- Eksperimen aman dilakukan pada container sementara dengan entri cron yang sama, tetapi proses daemon cron tidak dijalankan. Setelah menunggu 65 detik, pencarian tidak menemukan file backup. Ini menunjukkan entri jadwal saja tidak mengeksekusi pekerjaan jika daemon cron tidak aktif; container uji dihapus otomatis dengan opsi `--rm`.
-- Sumber dan hasil backup pada demonstrasi berada di filesystem container yang sama. Karena tidak ada volume persisten, penghapusan container akan menghapus keduanya; ini bukan salinan off-host.
+
+- Image Docker berhasil dibangun dengan nama `foodgo-custom-vm` menggunakan base image Ubuntu 22.04.
+- Container utama bernama `tugas11-iaas` berhasil berjalan. Proses Cron dijalankan dalam foreground menggunakan `exec cron -f` agar daemon Cron tetap aktif selama container berjalan.
+- Pengujian dilakukan dengan membuat file contoh pada direktori `/data/penting`. Ketika direktori sumber belum memiliki file, script mencatat pesan `Backup dilewati` dan tidak membuat salinan.
+- Setelah file tersedia, proses backup berhasil dijalankan secara terjadwal setiap satu menit. Log menunjukkan backup berhasil dilakukan mulai pukul 15:58 pada 16 Desember 2026 dan terus berulang pada jadwal berikutnya.
+- Pada pukul 18:05, file `data-penting.txt` dibuat di direktori sumber. Backup berikutnya berhasil dibuat pada pukul 18:06:01 di direktori `/data/backup/backup-20261216-180601`. Direktori backup tersebut berisi file `data-penting.txt` dan `data-uji.txt`.
+- Pemeriksaan direktori backup menunjukkan proses pencadangan berjalan berulang dan menghasilkan direktori backup dengan timestamp yang berbeda.
+- Pemeriksaan SHA-256 dilakukan untuk membandingkan file sumber dengan hasil salinannya. Hasil dan nilai checksum dicantumkan pada bukti pengujian.
+- Eksperimen dilakukan menggunakan container sementara bernama `tugas11-iaas-experiment`. Pada salinan script eksperimen, perintah `exec cron -f` dihilangkan tanpa mengubah script utama. Script tetap dapat dijalankan dan konfigurasi Cron berhasil dibuat, tetapi hasil pemeriksaan menunjukkan `cron is not running`. Setelah file uji dibuat dan direktori backup diperiksa, tidak ditemukan file hasil backup maupun catatan proses backup. Hal ini menunjukkan bahwa konfigurasi jadwal Cron saja tidak cukup; daemon Cron harus aktif agar pekerjaan terjadwal dapat dieksekusi.
+- Pada eksperimen tersebut, container tetap berjalan karena proses utamanya adalah `sleep 300`, bukan karena Cron. Dengan demikian, eksperimen membuktikan bahwa pekerjaan backup tidak berjalan ketika daemon Cron tidak aktif, meskipun container masih hidup.
+- Sumber data dan hasil backup pada demonstrasi disimpan di filesystem container yang sama. Karena belum menggunakan volume persisten atau penyimpanan eksternal, penghapusan container dapat menghilangkan data sumber dan hasil backup. Implementasi ini merupakan simulasi otomasi backup, bukan mekanisme pencadangan off-host.
 
 ## Log Penggunaan AI (Level 2)
 
-> Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
+Penggunaan AI dilakukan dengan memperhatikan klarifikasi lisan dosen mengenai izin penggunaan AI pada pengerjaan Tugas Cloud Computing. Kebijakan tertulis pada repository tetap dipertahankan dan tidak diubah.
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| 2026-12-16 | Codex | Dengan klarifikasi lisan dosen yang disampaikan Aria, bantu implementasi backup otomatis dengan cron, uji Docker secara nyata, dan dokumentasikan hasil serta kendala. | Cron dijalankan di foreground agar container tetap hidup; tiap job memanggil mode backup pada script yang sama, memakai direktori timestamp dan rsync. | Codex digunakan dalam implementasi, debugging, dan pengujian sesuai klarifikasi lisan. Build, log, jumlah folder, waktu, dan checksum dicatat dari hasil Docker aktual. Kebijakan tertulis repository tidak diubah. |
+| 2026-12-16 | ChatGPT dan Codex | Membantu memahami kebutuhan Tugas 11, mengimplementasikan otomasi backup menggunakan Cron pada Docker, menguji proses build dan run, serta mendokumentasikan hasil pengujian dan kendala. | Menggunakan Ubuntu 22.04 sebagai base image, memasang Cron dan rsync, membuat script backup dengan direktori timestamp, menjalankan Cron dalam foreground, serta menguji kondisi ketika daemon Cron tidak aktif. | AI digunakan untuk membantu analisis, implementasi, debugging, dan penyusunan dokumentasi sesuai klarifikasi lisan dosen. Perintah Docker dijalankan dan hasil pengujian diperiksa secara langsung. Isi jurnal dan bukti pengujian disesuaikan dengan hasil aktual, bukan hasil yang diasumsikan. Kebijakan tertulis repository tidak diubah. |
