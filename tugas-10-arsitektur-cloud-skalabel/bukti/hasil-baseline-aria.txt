@@ -1,64 +1,188 @@
-Hasil Pengujian Tugas 10 — Kontribusi Aria
-Tanggal: 2026-12-16
-Lingkungan: Windows 11, PowerShell
-Docker: 29.10.2
-Docker Compose: v5.8.1
-Python lokal (load test): 3.13.15
-Arsitektur: Nginx pada localhost:8080, tiga app identik (app1, app2, app3)
-Konfigurasi load test: 300 request, concurrency maksimum 30
+# HASIL PENGUJIAN BASELINE
+## Tugas 10 – Arsitektur Cloud yang Skalabel
+### Dokumentasi Kontribusi Aria
 
-Validasi konfigurasi
-Perintah: docker compose config
-Hasil: konfigurasi Compose valid.
-Perintah: docker compose exec -T nginx nginx -t
-Hasil: syntax ok; configuration test successful.
-Perintah: python -m py_compile app/app.py load_test.py
-Hasil: selesai tanpa error.
+**Tanggal Pengujian:** 16 Desember 2026
 
-Baseline — tiga instance aktif
-Perintah: docker compose up --build -d
-Status: app1, app2, app3, dan nginx seluruhnya berstatus Up.
-Perintah: python load_test.py
-Durasi: 1.09 detik
-Total request: 300
-Request berhasil: 300
-Request gagal: 0
-Distribusi: app1 100, app2 100, app3 100.
+---
 
-Pengujian — app2 dihentikan
-Perintah penghentian: docker compose stop app2
-Status saat pengujian: app1, app3, dan nginx Up; app2 berhenti.
-Perintah: python load_test.py
-Durasi: 24.80 detik
-Total request: 300
-Request berhasil: 260
-Request gagal: 40
-Distribusi request berhasil: app1 130, app3 130.
-Log Nginx memuat kegagalan koneksi upstream app2: `connect() failed (113: Host is unreachable)`.
-Nginx masih meneruskan sebagian request melalui instance tersisa, tetapi 40 request gagal.
+## 1. Lingkungan Pengujian
 
-Pemulihan — app2 dinyalakan kembali
-Perintah: docker compose start app2
-Status: app1, app2, app3, dan nginx kembali berstatus Up.
-Perintah: python load_test.py
-Durasi: 0.94 detik
-Total request: 300
-Request berhasil: 300
-Request gagal: 0
-Distribusi: app1 102, app2 96, app3 102.
+Pengujian dilakukan menggunakan lingkungan berikut:
 
-Pengulangan baseline setelah pemeriksaan akhir
-Perintah: python load_test.py
-Durasi: 1.58 detik
-Total request: 300
-Request berhasil: 300
-Request gagal: 0
-Distribusi: app1 100, app2 100, app3 100.
+| Komponen | Versi/Keterangan |
+|---|---|
+| Sistem Operasi | Windows 11 |
+| Terminal | PowerShell |
+| Docker | 29.10.2 |
+| Docker Compose | v5.8.1 |
+| Python Lokal | 3.13.15 |
+| Load Balancer | Nginx |
+| Jumlah Instance | 3 (app1, app2, app3) |
+| Alamat Pengujian | http://localhost:8080 |
+| Total Request | 300 |
+| Concurrency Maksimum | 30 |
 
-Kendala dan kesimpulan pengujian
-Docker Compose menampilkan peringatan bahwa atribut `version` pada compose file
-obsolete; konfigurasi tetap berjalan, sehingga file tersebut tidak diubah.
-Pada saat app2 berhenti, Nginx mencatat upstream app2 tidak dapat dijangkau dan
-sebagian request gagal. Setelah app2 hidup kembali, seluruh 300 request berhasil.
-Hasil ini hanya mencakup baseline tiga instance dan uji pemulihan Aria; pengujian
-scale-up empat instance serta vertical scaling belum dilakukan.
+Arsitektur pengujian menggunakan Nginx sebagai load balancer yang meneruskan request menuju tiga instance aplikasi identik, yaitu app1, app2, dan app3.
+
+## 2. Validasi Konfigurasi dan Program
+
+Sebelum pengujian dilakukan, konfigurasi Docker Compose, konfigurasi Nginx, dan sintaks program Python diperiksa terlebih dahulu.
+
+**a. Validasi Docker Compose**
+
+Perintah:
+`docker compose config`
+
+Hasil: Konfigurasi Docker Compose berhasil divalidasi dan dinyatakan valid.
+
+**b. Validasi Konfigurasi Nginx**
+
+Perintah:
+`docker compose exec -T nginx nginx -t`
+
+Hasil: Pemeriksaan sintaks konfigurasi Nginx berhasil dengan keluaran `syntax is ok` dan `test is successful`.
+
+**c. Pemeriksaan Sintaks Python**
+
+Perintah:
+`python -m py_compile app/app.py load_test.py`
+
+Hasil: Pemeriksaan kompilasi kedua file Python berhasil diselesaikan tanpa error.
+
+## 3. Pengujian Baseline dengan Tiga Instance Aktif
+
+Pengujian pertama dilakukan untuk mengetahui kemampuan Nginx dalam mendistribusikan request ke tiga instance aplikasi yang aktif.
+
+**Perintah menjalankan layanan:**
+`docker compose up --build -d`
+
+Hasil pemeriksaan container menunjukkan bahwa app1, app2, app3, dan nginx seluruhnya berstatus Up.
+
+**Perintah pengujian:**
+`python load_test.py`
+
+**Hasil Pengujian:**
+
+| Parameter | Hasil |
+|---|---:|
+| Total Request | 300 |
+| Request Berhasil | 300 |
+| Request Gagal | 0 |
+| Durasi Pengujian | 1,09 detik |
+| Distribusi app1 | 100 |
+| Distribusi app2 | 100 |
+| Distribusi app3 | 100 |
+
+**Analisis:**
+
+Ketiga instance berhasil menerima request dengan jumlah yang sama. Seluruh 300 request berhasil diproses tanpa kegagalan. Hasil ini menunjukkan bahwa Nginx berhasil mendistribusikan beban kerja ke tiga instance aplikasi pada kondisi normal.
+
+## 4. Pengujian Ketika Salah Satu Instance Dihentikan
+
+Pengujian kedua dilakukan untuk mengamati perilaku load balancer ketika salah satu instance aplikasi mengalami gangguan.
+
+**Perintah menghentikan app2:**
+`docker compose stop app2`
+
+Pada saat pengujian berlangsung, app1, app3, dan nginx tetap berstatus Up, sedangkan app2 dalam kondisi berhenti.
+
+**Perintah pengujian:**
+`python load_test.py`
+
+**Hasil Pengujian:**
+
+| Parameter | Hasil |
+|---|---:|
+| Total Request | 300 |
+| Request Berhasil | 260 |
+| Request Gagal | 40 |
+| Durasi Pengujian | 24,80 detik |
+| Distribusi app1 | 130 |
+| Distribusi app2 | 0 |
+| Distribusi app3 | 130 |
+
+**Temuan Log Nginx:**
+
+Nginx mencatat kegagalan koneksi menuju upstream app2 dengan pesan:
+
+`connect() failed (113: Host is unreachable)`
+
+**Analisis:**
+
+Ketika app2 dihentikan, Nginx masih dapat meneruskan sebagian request ke app1 dan app3. Namun, sebanyak 40 dari 300 request mengalami kegagalan akibat koneksi menuju upstream app2 yang tidak dapat dijangkau.
+
+Hasil ini menunjukkan bahwa sistem masih memiliki keterbatasan dalam menangani kegagalan instance. Konfigurasi load balancing yang digunakan belum sepenuhnya mencegah request gagal ketika salah satu upstream tidak tersedia.
+
+## 5. Pengujian Pemulihan Instance
+
+Setelah pengujian kegagalan selesai, app2 dijalankan kembali untuk memastikan layanan dapat kembali beroperasi secara normal.
+
+**Perintah pemulihan:**
+`docker compose start app2`
+
+Hasil pemeriksaan menunjukkan bahwa app1, app2, app3, dan nginx kembali berstatus Up.
+
+**Perintah pengujian:**
+`python load_test.py`
+
+**Hasil Pengujian:**
+
+| Parameter | Hasil |
+|---|---:|
+| Total Request | 300 |
+| Request Berhasil | 300 |
+| Request Gagal | 0 |
+| Durasi Pengujian | 0,94 detik |
+| Distribusi app1 | 102 |
+| Distribusi app2 | 96 |
+| Distribusi app3 | 102 |
+
+**Analisis:**
+
+Setelah app2 dijalankan kembali, seluruh instance dapat menerima request. Sebanyak 300 request berhasil diproses tanpa kegagalan. Distribusi request kembali tersebar pada ketiga instance.
+
+## 6. Pengulangan Pengujian Baseline
+
+Sebagai pemeriksaan tambahan setelah pengujian pemulihan, load test dijalankan kembali untuk memastikan kondisi layanan tetap normal.
+
+**Perintah pengujian:**
+`python load_test.py`
+
+**Hasil Pengujian:**
+
+| Parameter | Hasil |
+|---|---:|
+| Total Request | 300 |
+| Request Berhasil | 300 |
+| Request Gagal | 0 |
+| Durasi Pengujian | 1,58 detik |
+| Distribusi app1 | 100 |
+| Distribusi app2 | 100 |
+| Distribusi app3 | 100 |
+
+**Analisis:**
+
+Hasil pengulangan menunjukkan bahwa seluruh request kembali berhasil diproses dan distribusi beban terbagi secara merata ke tiga instance.
+
+## 7. Kendala Selama Pengujian
+
+Selama proses pengujian, Docker Compose menampilkan peringatan bahwa atribut `version` pada file Compose sudah obsolete atau tidak lagi diperlukan pada versi Docker Compose yang digunakan.
+
+Meskipun demikian, konfigurasi tetap berhasil dijalankan dan seluruh layanan dapat beroperasi. Oleh karena itu, atribut tersebut tidak diubah dalam lingkup pekerjaan ini.
+
+Selain itu, ketika app2 dihentikan, Nginx mencatat kegagalan koneksi ke upstream tersebut dan 40 request tidak berhasil diproses. Temuan ini menjadi catatan penting mengenai keterbatasan konfigurasi load balancing yang digunakan pada pengujian.
+
+## 8. Kesimpulan
+
+Berdasarkan pengujian yang telah dilakukan, implementasi Nginx Load Balancer dengan tiga instance aplikasi berhasil mendistribusikan 300 request secara merata pada kondisi normal. Masing-masing instance menerima 100 request dengan tingkat keberhasilan 100%.
+
+Ketika app2 dihentikan, sebanyak 260 request berhasil diproses dan 40 request mengalami kegagalan. Hal ini menunjukkan bahwa konfigurasi yang digunakan masih memiliki keterbatasan dalam menghadapi kegagalan salah satu instance.
+
+Setelah app2 dijalankan kembali, seluruh 300 request berhasil diproses tanpa kegagalan. Hasil pengulangan baseline juga menunjukkan distribusi yang kembali merata.
+
+Dengan demikian, implementasi baseline berhasil membuktikan mekanisme distribusi beban dan pemulihan layanan setelah instance dijalankan kembali. Namun, pengujian ini belum membuktikan toleransi kegagalan secara penuh.
+
+**Batasan Lingkup Pengujian:**
+
+Dokumentasi ini mencakup kontribusi implementasi baseline tiga instance, pengujian distribusi request, pengujian ketika salah satu instance dihentikan, dan pengujian pemulihan instance. Pengujian scale-up menjadi empat instance serta vertical scaling belum termasuk dalam hasil pengujian ini dan menjadi bagian pengujian lanjutan kelompok.
