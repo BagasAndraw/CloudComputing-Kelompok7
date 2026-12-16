@@ -72,3 +72,9 @@ tugas-14-keamanan-cloud/
 Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — lihat [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Boleh bertanya ke AI gambaran umum Shared Responsibility Model/IAM untuk brainstorming; **tidak boleh** meminta AI menuliskan isi `# TODO` di workflow atau analisis akhir. Catat pemakaian AI di "Log Penggunaan AI" pada `JURNAL.md`.
 
 - `README.md` wajib menjelaskan mengapa GitHub bisa otomatis mem-mask nilai secret di log Actions (apa mekanismenya, dan apa keterbatasannya — mis. tetap bisa bocor jika secret di-decode/encode ulang dalam log).
+
+## Pembagian Tugas
+
+| Nama | NIM | Kontribusi |
+|---|---|---|
+| Aria Restu Pambudi | 103072400168 | Memindai riwayat repository dengan Gitleaks, mengklasifikasikan temuan, dan menyiapkan report yang sudah direduksi. |
