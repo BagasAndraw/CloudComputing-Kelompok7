@@ -1,38 +1,80 @@
-Hasil Pengujian Message Queue FoodGo — Jalur B
-Tanggal: 2026-12-16
-Lingkungan: Windows 11, PowerShell
-Python: 3.13.15
-pika: 1.3.2 (virtual environment mq/venv)
-Docker: 29.10.2
-Docker Compose: v5.8.1
-RabbitMQ: 3.13.7, image rabbitmq:3-management
+# Hasil Pengujian Message Queue FoodGo — Jalur B
+
+Tanggal: 2026-12-16  
+Lingkungan: Windows 11, PowerShell  
+Python: 3.13.15  
+pika: 1.3.2 (virtual environment mq/venv)  
+Docker: 29.10.2  
+Docker Compose: v5.8.1  
+RabbitMQ: 3.13.7, image rabbitmq:3-management  
 Queue: pembayaran_berhasil (durable)
 
-Pengujian normal — consumer aktif
-Perintah consumer: .\venv\Scripts\python.exe -u consumer.py
-Perintah publisher: .\venv\Scripts\python.exe publisher.py
-Publisher mengirim 3 event: user1 (20000), user2 (40000), user3 (60000).
+## 1. Pengujian Normal — Consumer Aktif
+
+Perintah consumer: `python consumer.py`  
+Perintah publisher: `python publisher.py`
+
+Publisher berhasil mengirim 3 event pembayaran:
+- user1 (20000)
+- user2 (40000)
+- user3 (60000)
+
 Consumer menerima ketiga event dengan user_id dan jumlah sesuai payload.
-Pemeriksaan queue setelah pemrosesan: 0 messages_ready, 0 messages_unacknowledged.
 
-Pengujian asynchronous decoupling — consumer tidak aktif
-Consumer dipastikan tidak aktif sebelum publisher dijalankan.
-Perintah publisher dijalankan 3 kali: .\venv\Scripts\python.exe publisher.py
-Setiap eksekusi mengirim 3 event; total terkirim 9 event.
-Pengamatan queue setelah eksekusi pertama: 3 messages_ready, 0 messages_unacknowledged.
-Pengamatan queue setelah seluruh eksekusi: 9 messages_ready, 0 messages_unacknowledged.
+Pengamatan menunjukkan Consumer berhasil memproses seluruh pesan yang dikirim Publisher.
 
-Setelah consumer dinyalakan kembali
-Consumer menerima 9 event yang menunggu di queue, yaitu urutan user1, user2,
-user3 sebanyak tiga batch. Callback mengirim basic_ack setelah pemrosesan.
-Pengamatan queue setelah seluruh event diproses: 0 messages_ready,
-0 messages_unacknowledged.
+Pemeriksaan queue setelah pemrosesan:
+- messages_ready: 0
+- messages_unacknowledged: 0
 
-Pemeriksaan kode
-Perintah: .\venv\Scripts\python.exe -m py_compile publisher.py consumer.py
-Hasil: selesai tanpa error.
+## 2. Pengujian Asynchronous Decoupling — Consumer Tidak Aktif
 
-Kesimpulan
-Publisher berhasil mengirim event saat consumer berhenti. RabbitMQ menahan
-sembilan event di queue; setelah consumer aktif kembali, seluruh event diterima
-dan di-acknowledge. Uji normal juga menerima tiga dari tiga event.
+Consumer dihentikan terlebih dahulu menggunakan Ctrl+C sebelum Publisher dijalankan kembali.
+
+Publisher kemudian dijalankan:
+
+`python publisher.py`
+
+Publisher berhasil mengirim 3 event pembayaran meskipun Consumer tidak aktif.
+
+Pengamatan pada RabbitMQ Management Dashboard:
+- messages_ready: 3
+- messages_unacknowledged: 0
+- Total messages: 3
+- Consumers: 0
+
+Hasil ini menunjukkan bahwa pesan tetap dapat dikirim dan disimpan oleh RabbitMQ meskipun Consumer sedang tidak berjalan.
+
+## 3. Pengujian Setelah Consumer Dinyalakan Kembali
+
+Consumer dijalankan kembali menggunakan perintah:
+
+`python consumer.py`
+
+Consumer menerima dan memproses ketiga event yang sebelumnya tersimpan di queue.
+
+Setelah seluruh pesan diproses, pengamatan RabbitMQ Management Dashboard menunjukkan:
+- messages_ready: 0
+- messages_unacknowledged: 0
+- Total messages: 0
+- Consumers: 1
+
+Callback Consumer melakukan acknowledgment (`basic_ack`) setelah pemrosesan pesan berhasil.
+
+## 4. Pemeriksaan Kode
+
+Perintah:
+
+`python -m py_compile publisher.py consumer.py`
+
+Hasil: Hasil sudah sesuai tanpa eror (ss di folder bukti)
+
+## 5. Kesimpulan
+
+Berdasarkan pengujian, implementasi Message Queue menggunakan RabbitMQ berhasil menjalankan komunikasi asynchronous antara Publisher dan Consumer.
+
+Publisher dapat mengirimkan tiga event pembayaran ketika Consumer sedang tidak aktif. Ketiga pesan tersebut tersimpan di dalam queue RabbitMQ dan tidak hilang.
+
+Setelah Consumer dijalankan kembali, seluruh pesan berhasil diterima dan diproses hingga queue kosong.
+
+Dengan demikian, pengujian menunjukkan bahwa Publisher dan Consumer tidak harus aktif secara bersamaan. RabbitMQ berfungsi sebagai perantara penyimpanan dan pengiriman pesan sehingga komunikasi antar komponen tetap dapat berlangsung secara asynchronous.
