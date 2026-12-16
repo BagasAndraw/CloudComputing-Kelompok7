@@ -1,0 +1,70 @@
+Hasil Pengujian Automatic Backup — Tugas 11, kontribusi Aria
+Tanggal: 2026-12-16
+Host: Windows 11, PowerShell
+Docker: 29.10.2
+Docker Compose: v5.8.1 (tidak digunakan untuk menjalankan skenario ini)
+Python host: 3.13.15 (tidak digunakan oleh otomasi backup)
+Base image: ubuntu:22.04
+Paket terpasang: cron 3.0pl1-137ubuntu3; rsync 3.2.8-0ubuntu0.22.04.1
+Sumber: /data/penting
+Tujuan: /data/backup/backup-YYYYMMDD-HHMMSS
+Jadwal: setiap menit kalender, untuk demonstrasi saja
+Log: /opt/provision/provision.log
+
+Build image
+Perintah pertama: docker build -t foodgo-custom-vm .
+Hasil: gagal pada unduhan rsync karena mirror Ubuntu mengembalikan HTTP 404.
+Perintah retry: docker build --no-cache -t foodgo-custom-vm .
+Hasil: berhasil; cron dan rsync terpasang.
+Build final setelah normalisasi line ending: docker build -t foodgo-custom-vm .
+Hasil: berhasil. Pemeriksaan Bash pada file dalam image dengan
+`docker run --rm --entrypoint /bin/bash foodgo-custom-vm -n /opt/provision/provision.sh`
+selesai tanpa error.
+
+Menjalankan dan memeriksa container
+Perintah: docker run -d --name tugas11-iaas foodgo-custom-vm
+Hasil docker ps: container tugas11-iaas berstatus Up.
+Proses PID 1 di dalam container: cron.
+File cron berisi job setiap menit yang memanggil
+/opt/provision/provision.sh --backup.
+
+Penanganan sumber kosong
+Perintah: docker exec tugas11-iaas /opt/provision/provision.sh --backup
+Waktu log: 2026-12-16 15:57:54 UTC.
+Hasil log: “Backup dilewati: belum ada file di /data/penting”.
+Tidak ada direktori backup bertimestamp yang dibuat saat sumber kosong.
+
+Data uji dan backup terjadwal
+File dummy: /data/penting/data-uji.txt
+Isi: dummy-data-Aria
+Checksum SHA-256 sumber:
+b76f1ea6a47daa01bb67670252d17c638e16ed95643ea9c3897e774b4c1c5f5d
+File dibuat pada 2026-12-16 15:57:55 UTC.
+Backup pertama: /data/backup/backup-20261216-155801/data-uji.txt
+Log pertama: 2026-12-16 15:58:01 - Backup berhasil.
+Backup berikutnya tercatat setiap menit. Pemeriksaan akhir pada 16:15:58 UTC
+menemukan direktori bertimestamp berurutan dari 15:58:01 sampai 16:15:01 UTC.
+Jumlah direktori backup pada pemeriksaan akhir: 18.
+SHA-256 file sumber dan semua file backup cocok; checksum:
+b76f1ea6a47daa01bb67670252d17c638e16ed95643ea9c3897e774b4c1c5f5d
+
+Eksperimen dampak jika cron tidak dijalankan
+Variasi sementara memakai image yang sama, menyiapkan direktori dan entri cron,
+tetapi mengganti entrypoint sehingga tidak menjalankan daemon cron. Container uji
+menunggu 65 detik, lalu mencari file data-uji.txt di direktori backup.
+Perintah:
+docker run --rm --entrypoint /bin/bash foodgo-custom-vm -c "mkdir -p /data/penting /data/backup; echo dummy-experiment > /data/penting/data-uji.txt; printf '* * * * * root /opt/provision/provision.sh --backup >/dev/null 2>&1\n' > /etc/cron.d/automatic-backup; chmod 0644 /etc/cron.d/automatic-backup; echo NO_CRON_TEST_STARTED; sleep 65; find /data/backup -type f -name data-uji.txt -print; echo EXPERIMENT_FINISHED"
+Output:
+NO_CRON_TEST_STARTED
+EXPERIMENT_FINISHED
+Tidak ada path file backup di antara kedua marker tersebut. Exit code: 0.
+Container sementara otomatis dihapus setelah eksperimen.
+
+Kendala dan kesimpulan
+Unduhan paket pertama menerima 404 dan build retry berhasil. CRLF pada script
+menyebabkan pemeriksaan Bash gagal; line ending diperbaiki dan Dockerfile
+menormalkan salinan script ke LF saat build. Cron aktif menghasilkan 18 backup
+bertimestamp pada interval satu menit; data sumber dan salinan terverifikasi
+dengan checksum yang sama. Tanpa daemon cron, job terjadwal tidak berjalan.
+Sumber dan backup berada di filesystem container yang sama, bukan volume
+persisten atau lokasi off-host; menghapus container akan menghapus data uji.
