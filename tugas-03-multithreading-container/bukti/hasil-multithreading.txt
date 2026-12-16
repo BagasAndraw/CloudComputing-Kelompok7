@@ -1,0 +1,45 @@
+Hasil Pengujian Multithreading FoodGo
+Tanggal: 2026-12-16
+Python: 3.13.15
+Direktori kerja: tugas-03-multithreading-container
+Jumlah pesanan: 100
+Jumlah thread: 10
+
+Pengujian tanpa Lock
+Perintah: python src/order_simulator.py --mode no-lock
+Percobaan 1: [tanpa Lock] Total pesanan diproses: 92 (seharusnya 100)
+Percobaan 2: [tanpa Lock] Total pesanan diproses: 87 (seharusnya 100)
+Percobaan 3: [tanpa Lock] Total pesanan diproses: 86 (seharusnya 100)
+Percobaan 4: [tanpa Lock] Total pesanan diproses: 98 (seharusnya 100)
+Percobaan 5: [tanpa Lock] Total pesanan diproses: 87 (seharusnya 100)
+Kesimpulan: seluruh percobaan menunjukkan lost update akibat race condition.
+
+Pengujian dengan Lock
+Perintah: python src/order_simulator.py --mode with-lock
+Hasil: [dengan Lock] Total pesanan diproses: 100 (seharusnya 100)
+
+Pengujian gabungan
+Perintah: python src/order_simulator.py --mode both
+Hasil tanpa Lock: [tanpa Lock] Total pesanan diproses: 86 (seharusnya 100)
+Hasil dengan Lock: [dengan Lock] Total pesanan diproses: 100 (seharusnya 100)
+
+Pemeriksaan sintaks
+Perintah: python -m py_compile src/order_simulator.py
+Hasil: selesai tanpa error.
+
+Kesimpulan
+Counter tanpa Lock kehilangan sebagian kenaikan pada seluruh percobaan ini. Lock yang sama digunakan oleh semua thread untuk melindungi operasi kenaikan counter; hasil akhir dengan Lock sesuai jumlah 100 pesanan.
+
+Verifikasi akhir setelah dokumentasi
+Perintah: python src/order_simulator.py --mode no-lock
+Hasil: [tanpa Lock] Total pesanan diproses: 90 (seharusnya 100)
+
+Perintah: python src/order_simulator.py --mode with-lock
+Hasil: [dengan Lock] Total pesanan diproses: 100 (seharusnya 100)
+
+Perintah: python src/order_simulator.py --mode both
+Hasil tanpa Lock: [tanpa Lock] Total pesanan diproses: 92 (seharusnya 100)
+Hasil dengan Lock: [dengan Lock] Total pesanan diproses: 100 (seharusnya 100)
+
+Perintah: python -m py_compile src/order_simulator.py
+Hasil: selesai tanpa error.

@@ -85,3 +85,9 @@ memperbaruinya. Akibatnya, ada penambahan yang hilang dan jumlah akhirnya bisa
 kurang dari 100. Dengan `threading.Lock()`, hanya satu thread yang mengubah
 counter pada satu waktu. Jalankan `python3 src/order_simulator.py` untuk melihat
 perbandingannya.
+
+## Pembagian Tugas
+
+| Nama | NIM | Kontribusi |
+|---|---|---|
+| Aria Restu Pambudi | 103072400168 | Mengaudit dan menguji implementasi multithreading pada simulasi pemrosesan pesanan FoodGo, serta menganalisis race condition dan penerapan Lock sebagai mekanisme sinkronisasi. |
