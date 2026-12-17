@@ -47,7 +47,7 @@ Pemilik repository harus membuat secret secara manual:
 
 GitHub Actions berusaha menyamarkan nilai secret yang dikenali ketika muncul dalam log. Masking bukan perlindungan menyeluruh: nilai yang dipotong, diubah, atau di-encode dapat tidak dikenali. Karena itu workflow ini tidak mencetak secret sama sekali dan tidak mengandalkan masking untuk menjaga kerahasiaannya.
 
-Pemeriksaan lokal: YAML berhasil diparse, trigger manual dan filter path diperiksa, langkah menolak environment variable kosong, serta langkah dengan nilai dummy lulus tanpa menampilkan nilainya. Eksekusi pada GitHub Actions belum dikonfirmasi dan screenshot run belum tersedia; keduanya menunggu pemilik membuat secret dummy, menjalankan workflow, lalu menyimpan screenshot asli ke `bukti/`. Jangan menganggap secret sudah dibuat atau run berhasil sebelum langkah tersebut dilakukan.
+Pemeriksaan lokal: YAML berhasil diparse, trigger manual dan filter path diperiksa, langkah menolak environment variable kosong, serta langkah dengan nilai dummy lulus tanpa menampilkan nilainya. Push memicu run GitHub Actions `50121613339`; checkout berhasil tetapi langkah penggunaan secret gagal. Metadata run tidak memastikan apakah secret belum dibuat atau nilainya kosong, sehingga pemilik harus memeriksa konfigurasi secret. Screenshot run asli belum tersedia; setelah secret dummy dipastikan ada, jalankan ulang melalui **Actions → CI Example - Penggunaan GitHub Secrets → Run workflow**, lalu simpan screenshot hasil sebenarnya ke `bukti/`. Jangan menyatakan workflow lulus sebelum run ulang berhasil.
 
 ### Bagian 3 — Analisis Shared Responsibility Model
 

@@ -14,7 +14,8 @@
 - Workflow gagal dengan pesan yang menyebut nama secret jika nilainya belum tersedia atau kosong. Secret belum dibuat oleh Codex; pemilik repository perlu membuat nilai dummy melalui Settings → Secrets and variables → Actions.
 - Trigger `workflow_dispatch` dipertahankan. Trigger `push` untuk branch `main` tetap dibatasi ke `tugas-14-keamanan-cloud/**`.
 - Pemeriksaan lokal: YAML berhasil diparse dengan Ruby Psych; `workflow_dispatch`, trigger `push`, filter path, dan ekspresi `secrets.DUMMY_API_KEY` diverifikasi. Uji shell dengan variabel kosong ditolak dan uji nilai dummy berhasil tanpa menampilkan nilai. `git diff --check` juga lulus.
-- Workflow belum dijalankan pada GitHub Actions karena secret perlu disiapkan manual. Belum ada screenshot run asli; simpan setelah pemilik menjalankan workflow ke `bukti/`.
+- Push memicu run GitHub Actions `50121613339`: checkout berhasil, tetapi step penggunaan secret gagal. Metadata publik run tidak menjelaskan apakah secret belum dibuat atau kosong; pemilik perlu memeriksa pengaturan secret lalu menjalankan workflow kembali.
+- Screenshot run GitHub belum tersedia. Jangan buat bukti pengganti; simpan screenshot asli ke `bukti/` setelah pemilik mengatur secret dummy dan run ulang berhasil.
 - Tidak ada nilai secret yang ditulis ke repository, jurnal, atau output. Tidak ada akses key cloud nyata yang digunakan.
 
 ## Analisis Shared Responsibility — Bagas Dwi Andra (2026-12-18)
