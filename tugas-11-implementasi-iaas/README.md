@@ -63,3 +63,55 @@ tugas-11-implementasi-iaas/
 Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — lihat [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Boleh bertanya opsi skenario otomasi apa saja yang umum dipakai; **tidak boleh** meminta AI menuliskan isi `provision.sh` atau `Dockerfile` secara lengkap. Catat pemakaian AI di "Log Penggunaan AI" pada `JURNAL.md`.
 
 - `JURNAL.md` wajib menjelaskan fungsi tiap bagian `provision.sh` yang kalian tulis, termasuk apa yang terjadi jika salah satu baris dihapus (coba sendiri dan catat hasilnya).
+
+## Analisis IaaS — Brian Alfredo Adhita Putra (103072400165)
+
+### 1. Kenapa skenario ini termasuk IaaS, bukan PaaS atau SaaS
+
+Pada model IaaS, penyedia cloud menyediakan infrastruktur dasar: mesin fisik,
+jaringan, penyimpanan, dan hypervisor. Di atas itu, pengguna bertanggung jawab
+penuh atas segalanya — mulai dari OS yang dipilih, paket yang dipasang, runtime
+yang dijalankan, aplikasi yang ditulis, konfigurasi layanan, hingga data yang
+dikelola.
+
+Pada tugas ini, Dockerfile dimulai dari `ubuntu:22.04` sebagai base image OS
+penuh. Tim memilih OS-nya sendiri, memasang `cron` dan `rsync` sendiri, menulis
+`provision.sh` sendiri, dan mengatur jadwal backup sendiri. Tidak ada platform
+yang menyediakan runtime siap pakai atau antarmuka yang menyembunyikan
+infrastruktur di bawahnya. Semua lapisan di atas "mesin" (dalam hal ini
+container) dikelola sendiri.
+
+Kalau dibandingkan dengan PaaS, penyedia sudah menyediakan runtime dan
+lingkungan eksekusi — pengguna hanya perlu mendeploy kode atau aplikasi tanpa
+mengurus OS atau paket sistem. Contoh: Heroku atau Google App Engine. Di sana
+kita tidak bisa memilih versi kernel, tidak bisa pasang `cron` manual, dan tidak
+bisa mengatur jadwal di level OS.
+
+Kalau dibandingkan dengan SaaS, seluruh aplikasi sudah jadi dan bisa langsung
+dipakai — pengguna tidak mengelola apapun di bawah antarmuka. Contoh: Google
+Drive untuk backup file. Pengguna tidak tahu OS apa yang berjalan di belakangnya
+dan tidak bisa mengubah perilaku sistemnya.
+
+Tabel pembagian tanggung jawab berdasarkan model layanan:
+
+| Lapisan | On-premise | IaaS | PaaS | SaaS |
+|---|---|---|---|---|
+| Fisik & jaringan | Pengguna | Penyedia | Penyedia | Penyedia |
+| Hypervisor / mesin virtual | Pengguna | Penyedia | Penyedia | Penyedia |
+| OS | Pengguna | **Pengguna** | Penyedia | Penyedia |
+| Runtime & paket sistem | Pengguna | **Pengguna** | Penyedia | Penyedia |
+| Aplikasi & skrip | Pengguna | **Pengguna** | **Pengguna** | Penyedia |
+| Konfigurasi & jadwal | Pengguna | **Pengguna** | **Pengguna** | Penyedia |
+| Data | Pengguna | **Pengguna** | **Pengguna** | **Pengguna** |
+
+Pada tugas ini, semua baris yang dicetak tebal di kolom IaaS dikerjakan sendiri
+oleh tim — mulai dari memilih Ubuntu 22.04, memasang cron dan rsync, menulis
+script backup, mengatur jadwal cron, hingga menentukan direktori data. Itulah
+yang membuat skenario ini masuk kategori IaaS.
+
+## Pembagian Tugas
+
+| Nama | NIM | Kontribusi |
+|---|---|---|
+| Aria Restu Pambudi | 103072400168 | Implementasi Dockerfile, provision.sh skenario backup otomatis, pengujian build dan run container, eksperimen hapus cron daemon, dan dokumentasi bukti. |
+| Brian Alfredo Adhita Putra | 103072400165 | Analisis klasifikasi IaaS vs PaaS vs SaaS berdasarkan pembagian tanggung jawab, dikaitkan dengan implementasi Dockerfile dan provision.sh yang sudah berjalan. |

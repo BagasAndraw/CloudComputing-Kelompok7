@@ -27,10 +27,17 @@
 - Pada eksperimen tersebut, container tetap berjalan karena proses utamanya adalah `sleep 300`, bukan karena Cron. Dengan demikian, eksperimen membuktikan bahwa pekerjaan backup tidak berjalan ketika daemon Cron tidak aktif, meskipun container masih hidup.
 - Sumber data dan hasil backup pada demonstrasi disimpan di filesystem container yang sama. Karena belum menggunakan volume persisten atau penyimpanan eksternal, penghapusan container dapat menghilangkan data sumber dan hasil backup. Implementasi ini merupakan simulasi otomasi backup, bukan mekanisme pencadangan off-host.
 
+## Analisis IaaS — Brian Alfredo Adhita Putra (103072400165)
+- Membaca Dockerfile, provision.sh, JURNAL, dan bukti Aria sebelum menulis analisis.
+- Menulis analisis klasifikasi IaaS di README: menjelaskan kenapa skenario ini masuk IaaS bukan PaaS/SaaS berdasarkan siapa yang mengelola OS, runtime, aplikasi, konfigurasi, dan data. Dikaitkan langsung ke pilihan `ubuntu:22.04`, pemasangan `cron` dan `rsync`, serta penulisan `provision.sh` oleh tim.
+- Menyertakan tabel pembagian tanggung jawab empat model (on-premise, IaaS, PaaS, SaaS) untuk memperjelas perbedaan antar lapisan.
+- Tidak mengubah Dockerfile, provision.sh, atau bagian pekerjaan Aria.
+
 ## Log Penggunaan AI (Level 2)
 
 Penggunaan AI dilakukan dengan memperhatikan klarifikasi lisan dosen mengenai izin penggunaan AI pada pengerjaan Tugas Cloud Computing. Kebijakan tertulis pada repository tetap dipertahankan dan tidak diubah.
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
+| 2026-12-18 | ChatGPT | Tanya perbedaan tanggung jawab pengguna di IaaS vs PaaS vs SaaS dalam konteks pengelolaan OS dan runtime. | Di IaaS pengguna kelola OS ke atas; di PaaS runtime disediakan platform; di SaaS semua dikelola penyedia. | Referensi untuk memahami pembagian lapisan. Analisis dan tabel ditulis sendiri mengacu ke implementasi nyata di Dockerfile dan provision.sh. |
 | 2026-12-16 | ChatGPT dan Codex | Membantu memahami kebutuhan Tugas 11, mengimplementasikan otomasi backup menggunakan Cron pada Docker, menguji proses build dan run, serta mendokumentasikan hasil pengujian dan kendala. | Menggunakan Ubuntu 22.04 sebagai base image, memasang Cron dan rsync, membuat script backup dengan direktori timestamp, menjalankan Cron dalam foreground, serta menguji kondisi ketika daemon Cron tidak aktif. | AI digunakan untuk membantu analisis, implementasi, debugging, dan penyusunan dokumentasi sesuai klarifikasi lisan dosen. Perintah Docker dijalankan dan hasil pengujian diperiksa secara langsung. Isi jurnal dan bukti pengujian disesuaikan dengan hasil aktual, bukan hasil yang diasumsikan. Kebijakan tertulis repository tidak diubah. |
