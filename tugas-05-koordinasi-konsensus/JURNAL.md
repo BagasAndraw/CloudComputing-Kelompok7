@@ -26,12 +26,17 @@
 - Pengujian parsial: pemeriksaan sintaks Python berhasil. Pengujian lima proses, deteksi kegagalan leader, dan pemilihan ulang masih perlu dilakukan untuk memverifikasi integrasi TODO 1–4.
 
 ## Skenario 1: Start normal
-- Leader yang terpilih: ...
-- Log/observasi: ...
+- Leader yang terpilih: **Node 5** (ID tertinggi dari 5 proses aktif pada port `5001–5005`).
+- Log/observasi: Berdasarkan bukti eksekusi 5 terminal terpisah pada `bukti/01_leader_normal.png`, Node 1 mengirim `ELECTION` ke node 2, 3, 4, dan 5, menerima `OK` dari node lebih tinggi, dan menetapkan `[Node 1] Leader baru: node 5`. Pada `bukti/02-leader-stop.png`, Node 5 mencatat `[Node 5] Menjadi leader` serta menerima `ELECTION` dari node 4, 3, 1, dan 2.
 
 ## Skenario 2: Leader dimatikan
-- Leader baru yang terpilih: ...
-- Berapa lama waktu sampai leader baru terdeteksi: ...
+- Leader baru yang terpilih: **Node 4**.
+- Berapa lama waktu sampai leader baru terdeteksi: Secara desain pada `src/node.py`, interval pemeriksaan `monitor_leader()` adalah 3 detik dengan timeout koneksi TCP 1 detik dan `ELECTION_TIMEOUT = 2.0` detik. Pada bukti `bukti/02-leader-stop.png` dan `bukti/03-leader-ganti.png` (tanpa timestamp detik di log terminal), setelah Node 5 dihentikan dengan `Ctrl+C`, Node 1 mencatat `[Node 1] Leader 5 tidak terjangkau. Memulai election ulang.`, menerima `OK` dari node 2, 3, dan 4, mencatat `[Node 1] Node 5 tidak terjangkau`, lalu memperbarui leader menjadi `[Node 1] Leader baru: node 4`.
+
+### Integrasi & Audit Akhir — M Gibran Khalilullah (103072430014), 2026-12-17
+- Melakukan audit integrasi terhadap keempat TODO (`on_message`, `start_election`, `declare_leader`, `monitor_leader`) di `src/node.py` untuk memastikan sinkronisasi thread (`self.lock`, `self.election_lock`, `self.election_changed`, `self.ok_received`) aman dan bebas deadlock (I/O socket berada di luar lock).
+- Memverifikasi bukti pengujian 5 proses terpisah yang sudah ada pada `bukti/01_leader_normal.png`, `bukti/02-leader-stop.png`, dan `bukti/03-leader-ganti.png`, lalu melengkapi analisis (kebutuhan leader pada FoodGo, alasan Bully memilih ID tertinggi, perbandingan Bully vs Raft, hasil audit kode, dan ringkasan 2 skenario) di `README.md`.
+- Catatan pengujian lokal: perintah `python -m compileall tugas-05-koordinasi-konsensus/src` dan eksekusi ulang 5 proses tidak dapat dijalankan di mesin lokal pada sesi ini karena interpreter Python tidak terpasang pada lingkungan Windows yang digunakan (hanya alias Microsoft Store). Tidak ada hasil eksekusi baru yang dikarang; seluruh observasi skenario merujuk langsung pada bukti aktual di folder `bukti/`.
 
 ## Log Penggunaan AI (Level 2)
 
@@ -43,3 +48,4 @@
 | 2026-12-13 | Codex | Implementasikan dan uji TODO 2 dengan mekanisme OK Aria serta catat integrasinya. | Gunakan kembali ok_received, batasi waktu tunggu dan cegah putaran lokal bersamaan. | Codex menulis kode, menguji, memperbaiki kesalahan, dan memperbarui jurnal atas permintaan Bagas sesuai klarifikasi izin AI dari dosen yang disampaikan pengguna. |
 | 2026-12-13 | ChatGPT/Codex | Implementasikan TODO 3 `declare_leader()` sesuai protokol aktual; broadcast `COORDINATOR` ke peer selain diri sendiri; tangani peer yang tidak terjangkau, state thread-safe, dan deklarasi berulang; lakukan pengujian parsial serta catat hasilnya. | Menggunakan lock untuk menetapkan state dan menolak klaim jika leader lebih tinggi sudah diketahui; broadcast melalui `send_message()` serta mencatat peer yang gagal tanpa menghentikan peer berikutnya. | Codex menulis implementasi dan menjalankan uji inline bermock atas permintaan pengguna yang menyatakan dosen mengizinkan penggunaan AI secara bebas. Hasil yang dicatat hanya uji parsial yang benar-benar dijalankan; tidak ada klaim uji lima proses. Aturan AI tertulis di repository tidak diubah. |
 | 2026-12-17 | ChatGPT | Membantu implementasi TODO 4 `monitor_leader()`, pemeriksaan sintaks, dan penyusunan langkah pengujian leader failure. | Menggunakan koneksi TCP dengan timeout, pemeriksaan leader secara periodik, serta mekanisme lock dan election yang sudah tersedia. | ChatGPT memberikan contoh implementasi dan membantu debugging. Kode diterapkan pada repository lokal dan pemeriksaan sintaks dilakukan langsung oleh Andra Putra (Bimba). Hasil pengujian integrasi akan dicatat berdasarkan percobaan aktual. |
+| 2026-12-17 | Antigravity AI | Melakukan audit integrasi kode `src/node.py` (TODO 1–4), memeriksa bukti screenshot 5 proses di `bukti/`, serta menyusun laporan analisis & ringkasan skenario di `README.md` dan `JURNAL.md` untuk M Gibran Khalilullah. | AI mengaudit thread-safety (`lock`, `election_lock`, `election_changed`, `ok_received`), memverifikasi isi 3 screenshot bukti eksekusi, dan menyusun analisis kebutuhan leader FoodGo, mekanisme Bully, serta perbandingan Bully vs Raft. | AI menyusun teks laporan di `README.md` serta catatan audit dan log ini di `JURNAL.md` atas permintaan M Gibran Khalilullah untuk ditinjau sebelum commit/push. Dicatat jujur bahwa pengujian ulang Python tidak berjalan karena Python tidak terpasang di mesin lokal ini. Kebijakan tertulis Level 2 pada repository tidak diubah. |
