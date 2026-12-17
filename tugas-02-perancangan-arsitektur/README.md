@@ -159,3 +159,33 @@ Penerbit mengirim event ke Message Broker, bukan membuat panggilan request-respo
 **Batas penanganan kegagalan pada rancangan ini:** validasi katalog yang gagal menghentikan checkout sebelum pembayaran; pembayaran yang ditolak tidak menghasilkan `OrderPaid`. Jika subscriber sedang tidak aktif, event yang sudah diterima broker menunggu pemrosesan saat subscriber aktif kembali. README belum menetapkan perilaku ketika broker gagal menerima event, maupun retry atau dead-letter queue untuk subscriber; mekanisme tersebut tidak diasumsikan dalam skenario ini.
 
 ---
+
+## 4. Analisis Coupling — ditulis oleh M Andra Putra Hendriyanto
+
+- **Coupling pada arsitektur monolitik.** Seluruh modul FoodGo berjalan dalam satu aplikasi sehingga perubahan pada salah satu modul dapat memengaruhi modul lainnya. Ketika tim kurir melakukan pembaruan terhadap modul notifikasi, aplikasi secara keseluruhan perlu di-restart.
+
+- **Pengurangan coupling melalui SOA.** Pemisahan tanggung jawab Service Pesanan, Service Pembayaran, Service Katalog Resto, serta Service Kurir dan Notifikasi memungkinkan setiap layanan dikembangkan dan diperbarui secara independen selama kontrak API dan event tetap dipertahankan. Penggunaan database terpisah juga mengurangi ketergantungan terhadap struktur penyimpanan layanan lain.
+
+- **Pengurangan coupling melalui Publish-Subscribe.** Setelah pembayaran berhasil, Service Pesanan menerbitkan event `OrderPaid` melalui Message Broker tanpa harus menunggu Service Katalog Resto dan Service Kurir dan Notifikasi menyelesaikan pekerjaannya. Apabila Service Kurir dan Notifikasi sedang di-deploy ulang, event yang telah diterima broker dapat menunggu hingga layanan kembali aktif.
+
+- **Ketergantungan yang masih tersisa.** Service Pesanan masih membutuhkan respons dari Service Katalog Resto dan Service Pembayaran untuk menyelesaikan checkout. Komunikasi asinkron juga bergantung pada ketersediaan Message Broker serta kompatibilitas struktur event antara publisher dan subscriber.
+
+- **Keterkaitan dengan Tugas 1.** Pemisahan layanan membantu mengurangi risiko Single Point of Failure dan Scalability Bottleneck dengan membatasi dampak kegagalan serta memungkinkan peningkatan kapasitas secara terpisah. Namun, API Gateway, Message Broker, dan database tetap perlu diperhatikan agar tidak menjadi titik kegagalan tunggal yang baru.
+
+---
+
+## 5. Analisis Trade-off
+
+Penggunaan kombinasi SOA dan Publish-Subscribe memberikan fleksibilitas dalam pengembangan, deployment, dan pengelolaan layanan FoodGo. Namun, pemisahan sistem menjadi beberapa layanan juga menimbulkan kompleksitas baru.
+
+| Aspek | Keuntungan | Trade-off |
+|---|---|---|
+| **Deployment layanan** | Layanan dapat diperbarui secara independen. | Pengelolaan versi, konfigurasi, dan kompatibilitas API menjadi lebih kompleks. |
+| **Skalabilitas** | Kapasitas setiap layanan dapat ditingkatkan secara terpisah. | Membutuhkan pengelolaan infrastruktur dan sumber daya yang lebih terencana. |
+| **Komunikasi sinkron** | Hasil validasi dan pembayaran dapat diperoleh secara langsung. | Keterlambatan layanan Pembayaran dan Katalog dapat mengganggu checkout. |
+| **Komunikasi asinkron** | Checkout tidak perlu menunggu notifikasi dan penugasan kurir. | Pemrosesan event dapat mengalami keterlambatan. |
+| **Message Broker** | Event dapat didistribusikan kepada beberapa subscriber. | Ketersediaan broker harus dijaga untuk mencegah titik kegagalan tunggal. |
+| **Konsistensi data** | Setiap layanan mengelola datanya sendiri. | Perubahan data tidak selalu terjadi bersamaan dan event dapat diproses lebih dari sekali. |
+| **Monitoring dan debugging** | Gangguan dapat diidentifikasi berdasarkan layanan yang bertanggung jawab. | Penelusuran kesalahan menjadi lebih kompleks karena melibatkan beberapa layanan. |
+
+**Pertimbangan penerapan:** Trade-off tersebut dapat diterima karena kebutuhan utama FoodGo adalah mengurangi ketergantungan antarmodul. Namun, penerapan arsitektur perlu dilakukan secara bertahap dengan memperhatikan timeout, retry terbatas, idempotensi, monitoring terpusat, serta penanganan kegagalan event.
