@@ -72,6 +72,20 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 |---|---|---|
 | Aria Restu Pambudi | 103072400168 | Implementasi response ID instance, upstream Nginx tiga backend, load test konkuren, dan pengujian baseline serta saat app2 dihentikan. |
 | Bagas Dwi Andra | 103072400144 | Menambahkan app4 ke konfigurasi Compose dan Nginx, menguji scale-up empat instance dan vertical scaling satu instance, serta menganalisis hasil dan keterbatasan simulasi. |
+| Brian Alfredo Adhita Putra | 103072400165 | Merangkum bukti distribusi beban dari seluruh skenario load test horizontal ke dalam tabel perbandingan. |
+
+## Bukti Distribusi Beban Horizontal (Brian)
+
+Tabel berikut merangkum distribusi request per instance dari seluruh skenario load test horizontal yang dijalankan pada pengujian tugas ini. Semua skenario menggunakan 300 request dengan concurrency 30.
+
+| Skenario | app1 | app2 | app3 | app4 | Berhasil | Gagal | Durasi |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Baseline 3 instance (Aria) | 100 | 100 | 100 | — | 300 | 0 | 1,09 s |
+| app2 dihentikan (Aria) | 130 | 0 | 130 | — | 260 | 40 | 24,80 s |
+| Pemulihan setelah app2 kembali (Aria) | 102 | 96 | 102 | — | 300 | 0 | 0,94 s |
+| Scale-up 4 instance (Bagas) | 75 | 75 | 75 | 75 | 300 | 0 | 0,92 s |
+
+Dari tabel ini terlihat bahwa pada kondisi normal beban terbagi merata antar instance. Ketika app2 dihentikan, Nginx masih melayani request melalui instance yang tersisa, tetapi 40 request gagal karena konfigurasi upstream belum memakai opsi toleransi kegagalan seperti `max_fails` atau `fail_timeout`. Setelah app2 kembali aktif, distribusi merata kembali. Penambahan instance keempat mengurangi beban per instance dari 100 menjadi 75 request tanpa kegagalan.
 
 ## Hasil dan Analisis Scale-up (Bagas)
 

@@ -1,6 +1,11 @@
 # Jurnal Proses — Tugas 10
 
-## Kontribusi Bagas Dwi Andra (103072400144)
+## Kontribusi Brian Alfredo Adhita Putra (103072400165)
+- Merangkum seluruh hasil load test horizontal dari Aria dan Bagas ke dalam tabel perbandingan distribusi beban per instance di README.
+- Tabel mencakup empat skenario: baseline 3 instance, app2 dihentikan, pemulihan, dan scale-up 4 instance. Angka diambil dari `bukti/hasil-baseline-aria.txt` dan `bukti/hasil-horizontal-4-instance.txt`.
+- Menambahkan penjelasan singkat kondisi kegagalan (40 request gagal saat app2 mati) dan dampak penambahan instance keempat terhadap distribusi beban.
+
+
 - Menyelesaikan scale-up manual menjadi empat instance, menguji vertical scaling satu container (2 CPU, 1 GiB), menyimpan hasil dan screenshot, serta menambahkan analisis hasil dan keterbatasan simulasi pada README.
 
 ## Setup Nginx & multi-instance
@@ -38,4 +43,5 @@
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
 | 2026-12-18 | Codex | step 5 dan 6 sarankan hal-hal yang perlu dicari dan dibandingkan saat menguji empat instance horizontal serta satu instance vertical dengan resource lebih besar. Berikan kata kunci pencarian dan pertanyaan analisis. | Codex membantu implementasi konfigurasi app4, memperluas load test, menjalankan Docker, dan menyusun analisis berdasarkan hasil aktual. | Pemeriksaan dilakukan pada konfigurasi, output load test, batas resource, dan screenshot. Dua hasil vertical (0,86 dan 1,97 detik) dicatat. AI digunakan untuk implementasi dan dokumentasi, bukan hanya brainstorming. |
+| 2026-12-18 | ChatGPT | Tanya cara menyajikan hasil load test dari beberapa skenario dalam satu tabel yang mudah dibaca. | Gunakan tabel markdown dengan kolom per instance dan baris per skenario. | Referensi format saja. Angka diambil dari file bukti yang sudah ada, penjelasan ditulis sendiri. |
 | 2026-12-16 | Codex | Berdasarkan klarifikasi lisan dosen yang disampaikan Aria, bantu implementasi tahap baseline tiga instance, pengujian load, dan skenario saat satu instance dihentikan; catat hasil aktual. | Nginx memakai upstream tiga backend; aplikasi mengembalikan ID instance; load test membatasi konkurensi dan menghitung hasil per instance. | Codex digunakan untuk menyusun perubahan kode dan dokumentasi serta membantu debugging. Semua angka berasal dari perintah yang dijalankan di Docker/Python lokal. Klarifikasi lisan dicatat; teks kebijakan tertulis di README dan RUBRIK-UMUM tidak diubah. |
