@@ -91,6 +91,22 @@ Ukur waktu pemrosesan tiap modul saat trafik tinggi. Jika pengiriman notifikasi 
 **Trade-off:**
 Pesanan bisa dikonfirmasi lebih cepat, tetapi jika tugas masuk lebih cepat daripada kemampuan pekerja mengirim notifikasi, kurir terlambat menerima informasi penjemputan. Tim perlu memantau usia tugas tertua dalam antrean untuk mendeteksi keterlambatan ini.
 
+## Pitfall 4: Single Point of Failure — ditulis oleh M Andra Putra Hendriyanto
+**Bukti di skenario:**
+Foodgo menggunakan satus server untuk menangani modul pesanan, pembayaran, dan notifikasi kurir yang berjalan dalam satu proses monolitik.Skenario juga menyebutkan bahwa server backend terkadang mengalami total crash sehingga terpaksa di restart manual.  
+
+**Kenapa ini keliru:**
+karena model bergantung kepada satu server dan proses yang sama menimbulkan risiko single point of failure. Apabila server atau proses utama mengalami kegagalan, seluruh modul yang bergantung padanya dapat ikut berhenti. Berbeda dengan masalah scabilitas bottleneck yang berkaitan dengan keterbatasan kapasitas, permasalahan ini berkaitan dengan keseterdian layanan ketika komponen utama mengalami kegagalan.
+
+**Dampak ke FoodGo:**
+Ketika server mengalami crash, pelanggan dapat kehilangan akses untuk membuat pesanan, memproses pembayaran, dan memperoleh informasi mengenai pengiriman. Transaksi yang sedang berlangsung juga berisiko memiliki status yang tidak pasti apabila kegagalan terjadi sebelum proses selesai. Karena pemulihan masih dilakukan melalui restart manual, gangguan layanan dapat berlangsung sampai tim engineering berhasil mengaktifkan kembali server.
+
+**Solusi desain awal:**
+Pisahkan modul pesanan, pembayaran, dan notifikasi kurir menjadi layanan yang dapat dijalankan secara independen agar kegagalan satu proses tidak langsung menghentikan seluruh sistem. Untuk layanan yang kritis, FoodGo dapat menyediakan beberapa instance pada server yang berbeda dan menggunakan load balancer dengan mekanisme health check untuk mengarahkan permintaan ke instance yang masih aktif. Komponen pendukung seperti database juga perlu diperhatikan agar tidak menjadi titik kegagalan tunggal yang baru.
+
+**Trade-off:**
+Pemisahan layanan dan penambahan instance meningkatkan kebutuhan sumber daya serta kompleksitas pengelolaan sistem. FoodGo perlu mengatur komunikasi antarlayanan, monitoring, dan konsistensi data agar proses pemulihan tidak menyebabkan masalah baru. Oleh karena itu, penerapan redundansi dapat dilakukan secara bertahap dengan memprioritaskan layanan yang paling kritis, seperti pesanan dan pembayaran
+
 ---
 
 ## Batasan Penggunaan AI (Level 2)
