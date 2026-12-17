@@ -109,7 +109,7 @@ oleh tim — mulai dari memilih Ubuntu 22.04, memasang cron dan rsync, menulis
 script backup, mengatur jadwal cron, hingga menentukan direktori data. Itulah
 yang membuat skenario ini masuk kategori IaaS.
 
-## Analisis Docker Container dan VM - Bagas Dwi Andra (103072400144)
+### 2. Analisis Docker Container dan VM - Bagas Dwi Andra (103072400144)
 
 Docker container mengisolasi proses dengan fitur kernel seperti namespaces dan cgroups: namespaces membatasi apa yang dapat dilihat proses, sedangkan cgroups mengatur pemakaian resource. Container tetap berbagi kernel dengan sistem Linux yang menjalankannya. VM berjalan di atas hypervisor dan memiliki guest OS beserta kernel sendiri. Akibatnya, container biasanya memakai lebih sedikit memori dan penyimpanan serta dapat dibuat dan dimulai lebih cepat karena tidak perlu menjalankan guest OS; VM membutuhkan resource tambahan untuk guest OS, tetapi memberi kendali lebih besar atas lingkungannya.
 
