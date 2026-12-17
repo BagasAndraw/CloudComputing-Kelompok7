@@ -43,7 +43,9 @@ class Node:
         print(f"[Node {self.node_id}] Listening di port {self.port}")
         while True:
             conn, _ = server.accept()
-            threading.Thread(target=self.handle_connection, args=(conn,), daemon=True).start()
+            threading.Thread(
+                target=self.handle_connection, args=(conn,), daemon=True
+            ).start()
 
     def handle_connection(self, conn: socket.socket):
         with conn:
@@ -71,7 +73,9 @@ class Node:
             if self.node_id > sender_id:
                 sender_port = self.peers.get(sender_id)
                 if sender_port is None:
-                    print(f"[Node {self.node_id}] Tidak mengenali peer node {sender_id}; OK tidak dikirim")
+                    print(
+                        f"[Node {self.node_id}] Tidak mengenali peer node {sender_id}; OK tidak dikirim"
+                    )
                     return
 
                 self.send_message(sender_port, "OK")
@@ -86,9 +90,13 @@ class Node:
                 with self.election_changed:
                     self.ok_received.set()
                     self.election_changed.notify_all()
-                print(f"[Node {self.node_id}] Menerima OK dari node lebih tinggi {sender_id}")
+                print(
+                    f"[Node {self.node_id}] Menerima OK dari node lebih tinggi {sender_id}"
+                )
             else:
-                print(f"[Node {self.node_id}] Mengabaikan OK dari node yang tidak lebih tinggi ({sender_id})")
+                print(
+                    f"[Node {self.node_id}] Mengabaikan OK dari node yang tidak lebih tinggi ({sender_id})"
+                )
             return
 
         if msg_type == "COORDINATOR":
@@ -98,7 +106,9 @@ class Node:
             print(f"[Node {self.node_id}] Leader baru: node {sender_id}")
             return
 
-        print(f"[Node {self.node_id}] Mengabaikan jenis pesan tidak dikenal '{msg_type}' dari node {sender_id}")
+        print(
+            f"[Node {self.node_id}] Mengabaikan jenis pesan tidak dikenal '{msg_type}' dari node {sender_id}"
+        )
 
     def start_election(self):
         """Dipanggil saat node ini mendeteksi leader tidak ada / tidak merespons."""
@@ -110,7 +120,9 @@ class Node:
                 self.leader_id = None
                 self.ok_received.clear()
 
-            higher = {pid: port for pid, port in self.peers.items() if pid > self.node_id}
+            higher = {
+                pid: port for pid, port in self.peers.items() if pid > self.node_id
+            }
             if not higher:
                 self.declare_leader()
                 return
@@ -131,7 +143,9 @@ class Node:
                 if has_coordinator():
                     return
                 if self.ok_received.is_set():
-                    if not self.election_changed.wait_for(has_coordinator, timeout=ELECTION_TIMEOUT):
+                    if not self.election_changed.wait_for(
+                        has_coordinator, timeout=ELECTION_TIMEOUT
+                    ):
                         print(f"[Node {self.node_id}] Timeout menunggu COORDINATOR")
                     return
 
@@ -155,25 +169,67 @@ class Node:
             if peer_id == self.node_id:
                 continue
             if not self.send_message(peer_port, "COORDINATOR"):
-                print(f"[Node {self.node_id}] COORDINATOR tidak terkirim ke node {peer_id} (tidak terjangkau)")
+                print(
+                    f"[Node {self.node_id}] COORDINATOR tidak terkirim ke node {peer_id} (tidak terjangkau)"
+                )
 
     def monitor_leader(self):
-        """Loop periodik: cek apakah leader masih hidup, trigger election jika mati."""
+        """Memantau leader dan memicu election jika leader tidak aktif."""
         while True:
             time.sleep(3)
-            # TODO 4: jika self.leader_id sudah diketahui, coba ping node tsb
-            # (mis. kirim pesan "PING" atau cukup coba connect). Jika gagal
-            # (leader mati) dan node ini belum tahu leader baru, panggil
-            # start_election().
-            pass
+
+            # Jangan memulai election jika election sedang berlangsung.
+            if self.election_lock.locked():
+                continue
+
+            # Baca leader_id dengan aman.
+            with self.lock:
+                current_leader = self.leader_id
+
+            # Node yang menjadi leader tidak perlu memeriksa dirinya sendiri.
+            if current_leader == self.node_id:
+                continue
+
+            # Jika belum mengetahui leader, mulai election.
+            if current_leader is None:
+                self.start_election()
+                continue
+
+            leader_port = self.peers.get(current_leader)
+
+            try:
+                if leader_port is None:
+                    raise OSError("Port leader tidak ditemukan")
+
+                # Periksa apakah leader masih dapat dihubungi.
+                with socket.create_connection(("localhost", leader_port), timeout=1.0):
+                    pass
+
+            except OSError:
+                # Pastikan leader belum berubah selama pemeriksaan.
+                with self.lock:
+                    leader_unchanged = self.leader_id == current_leader
+
+                if leader_unchanged and not self.election_lock.locked():
+                    print(
+                        f"[Node {self.node_id}] "
+                        f"Leader {current_leader} tidak terjangkau. "
+                        "Memulai election ulang."
+                    )
+
+                    self.start_election()
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--id", type=int, required=True)
     parser.add_argument("--port", type=int, required=True)
-    parser.add_argument("--peers", type=str, required=True,
-                         help="daftar port peer dipisah koma, mis. 5002,5003,5004,5005")
+    parser.add_argument(
+        "--peers",
+        type=str,
+        required=True,
+        help="daftar port peer dipisah koma, mis. 5002,5003,5004,5005",
+    )
     args = parser.parse_args()
 
     # Asumsi konvensi port: id N selalu di port 5000+N (lihat contoh perintah di README).
