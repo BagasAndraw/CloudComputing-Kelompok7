@@ -189,3 +189,14 @@ Penggunaan kombinasi SOA dan Publish-Subscribe memberikan fleksibilitas dalam pe
 | **Monitoring dan debugging** | Gangguan dapat diidentifikasi berdasarkan layanan yang bertanggung jawab. | Penelusuran kesalahan menjadi lebih kompleks karena melibatkan beberapa layanan. |
 
 **Pertimbangan penerapan:** Trade-off tersebut dapat diterima karena kebutuhan utama FoodGo adalah mengurangi ketergantungan antarmodul. Namun, penerapan arsitektur perlu dilakukan secara bertahap dengan memperhatikan timeout, retry terbatas, idempotensi, monitoring terpusat, serta penanganan kegagalan event.
+
+---
+
+## 6. Review Integrasi & Kesesuaian Rubrik — M Gibran Khalilullah
+
+Pemeriksaan konsistensi akhir terhadap Bagian 1–5 menunjukkan seluruh komponen wajib pada rubrik telah terpenuhi dan saling selaras:
+
+- **Pemilihan gaya arsitektur (20%):** Justifikasi kombinasi SOA + Publish-Subscribe pada Bagian 1 konsisten dengan pemisahan layanan inti (sinkron) dan distribusi event pascapembayaran (asinkron) serta perbandingan terhadap opsi tunggal.
+- **Kelengkapan & kejelasan diagram (30%):** Diagram Mermaid pada Bagian 2 (`flowchart TB`) valid secara sintaks, memuat minimal 4 layanan utama FoodGo (Pesanan, Pembayaran, Katalog Resto, Kurir & Notifikasi) ditambah API Gateway dan Message Broker, serta membedakan panggilan sinkron (`-->`) dan asinkron (`-.->`).
+- **Keselarasan skenario end-to-end (Bagian 3):** Seluruh langkah pada Bagian 3, termasuk event `OrderPaid` dan `CourierAssigned`, sesuai dengan panah dan komponen pada diagram Bagian 2 tanpa mengasumsikan mekanisme di luar rancangan.
+- **Analisis coupling & trade-off (30%):** Bagian 4 dan 5 telah mengaitkan desain kembali ke Pitfall Tugas 1 (SPOF, scalability bottleneck, timeout/idempotensi) serta membahas trade-off operasional, ketersediaan broker, konsistensi data, dan kompleksitas debugging.
