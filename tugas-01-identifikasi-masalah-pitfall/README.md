@@ -74,6 +74,25 @@ Rancang retry terbatas dengan jeda yang bertambah (*exponential backoff*) dan *j
 **Trade-off:**
 Retry menambah permintaan dan latensi, dan bila terlalu agresif dapat memperberat service yang sedang tertekan. Pembatasan percobaan dan jeda membantu mengurangi risiko tersebut, tetapi kunci idempotensi menambah kompleksitas desain dan membutuhkan penyimpanan status agar pembayaran tidak diproses berulang.
 
+## Pitfall 2: Latency Is Zero — ditulis oleh M Gibran Khalilullah
+
+*(Catatan atribusi: draf awal Pitfall 2 pada `ANALISIS-TEMPLATE.md` sempat dicatat atas nama Brian Alfredo & Bagas Dwi Andra, sedangkan tabel pembagian menempatkan Pitfall 2 pada M Gibran Khalilullah; analisis berikut merupakan finalisasi bagian Pitfall 2 untuk `README.md` tanpa menghapus kontribusi anggota sebelumnya di template.)*
+
+**Bukti di skenario:**
+Skenario menyebut bahwa tidak ada *timeout* sama sekali pada pemanggilan antar service: modul pesanan memanggil modul pembayaran dan menunggu tanpa batas waktu. Akibatnya, saat lonjakan pesanan terjadi, aplikasi menjadi sangat lambat, beberapa permintaan mengalami *timeout* dari sisi klien, dan server backend terkadang mengalami *crash* total hingga harus di-restart manual.
+
+**Kenapa ini keliru:**
+Dalam sistem terdistribusi, komunikasi antar modul atau layanan melalui jaringan tidak pernah memiliki latensi nol seperti pemanggilan fungsi lokal di memori. Latensi jaringan bersifat fluktuatif dan dapat meningkat tajam saat beban trafik melonjak, terjadi kongesti jaringan, atau layanan tujuan melambat. Menunggu respons tanpa batas waktu berarti mengikat seluruh kapasitas pemanggil pada performa pihak lain.
+
+**Dampak ke FoodGo:**
+Ketika modul pembayaran melambat pada jam makan siang atau saat promo besar, setiap permintaan yang masuk ke modul pesanan menahan satu *thread* atau koneksi sembari menunggu balasan tanpa batas waktu. Permintaan baru terus berdatangan sementara *thread pool*, koneksi, dan memori tidak kunjung dilepaskan (*resource exhaustion*). Dampaknya merembet (*cascading failure*): modul pesanan ikut macet, antrean permintaan menumpuk hingga klien mengalami *timeout*, dan akhirnya proses server backend kewalahan lalu *crash* sehingga membutuhkan restart manual.
+
+**Solusi desain awal:**
+Tetapkan batas *timeout* yang terukur pada seluruh pemanggilan antar service (misalnya berdasarkan latensi normal persentil tinggi ditambah margin aman) agar permintaan yang menggantung segera dilepas. Pisahkan isolasi sumber daya per dependensi menggunakan pola *bulkhead* (pembatasan *thread* atau *connection pool* khusus panggilan ke pembayaran) supaya perlambatan satu modul tidak menguras kapasitas modul lain. Untuk alur yang tidak membutuhkan respons seketika, seperti pengiriman notifikasi kurir, gunakan komunikasi asinkron melalui antrean pesan (*message queue*).
+
+**Trade-off:**
+Penetapan *timeout* memerlukan kalibrasi yang hati-hati: jika terlalu pendek, permintaan yang sebenarnya hampir selesai dapat gagal semu (*false failure*) dan memicu percobaan ulang yang justru menambah beban; jika terlalu panjang, *resource* tetap tertahan terlalu lama saat terjadi gangguan. Sementara itu, penggunaan komunikasi asinkron membuat pembaruan status tidak langsung sinkron (*eventual consistency*) serta menambah kompleksitas pemantauan dan *debugging* alur transaksi.
+
 ## Pitfall 3: Scalability Bottleneck — ditulis oleh Brian Alfredo Adhita Putra & Bagas Dwi Andra
 
 **Bukti di skenario:**
