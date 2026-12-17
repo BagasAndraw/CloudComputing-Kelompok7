@@ -1,5 +1,18 @@
 # Jurnal Proses — Tugas 12
 
+## Kontribusi Brian Alfredo Adhita Putra — 103072400165
+
+### Deployment ke PythonAnywhere
+- Platform yang dipilih: PythonAnywhere Beginner (gratis, tidak memerlukan kartu kredit). Render ditinggalkan karena meminta metode pembayaran saat pendaftaran.
+- Akun dibuat di pythonanywhere.com dengan username `Bri`. Web app Flask dibuat melalui tab Web → Add new web app → Flask → Python 3.10.
+- File `flask_app.py` default diganti dengan isi `app.py` dari repository menggunakan perintah curl di Bash console PythonAnywhere:
+  `curl -o /home/Bri/mysite/flask_app.py "https://raw.githubusercontent.com/BagasAndraw/CloudComputing-Kelompok7/main/tugas-12-implementasi-paas/app/app.py"`
+- Setelah reload dari tab Web, aplikasi live dan dapat diakses publik.
+- Hasil pengujian:
+  - `https://bri.pythonanywhere.com/` → menampilkan `Aplikasi FoodGo - Kelompok 7` dan waktu server
+  - `https://bri.pythonanywhere.com/health` → mengembalikan `{"status":"ok","timestamp":"2026-12-17 23:17:12"}`
+- Screenshot disimpan di [`bukti/03-paas-root.png`](bukti/03-paas-root.png) dan [`bukti/04-paas-health.png`](bukti/04-paas-health.png).
+
 ## Kontribusi Aria Restu Pambudi — 103072400168
 
 ### Platform PaaS dipilih
@@ -33,6 +46,8 @@
 - Belum tersedia. URL publik hanya akan dicatat setelah deployment manual berhasil dan endpoint diuji.
 
 ### Log Penggunaan AI
+
+| 2026-12-18 | ChatGPT | Tanya cara deploy Flask ke PythonAnywhere tanpa kartu kredit. | Buat akun Beginner, ganti isi flask_app.py dengan kode sendiri, reload dari tab Web. | Langkah diikuti manual. Perintah curl dijalankan sendiri di Bash console PythonAnywhere. |
 
 Klarifikasi dosen yang diterima Aria mengizinkan penggunaan AI secara bebas untuk tugas ini. Kebijakan tertulis pada README dan RUBRIK tidak diubah.
 

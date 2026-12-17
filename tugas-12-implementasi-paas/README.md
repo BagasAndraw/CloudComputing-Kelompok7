@@ -100,7 +100,10 @@ Konfigurasi untuk repository ini:
 | Start Command | `gunicorn app:app --bind 0.0.0.0:$PORT` |
 | Instance type | Free |
 
-Dashboard belum dikonfigurasi dan deployment belum dijalankan. **URL publik dan bukti aplikasi live: menunggu deployment manual oleh Aria.** Jika dashboard meminta kartu/metode pembayaran atau menawarkan upgrade berbayar, jangan lanjutkan. PythonAnywhere Beginner merupakan alternatif gratis sesuai README tugas, tetapi cek masa berlaku dan batas akun sebelum memilih; dokumentasi saat ini menyebut satu web app free dengan masa berlaku satu bulan. [Fitur akun gratis PythonAnywhere](https://help.pythonanywhere.com/pages/FreeAccountsFeatures/).
+Dashboard belum dikonfigurasi dan deployment belum dijalankan. **Aplikasi sudah live** (deploy oleh Brian, 18 Desember 2026) menggunakan PythonAnywhere Beginner (gratis, tanpa kartu kredit). File `flask_app.py` diisi dengan `app.py` dari repository melalui Bash console, lalu direload dari tab Web.
+
+- URL: **https://bri.pythonanywhere.com/**
+- Health: **https://bri.pythonanywhere.com/health**
 
 ### Pembagian tanggung jawab PaaS dan IaaS
 
@@ -122,7 +125,10 @@ PaaS Python standar membatasi kontrol atas paket OS, kernel, driver perangkat, s
 | Nama | NIM | Kontribusi |
 |---|---|---|
 | Aria Restu Pambudi | 103072400168 | Implementasi aplikasi Flask, pengujian lokal, persiapan konfigurasi PaaS, dan dokumentasi perbandingan PaaS dengan IaaS. |
+| Brian Alfredo Adhita Putra | 103072400165 | Deploy aplikasi ke PythonAnywhere, verifikasi endpoint `/` dan `/health` live di `https://bri.pythonanywhere.com`, dan dokumentasi hasil deployment. |
 
 ### Status bukti
 
-Folder `bukti/` belum berisi screenshot. Ambil screenshot secara manual setelah pengujian/deployment: terminal aplikasi dan endpoint, halaman utama lokal, halaman `/health`, konfigurasi service dan build log dashboard, serta halaman aplikasi publik setelah benar-benar live. Simpan di `tugas-12-implementasi-paas/bukti/` dan jangan mencantumkan URL sebelum service berhasil diuji.
+Folder `bukti/` berisi screenshot deployment Brian:
+- [`bukti/03-paas-root.png`](bukti/03-paas-root.png) — halaman `/` live di `https://bri.pythonanywhere.com`
+- [`bukti/04-paas-health.png`](bukti/04-paas-health.png) — endpoint `/health` mengembalikan `{"status":"ok","timestamp":"2026-12-17 23:17:12"}`
