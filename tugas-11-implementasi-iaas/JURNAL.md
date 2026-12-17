@@ -38,12 +38,28 @@
 - Mengaitkan analisis dengan `ubuntu:22.04`, instalasi Cron/rsync, Docker Desktop, dan fakta bahwa sumber serta backup berada dalam filesystem container yang sama.
 - Draf analisis README disusun dengan bantuan AI berdasarkan file dan bukti repository; penggunaan AI dicatat secara terbuka. Tidak ada perubahan pada Dockerfile, provision.sh, atau bukti.
 
+## Estimasi VM dan Biaya — M Andra Putra Hendriyanto (103072400138), 2026-12-18
+
+- Meninjau README.md, Dockerfile, provision.sh, dan dokumentasi otomasi backup yang telah dikerjakan anggota sebelumnya.
+- Mengidentifikasi kebutuhan sistem berdasarkan penggunaan Ubuntu 22.04, Cron, dan rsync.
+- Memilih Amazon EC2 t3.micro dengan 2 vCPU dan RAM 1 GiB sebagai estimasi konfigurasi awal untuk beban otomasi ringan.
+- Menggunakan asumsi penyimpanan Amazon EBS gp3 sebesar 20 GiB dan durasi penggunaan 730 jam per bulan pada region US East (Northern Virginia).
+- Menggunakan referensi tarif resmi AWS untuk memperkirakan biaya EC2, EBS, dan public IPv4.
+- Menghitung estimasi biaya EC2 sebesar USD 7,59, EBS sebesar USD 1,60, dan public IPv4 sebesar USD 3,65 per bulan.
+- Total estimasi sebesar USD 12,84 per bulan dengan public IPv4 atau USD 9,19 tanpa public IPv4, sebelum biaya tambahan lainnya.
+- Mempertimbangkan perubahan kebijakan AWS Free Tier sejak 15 Juli 2025.
+- Menganalisis strategi penghematan biaya melalui right-sizing, pengelolaan penyimpanan, penyesuaian jadwal backup, dan pemantauan biaya.
+- Mengidentifikasi keterbatasan penyimpanan backup saat ini karena belum menggunakan penyimpanan terpisah dan belum memiliki kebijakan retensi.
+- Analisis bersifat estimasi berdasarkan dokumentasi dan tarif publik AWS. Tidak melakukan provisioning VM cloud, transaksi pembayaran, maupun pengujian Docker tambahan.
+- Tidak mengubah Dockerfile, provision.sh, provision-experiment.sh, atau bukti pengujian anggota lain.
+
 ## Log Penggunaan AI (Level 2)
 
 Penggunaan AI dilakukan dengan memperhatikan klarifikasi lisan dosen mengenai izin penggunaan AI pada pengerjaan Tugas Cloud Computing. Kebijakan tertulis pada repository tetap dipertahankan dan tidak diubah.
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
+| 2026-12-18 | ChatGPT | Meminta bantuan menentukan spesifikasi VM dan menghitung estimasi biaya cloud berdasarkan implementasi otomasi backup Tugas 11. | Menyarankan EC2 t3.micro, penyimpanan EBS gp3, estimasi tarif On-Demand, analisis Free Tier, dan strategi efisiensi biaya berdasarkan dokumentasi AWS. | ChatGPT membantu memeriksa konfigurasi repository, mencari referensi tarif resmi AWS, menghitung estimasi biaya, dan menyusun draf dokumentasi. Tidak ada VM cloud yang disewa dan tidak ada hasil pengujian atau transaksi pembayaran yang diklaim. |
 | 2026-12-18 | ChatGPT | Meminta melengkapi analisis Bagas tentang perbedaan Docker container dan VM sungguhan, dikaitkan dengan simulasi Ubuntu dan backup Tugas 11. | Menyusun poin kernel/isolasi, overhead, use case, dan keterbatasan simulasi container. | AI menyusun draf analisis README berdasarkan Dockerfile, script, dan jurnal yang ada. Isi dikaitkan dengan konfigurasi aktual; penggunaan AI untuk penulisan analisis dicatat apa adanya. |
 | 2026-12-18 | ChatGPT | Tanya perbedaan tanggung jawab pengguna di IaaS vs PaaS vs SaaS dalam konteks pengelolaan OS dan runtime. | Di IaaS pengguna kelola OS ke atas; di PaaS runtime disediakan platform; di SaaS semua dikelola penyedia. | Referensi untuk memahami pembagian lapisan. Analisis dan tabel ditulis sendiri mengacu ke implementasi nyata di Dockerfile dan provision.sh. |
 | 2026-12-16 | ChatGPT dan Codex | Membantu memahami kebutuhan Tugas 11, mengimplementasikan otomasi backup menggunakan Cron pada Docker, menguji proses build dan run, serta mendokumentasikan hasil pengujian dan kendala. | Menggunakan Ubuntu 22.04 sebagai base image, memasang Cron dan rsync, membuat script backup dengan direktori timestamp, menjalankan Cron dalam foreground, serta menguji kondisi ketika daemon Cron tidak aktif. | AI digunakan untuk membantu analisis, implementasi, debugging, dan penyusunan dokumentasi sesuai klarifikasi lisan dosen. Perintah Docker dijalankan dan hasil pengujian diperiksa secara langsung. Isi jurnal dan bukti pengujian disesuaikan dengan hasil aktual, bukan hasil yang diasumsikan. Kebijakan tertulis repository tidak diubah. |

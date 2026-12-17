@@ -117,6 +117,89 @@ Container cocok untuk pekerjaan seperti otomasi backup pada tugas ini, layanan y
 
 Dockerfile tugas ini memakai `ubuntu:22.04`, tetapi image tersebut menyediakan userland Ubuntu, bukan kernel Ubuntu tersendiri. Kernel container berasal dari lingkungan Linux yang menjalankan Docker. Pada Docker Desktop di Windows, container Linux dijalankan melalui lingkungan Linux yang dikelola Docker Desktop; hal ini tetap bukan VM Ubuntu yang diprovisi dan dikelola sebagai server cloud oleh pengguna. Simulasi ini cukup untuk mempelajari instalasi paket dan otomasi saat startup, tetapi tidak menguji provisioning hypervisor/guest kernel, pengelolaan OS VM, atau isolasi jaringan VM cloud. Sumber dan backup juga berada di filesystem container yang sama, sehingga bukan backup persisten atau off-host.
 
+### 3. Estimasi Spesifikasi VM dan Biaya — M Andra Putra Hendriyanto (103072400138)
+
+Berdasarkan implementasi Dockerfile dan provision.sh, sistem otomasi perusahaan menggunakan Ubuntu 22.04 dengan Cron sebagai penjadwal dan rsync sebagai alat pencadangan file. Sistem melakukan backup dari direktori /data/penting menuju /data/backup secara berkala setiap satu menit.
+
+Apabila sistem tersebut diterapkan menggunakan VM cloud sungguhan, salah satu pilihan awal untuk kebutuhan otomasi ringan adalah Amazon EC2 dengan tipe instance t3.micro. Pemilihan instance ini mempertimbangkan kebutuhan sumber daya yang relatif kecil karena sistem tidak menjalankan aplikasi web berat maupun database berskala besar.
+
+#### Rekomendasi Spesifikasi VM
+
+| Komponen | Spesifikasi | Alasan Pemilihan |
+|---|---|---|
+| Cloud Provider | Amazon Web Services (AWS) | Menyediakan layanan IaaS berupa EC2 |
+| Instance | t3.micro | Sesuai sebagai konfigurasi awal untuk pekerjaan ringan |
+| CPU | 2 vCPU | Menjalankan Cron, rsync, dan proses sistem operasi |
+| RAM | 1 GiB | Estimasi awal untuk server Linux dengan beban ringan |
+| Sistem Operasi | Ubuntu Server 22.04 LTS | Sesuai dengan base image pada Dockerfile |
+| Penyimpanan | Amazon EBS gp3 20 GiB | Menyimpan sistem operasi, file sumber, log, dan hasil backup skala kecil |
+| Region | US East (Northern Virginia) | Digunakan sebagai acuan tarif estimasi |
+| Model Pembayaran | Linux On-Demand | Tidak membutuhkan komitmen kontrak jangka panjang |
+
+Spesifikasi tersebut merupakan perkiraan awal, bukan hasil pengukuran kebutuhan resource pada VM sungguhan. Apabila ukuran file, frekuensi backup, atau penggunaan memori meningkat, kapasitas instance dan penyimpanan perlu disesuaikan.
+
+#### Estimasi Biaya Bulanan
+
+Perhitungan menggunakan tarif On-Demand Linux pada region US East (Northern Virginia), dengan asumsi VM berjalan selama 730 jam dalam satu bulan dan tidak menggunakan kredit Free Tier.
+
+| Komponen | Tarif | Perhitungan | Biaya per Bulan |
+|---|---|---|---:|
+| EC2 t3.micro | USD 0,0104/jam | 730 x 0,0104 | USD 7,59 |
+| EBS gp3 | USD 0,08/GiB-bulan | 20 x 0,08 | USD 1,60 |
+| Public IPv4 | USD 0,005/jam | 730 x 0,005 | USD 3,65 |
+| **Total** | | | **USD 12,84** |
+
+Apabila VM tidak membutuhkan public IPv4 dan tersedia mekanisme akses jaringan privat yang sesuai, biaya dasar instance dan penyimpanan diperkirakan sebesar USD 9,19 per bulan.
+
+Estimasi tersebut belum mencakup pajak, transfer data, snapshot, tambahan penyimpanan, layanan jaringan lainnya, maupun kemungkinan biaya surplus CPU credit. Biaya aktual dapat berubah berdasarkan region, durasi penggunaan, dan konfigurasi layanan.
+
+#### Penggunaan AWS Free Tier
+
+Sejak 15 Juli 2025, AWS memperbarui program Free Tier bagi pelanggan baru dengan memberikan kredit awal sebesar USD 100 dan kesempatan memperoleh tambahan kredit hingga USD 100.
+
+Free Plan berlaku hingga enam bulan atau sampai kredit yang tersedia habis, tergantung kondisi yang tercapai lebih dahulu. Oleh karena itu, penggunaan EC2 tidak dapat diasumsikan gratis secara permanen. Jika menggunakan Paid Plan setelah kredit habis, penggunaan layanan akan dikenakan tarif yang berlaku.
+
+#### Strategi Efisiensi Biaya
+
+- **Right-sizing:** Memilih instance sesuai kebutuhan CPU dan memori agar perusahaan tidak membayar sumber daya yang tidak digunakan.
+- **Pengelolaan penyimpanan:** Membatasi jumlah salinan backup dan menerapkan kebijakan retensi agar kapasitas penyimpanan tidak terus bertambah.
+- **Optimasi jadwal:** Menyesuaikan interval backup dengan kebutuhan perusahaan. Interval satu menit digunakan untuk demonstrasi, sedangkan pada lingkungan produksi dapat disesuaikan dengan kebutuhan pemulihan data.
+- **Pemantauan biaya:** Menggunakan AWS Budgets untuk memantau pengeluaran dan memberikan peringatan ketika biaya mendekati batas anggaran.
+- **Optimasi jaringan:** Tidak menggunakan public IPv4 apabila server hanya membutuhkan akses internal dan mekanisme konektivitas privat yang sesuai sudah tersedia.
+
+#### Pertimbangan Penyimpanan Backup
+
+Pada implementasi Docker saat ini, file sumber dan hasil backup disimpan dalam filesystem container yang sama. Jika diterapkan pada VM, penggunaan EBS dapat memberikan penyimpanan yang persisten di luar siklus hidup proses aplikasi, bergantung pada konfigurasi volume.
+
+Namun, menyimpan file sumber dan backup pada volume yang sama masih memiliki risiko kehilangan data apabila volume mengalami kerusakan atau penghapusan. Untuk lingkungan produksi, perusahaan sebaiknya mempertimbangkan penyimpanan backup terpisah seperti Amazon S3 atau snapshot EBS, dengan biaya tambahan sesuai kapasitas dan penggunaan.
+
+Script saat ini juga membuat direktori backup baru pada setiap eksekusi tanpa mekanisme penghapusan backup lama. Oleh karena itu, kapasitas 20 GiB hanya digunakan sebagai asumsi awal untuk simulasi ringan dan tidak menjamin kebutuhan penyimpanan produksi.
+
+#### Kesimpulan
+
+Amazon EC2 t3.micro dapat dipertimbangkan sebagai konfigurasi awal untuk menjalankan otomasi backup ringan dengan Cron dan rsync. Estimasi biaya dasar berkisar antara USD 9,19 hingga USD 12,84 per bulan, bergantung pada penggunaan public IPv4.
+
+Penggunaan Docker pada tugas ini memungkinkan kelompok mempelajari provisioning dan otomasi server tanpa mengeluarkan biaya sewa VM. Perhitungan biaya cloud dilakukan sebagai analisis perbandingan, bukan berdasarkan penggunaan layanan AWS secara langsung.
+
+#### Referensi
+
+- Amazon Web Services. Amazon EC2 T3 Instances.
+  https://aws.amazon.com/ec2/instance-types/t3/
+
+- Amazon Web Services. EBS Pricing.
+  https://aws.amazon.com/ebs/pricing/
+
+- Amazon Web Services. Comparing Amazon EBS volume types gp2 and gp3.
+  https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-plan-storage-compare-volume-types.html
+
+- Amazon Web Services. Amazon VPC Pricing.
+  https://aws.amazon.com/vpc/pricing/
+
+- Amazon Web Services. AWS Free Tier.
+  https://aws.amazon.com/free/
+
+Seluruh referensi harga diakses pada 18 Desember 2026.
+
 ## Pembagian Tugas
 
 | Nama | NIM | Kontribusi |
@@ -124,3 +207,4 @@ Dockerfile tugas ini memakai `ubuntu:22.04`, tetapi image tersebut menyediakan u
 | Aria Restu Pambudi | 103072400168 | Implementasi Dockerfile, provision.sh skenario backup otomatis, pengujian build dan run container, eksperimen hapus cron daemon, dan dokumentasi bukti. |
 | Brian Alfredo Adhita Putra | 103072400165 | Analisis klasifikasi IaaS vs PaaS vs SaaS berdasarkan pembagian tanggung jawab, dikaitkan dengan implementasi Dockerfile dan provision.sh yang sudah berjalan. |
 | Bagas Dwi Andra | 103072400144 | Analisis perbedaan container Docker dan VM sungguhan serta batas simulasi Docker untuk merepresentasikan IaaS. |
+| M Andra Putra Hendriyanto | 103072400138 | Menganalisis kebutuhan spesifikasi VM cloud, estimasi biaya AWS EC2 dan EBS, Free Tier, serta strategi efisiensi biaya untuk sistem otomasi backup. |
