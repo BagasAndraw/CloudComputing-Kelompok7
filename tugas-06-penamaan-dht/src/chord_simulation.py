@@ -25,20 +25,41 @@ class ChordRing:
         self.data: dict[int, tuple[str, str]] = {}  # hash -> (kurir_id, ip_kurir)
 
     def join(self, node_name: str, node_ip: str):
-        """Tambahkan node baru ke ring. Pindahkan data yang seharusnya
-        menjadi tanggung jawab node baru ini dari successor lamanya."""
+        """Menambahkan node baru dan memperbarui tanggung jawab key."""
         node_id = hash_id(node_name)
 
-        # TODO 1: tambahkan node_id -> node_ip ke self.nodes.
-        # TODO 2: cari successor LAMA dari node_id ini (successor sebelum node
-        # baru bergabung, gunakan find_successor() dengan node_id INI dikecualikan
-        # dulu dari self.nodes saat mencari).
-        # TODO 3: pindahkan semua key di self.data yang seharusnya menjadi
-        # tanggung jawab node baru (key dengan hash <= node_id, tapi masih
-        # dipegang oleh successor lama) ke bawah tanggung jawab node baru.
-        # (Untuk simulasi sederhana, cukup print log siapa mengambil alih apa -
-        # tidak perlu benar-benar memindahkan struktur data kompleks.)
-        print(f"[TODO] Node '{node_name}' (id={node_id}) bergabung, alamat {node_ip}")
+        if node_id in self.nodes:
+            raise ValueError(f"Node dengan ID {node_id} sudah terdaftar")
+
+        old_successors = {}
+
+        if self.nodes:
+            for key_hash in self.data:
+                old_successors[key_hash] = self.find_successor(key_hash)
+
+        self.nodes[node_id] = node_ip
+
+        print(
+            f"[JOIN] Node '{node_name}' " f"(id={node_id}) bergabung, alamat {node_ip}"
+        )
+
+        print(f"[RING] Node aktif: {sorted(self.nodes)}")
+
+        moved_count = 0
+
+        for key_hash, (kurir_id, ip_kurir) in self.data.items():
+            old_node = old_successors.get(key_hash)
+            new_node = self.find_successor(key_hash)
+
+            if old_node != new_node:
+                print(
+                    f"[MOVE] {kurir_id} (hash={key_hash}), "
+                    f"IP {ip_kurir}: node {old_node} "
+                    f"-> node {new_node}"
+                )
+                moved_count += 1
+
+        print(f"[JOIN] Total mapping berpindah: {moved_count}")
 
     def leave(self, node_name: str):
         """Keluarkan sebuah node dari ring. Data yang dipegangnya harus
