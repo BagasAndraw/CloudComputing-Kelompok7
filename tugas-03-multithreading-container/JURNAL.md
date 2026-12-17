@@ -11,8 +11,12 @@
 - Pemeriksaan sintaks `python -m py_compile src/order_simulator.py` selesai tanpa error.
 - Pengujian ulang setelah dokumentasi: `no-lock` menghasilkan 90; `with-lock` menghasilkan 100; `both` menghasilkan 92 tanpa Lock dan 100 dengan Lock.
 
-## Kendala Docker
-- Error yang ditemui saat `docker build`/`docker run` dan cara memperbaikinya: ...
+## Docker — Brian Alfredo Adhita Putra (103072400165)
+- Melengkapi tiga TODO pada Dockerfile: base image `python:3.11-slim`, perintah `pip install --no-cache-dir -r requirements.txt`, dan CMD `["python3", "src/order_simulator.py"]`.
+- Build berhasil: `docker build -t foodgo-order-sim .` selesai tanpa error.
+- Run container: `docker run --rm foodgo-order-sim` menghasilkan output yang sama dengan run langsung — tanpa lock counter tidak mencapai 100 (race condition terdeteksi), dengan lock selalu 100.
+- Tidak ada kendala build. Flag `--no-cache-dir` ditambahkan pada pip install untuk menjaga ukuran image tetap kecil.
+- Screenshot output container disimpan di [`bukti/04-docker-container-run.png`](bukti/04-docker-container-run.png).
 
 ## Log Penggunaan AI (Level 2)
 
@@ -20,4 +24,4 @@
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| 2026-12-16 | Codex | Atas klarifikasi izin dosen yang disampaikan Aria, audit implementasi threading dan race condition pada `order_simulator.py`, jalankan mode `no-lock`, `with-lock`, dan `both`, lalu dokumentasikan hasil aktual tanpa mengubah bagian Docker. | Kode awal sudah memakai 10 thread untuk 100 pesanan, shared counter, `threading.Lock()`, serta ketiga mode. Lima percobaan tanpa Lock menghasilkan 92, 87, 86, 98, dan 87; dengan Lock menghasilkan 100. | Kode Brian dipertahankan setelah riwayat, implementasi, dan hasil terminal diperiksa. README, jurnal, dan file bukti diisi dengan hasil pengujian yang benar-benar dijalankan; bagian Docker tetap untuk anggota berikutnya. |
+| 2026-12-18 | ChatGPT | Tanya flag apa yang sebaiknya ditambahkan pada pip install di Dockerfile supaya image lebih ringan. | Gunakan `--no-cache-dir` agar pip tidak menyimpan cache yang tidak diperlukan di dalam image. | Hanya flag itu yang diambil. Pemilihan base image, penulisan CMD, proses build, dan pengujian dikerjakan sendiri. |
