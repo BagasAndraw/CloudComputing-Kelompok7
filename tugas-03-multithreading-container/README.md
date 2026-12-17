@@ -128,4 +128,4 @@ waktu tunggu thread tidak bertambah tanpa perlu.
 |---|---|---|
 | Aria Restu Pambudi | 103072400168 | Mengaudit dan menguji implementasi multithreading pada simulasi pemrosesan pesanan FoodGo, serta menganalisis race condition dan penerapan Lock sebagai mekanisme sinkronisasi. |
 | Brian Alfredo Adhita Putra | 103072400165 | Melengkapi Dockerfile, build image, menjalankan container, dan mendokumentasikan hasilnya. |
-| Andra | — | Menganalisis alasan penggunaan threading dibandingkan proses OS, membandingkan hasil counter tanpa dan dengan Lock, serta menjelaskan mekanisme Lock pada README. |
+| Bagas Dwi Andra | 103072400144 | Menganalisis alasan penggunaan threading dibandingkan proses OS, membandingkan hasil counter tanpa dan dengan Lock, serta menjelaskan mekanisme Lock pada README. |
