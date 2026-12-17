@@ -1,5 +1,8 @@
 # Jurnal Proses — Tugas 10
 
+## Kontribusi Bagas Dwi Andra (103072400144)
+- Menyelesaikan scale-up manual menjadi empat instance, menguji vertical scaling satu container (2 CPU, 1 GiB), menyimpan hasil dan screenshot, serta menambahkan analisis hasil dan keterbatasan simulasi pada README.
+
 ## Setup Nginx & multi-instance
 - Mengisi upstream `app_backend` dengan `app1:8000`, `app2:8000`, dan `app3:8000`, lalu meneruskan path `/` ke upstream tersebut. Response aplikasi memakai nilai `INSTANCE_ID` dari environment.
 - `docker compose config` lolos dan `nginx -t` di container melaporkan konfigurasi valid. Compose menjalankan tiga app dan Nginx. Docker Compose memberi peringatan bahwa field `version` obsolete, tetapi konfigurasi tetap berhasil dan file compose tidak diubah.
@@ -10,10 +13,23 @@
 - `app2` dinyalakan kembali dan semua service berstatus Up. Load test pemulihan selesai dalam 0,94 detik: 300 berhasil, 0 gagal; app1 102, app2 96, app3 102.
 
 ## Hasil Setelah Scale-up (4 instance)
-- Belum dikerjakan dalam kontribusi Aria.
+- Kontribusi Bagas: menambahkan service `app4`, upstream Nginx `app4:8000`, dependency Nginx pada app4, dan memasukkan `app4` sebagai ID valid pada load test.
+- `docker compose config` berhasil. Perintah `docker compose up --build --force-recreate -d` menjalankan app1–app4 dan Nginx; `docker compose ps` menunjukkan semua service berstatus Up.
+- `python .\\load_test.py`: 300 request, concurrency 30; 300 berhasil, 0 gagal; durasi 0,92 detik. Distribusi: app1 75, app2 75, app3 75, app4 75.
+- Log hasil disimpan di [`bukti/hasil-horizontal-4-instance.txt`](bukti/hasil-horizontal-4-instance.txt).
 
 ## Hasil Vertical Scaling (1 instance besar)
-- Belum dikerjakan dalam kontribusi Aria.
+- Stack Compose dihentikan agar port 8080 tersedia. Image dibangun dengan `docker build -t ticketgo-app-vertical .\\app`, lalu satu container dijalankan dengan `--cpus=2`, `--memory=1g`, dan pemetaan port `8080:8000`.
+- `python .\\load_test.py`: 300 request, concurrency 30; app1 menangani 300 request, 300 berhasil, 0 gagal; durasi 0,86 detik.
+- Pengujian ulang yang ditampilkan pada screenshot [`bukti/06-vertical-one-instance.png`](bukti/06-vertical-one-instance.png) kembali menghasilkan 300 berhasil, 0 gagal, semuanya ditangani app1; durasi 1,97 detik. `docker inspect` mengonfirmasi NanoCPUs `2000000000` (2 CPU) dan memori `1073741824` byte (1 GiB).
+- Container vertical dihentikan dan Compose dipulihkan. Semua service app1–app4 serta Nginx kembali berstatus Up.
+- Log hasil disimpan di [`bukti/hasil-vertical-one-instance.txt`](bukti/hasil-vertical-one-instance.txt).
+- Perbandingan dengan baseline tiga instance Aria (1,09 detik) dan horizontal empat instance (0,92 detik) dilakukan pada laptop yang sama; vertical tercatat 0,86 dan 1,97 detik dalam dua run. Aplikasi memiliki jeda tetap 50 ms dan tidak memberi beban CPU berat, sehingga variasi durasi ini bukan bukti kapasitas cloud atau keunggulan umum vertical scaling.
+
+## Catatan Otomatisasi dan Keterbatasan
+- Penambahan app4 dilakukan manual. Autoscaling cloud memerlukan metrik (misalnya CPU, throughput, dan latensi), kebijakan ambang/cooldown, health check, serta pengelola kapasitas seperti Auto Scaling Group.
+- Simulasi lokal tidak mewakili satu juta pengguna, beban CPU produksi, atau pemulihan kegagalan secara penuh. Pada pengujian Aria saat app2 mati, 40 dari 300 request gagal; hasil ini menunjukkan konfigurasi Nginx saat ini belum menghindari seluruh kegagalan upstream.
+- Penggunaan AI pada sesi Bagas: Codex membantu menyusun dan menerapkan perubahan konfigurasi app4 serta dokumentasi, kemudian menjalankan load test Docker dan mencatat angka aktual. Screenshot terminal horizontal dan vertical tersedia di folder `bukti/`.
 
 ## Log Penggunaan AI (Level 2)
 
@@ -21,4 +37,5 @@
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
+| 2026-12-18 | Codex | Minta melanjutkan step 5 dan 6: konfigurasi app4, pengujian horizontal/vertical scaling, dokumentasi hasil, dan bukti. | Codex membantu implementasi konfigurasi app4, memperluas load test, menjalankan Docker, dan menyusun analisis berdasarkan hasil aktual. | Pemeriksaan dilakukan pada konfigurasi, output load test, batas resource, dan screenshot. Dua hasil vertical (0,86 dan 1,97 detik) dicatat. AI digunakan untuk implementasi dan dokumentasi, bukan hanya brainstorming. |
 | 2026-12-16 | Codex | Berdasarkan klarifikasi lisan dosen yang disampaikan Aria, bantu implementasi tahap baseline tiga instance, pengujian load, dan skenario saat satu instance dihentikan; catat hasil aktual. | Nginx memakai upstream tiga backend; aplikasi mengembalikan ID instance; load test membatasi konkurensi dan menghitung hasil per instance. | Codex digunakan untuk menyusun perubahan kode dan dokumentasi serta membantu debugging. Semua angka berasal dari perintah yang dijalankan di Docker/Python lokal. Klarifikasi lisan dicatat; teks kebijakan tertulis di README dan RUBRIK-UMUM tidak diubah. |

@@ -71,3 +71,42 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 | Nama | NIM | Kontribusi |
 |---|---|---|
 | Aria Restu Pambudi | 103072400168 | Implementasi response ID instance, upstream Nginx tiga backend, load test konkuren, dan pengujian baseline serta saat app2 dihentikan. |
+| Bagas Dwi Andra | 103072400144 | Menambahkan app4 ke konfigurasi Compose dan Nginx, menguji scale-up empat instance dan vertical scaling satu instance, serta menganalisis hasil dan keterbatasan simulasi. |
+
+## Hasil dan Analisis Scale-up (Bagas)
+
+Load test menggunakan 300 request dan concurrency 30. Pada baseline horizontal
+tiga instance, hasil Aria adalah 300 request berhasil dalam 1,09 detik,
+terdistribusi 100 request per instance. Setelah menambahkan app4, pengujian
+mencatat 300 request berhasil tanpa kegagalan dalam 0,92 detik: app1, app2,
+app3, dan app4 masing-masing menerima 75 request.
+
+Untuk vertical scaling, stack Compose dihentikan lalu satu container aplikasi
+dijalankan dengan batas 2 CPU dan memori 1 GB. Dengan load test yang sama,
+Pada satu eksekusi lokal awal, app1 menangani 300 request, semuanya berhasil,
+dalam 0,86 detik. Pengujian ulang Bagas yang dibuktikan screenshot
+`bukti/06-vertical-one-instance.png` selesai dalam 1,97 detik dengan hasil yang
+sama: 300 berhasil, 0 gagal, seluruhnya oleh app1. Variasi durasi antara dua
+run vertical (0,86 dan 1,97 detik) menunjukkan pengukuran lokal ini bervariasi;
+hasilnya tidak membuktikan bahwa satu instance lebih tangguh atau lebih cepat
+secara umum. Baseline tiga instance Aria tercatat 1,09 detik dan horizontal
+empat instance Bagas 0,92 detik, tetapi perbandingan tersebut hanya beberapa
+run pada laptop yang sama. Aplikasi hanya memberi jeda tetap 50 ms per request.
+Simulasi ini tidak memodelkan beban CPU berat, jutaan pengguna, atau kapasitas
+cloud produksi.
+
+Horizontal scaling membagi request ke beberapa instance dan memberi ruang
+untuk redundansi, tetapi hasil saat app2 dihentikan sebelumnya menunjukkan
+konfigurasi Nginx ini masih menghasilkan 40 request gagal dari 300. Vertical
+scaling memberi resource lebih besar pada satu instance, tetapi instance itu
+tetap menjadi satu titik kegagalan dan memiliki batas kapasitas mesin.
+Kesimpulan dari percobaan ini terbatas pada distribusi request dan durasi
+simulasi lokal; ketahanan sebaiknya dinilai bersama perilaku saat instance
+gagal, bukan hanya waktu satu load test.
+
+Penambahan instance pada percobaan ini dilakukan manual. Agar proses serupa
+berjalan otomatis di cloud diperlukan pengumpul metrik (misalnya CPU,
+throughput, dan latensi), kebijakan ambang serta cooldown, health check untuk
+memasukkan atau mengeluarkan instance yang sehat, dan pengelola kapasitas seperti
+Auto Scaling Group yang dapat menambah atau mengurangi instance berdasarkan
+kebijakan tersebut.

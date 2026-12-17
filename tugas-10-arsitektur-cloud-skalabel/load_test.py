@@ -24,7 +24,7 @@ def kirim_request():
         with urllib.request.urlopen(TARGET_URL, timeout=5) as resp:
             body = resp.read().decode()
             instance_id = body.strip().split(":")[-1].strip()
-            if instance_id not in {"app1", "app2", "app3"}:
+            if instance_id not in {"app1", "app2", "app3", "app4"}:
                 raise ValueError(f"ID instance tidak dikenali: {body!r}")
             with lock:
                 hasil[instance_id] += 1
