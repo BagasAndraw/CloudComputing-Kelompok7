@@ -73,6 +73,7 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 | Aria Restu Pambudi | 103072400168 | Implementasi response ID instance, upstream Nginx tiga backend, load test konkuren, dan pengujian baseline serta saat app2 dihentikan. |
 | Bagas Dwi Andra | 103072400144 | Menambahkan app4 ke konfigurasi Compose dan Nginx, menguji scale-up empat instance dan vertical scaling satu instance, serta menganalisis hasil dan keterbatasan simulasi. |
 | Brian Alfredo Adhita Putra | 103072400165 | Merangkum bukti distribusi beban dari seluruh skenario load test horizontal ke dalam tabel perbandingan. |
+| M Andra Putra Hendriyanto | 103072400138 | Menganalisis perbandingan Horizontal Scaling dan Vertical Scaling berdasarkan hasil load test, distribusi beban, ketahanan terhadap kegagalan, dan kesesuaian untuk TicketGo. |
 
 ## Bukti Distribusi Beban Horizontal (Brian)
 
@@ -124,3 +125,45 @@ throughput, dan latensi), kebijakan ambang serta cooldown, health check untuk
 memasukkan atau mengeluarkan instance yang sehat, dan pengelola kapasitas seperti
 Auto Scaling Group yang dapat menambah atau mengurangi instance berdasarkan
 kebijakan tersebut.
+
+## Perbandingan Horizontal dan Vertical Scaling — M Andra Putra Hendriyanto
+
+Berdasarkan hasil pengujian yang telah dilakukan oleh anggota kelompok, horizontal scaling dan vertical scaling memiliki karakteristik yang berbeda dalam menangani peningkatan jumlah request pada sistem TicketGo.
+
+### Horizontal Scaling
+
+- **Distribusi beban:** Pada pengujian tiga instance, sebanyak 300 request berhasil diproses dengan pembagian 100 request per instance dalam waktu 1,09 detik. Setelah penambahan app4, jumlah request yang ditangani setiap instance berkurang menjadi 75 request dengan durasi pengujian 0,92 detik.
+
+- **Ketahanan terhadap kegagalan:** Ketika app2 dihentikan, app1 dan app3 masih mampu menangani 260 dari 300 request. Meskipun terdapat 40 request gagal atau sekitar 13,33%, sistem tidak mengalami kegagalan total. Hal ini menunjukkan manfaat penggunaan beberapa instance sebagai bentuk redundansi.
+
+- **Fleksibilitas kapasitas:** Kapasitas sistem dapat ditingkatkan dengan menambah jumlah instance tanpa harus meningkatkan spesifikasi satu server secara terus-menerus.
+
+### Vertical Scaling
+
+- **Peningkatan sumber daya:** Pengujian dilakukan menggunakan satu instance dengan batas sumber daya 2 CPU dan memori 1 GiB. Seluruh 300 request berhasil diproses tanpa kegagalan pada kedua percobaan.
+
+- **Variasi performa:** Percobaan pertama membutuhkan waktu 0,86 detik, sedangkan percobaan kedua membutuhkan waktu 1,97 detik. Perbedaan tersebut menunjukkan bahwa hasil pengujian lokal dapat bervariasi sehingga belum cukup untuk menyimpulkan bahwa vertical scaling selalu lebih cepat.
+
+- **Ketergantungan terhadap satu instance:** Seluruh request ditangani oleh app1. Apabila instance tersebut mengalami kegagalan, tidak terdapat instance aplikasi lain yang dapat mengambil alih request pada konfigurasi yang diuji.
+
+### Tabel Perbandingan
+
+| Aspek | Horizontal Scaling | Vertical Scaling |
+|---|---|---|
+| Metode | Menambah jumlah instance | Menambah sumber daya satu instance |
+| Distribusi beban | Terbagi ke beberapa instance | Terpusat pada satu instance |
+| Durasi pengujian | 1,09 detik (3 instance) dan 0,92 detik (4 instance) | 0,86 detik dan 1,97 detik |
+| Ketahanan terhadap kegagalan | Instance lain masih dapat melayani sebagian request | Bergantung pada satu instance |
+| Batas kapasitas | Dapat ditingkatkan dengan menambah instance selama infrastruktur mendukung | Terbatas pada kapasitas maksimum mesin |
+| Kompleksitas | Membutuhkan load balancer dan pengelolaan beberapa instance | Relatif lebih sederhana |
+| Kesesuaian untuk TicketGo | Lebih sesuai untuk lonjakan trafik dan kebutuhan redundansi | Cocok untuk peningkatan kapasitas awal |
+
+### Rekomendasi untuk TicketGo
+
+Horizontal scaling lebih sesuai untuk dijadikan pendekatan utama dalam menghadapi fenomena thundering herd pada TicketGo. Alasannya adalah kemampuan mendistribusikan request ke beberapa instance sekaligus mengurangi ketergantungan terhadap satu instance aplikasi.
+
+Meskipun vertical scaling menghasilkan durasi lebih rendah pada percobaan pertama, hasil tersebut tidak membuktikan bahwa metode tersebut lebih tangguh terhadap kegagalan.
+
+Pengujian ketika app2 dihentikan menunjukkan bahwa dua instance lainnya masih mampu menangani sebagian besar request. Namun, adanya 40 request gagal menunjukkan bahwa mekanisme penanganan kegagalan masih perlu ditingkatkan agar distribusi beban tetap berjalan secara efektif.
+
+Rekomendasi ini didasarkan pada fleksibilitas kapasitas, distribusi beban, dan potensi redundansi horizontal scaling. Pengujian masih terbatas pada 300 request dengan concurrency 30 dalam lingkungan lokal sehingga belum membuktikan kemampuan sistem menangani satu juta pengguna dalam satu menit.

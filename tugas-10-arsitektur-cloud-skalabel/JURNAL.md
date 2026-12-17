@@ -36,6 +36,24 @@
 - Simulasi lokal tidak mewakili satu juta pengguna, beban CPU produksi, atau pemulihan kegagalan secara penuh. Pada pengujian Aria saat app2 mati, 40 dari 300 request gagal; hasil ini menunjukkan konfigurasi Nginx saat ini belum menghindari seluruh kegagalan upstream.
 - Penggunaan AI pada sesi Bagas: Codex membantu menyusun dan menerapkan perubahan konfigurasi app4 serta dokumentasi, kemudian menjalankan load test Docker dan mencatat angka aktual. Screenshot terminal horizontal dan vertical tersedia di folder `bukti/`.
 
+## Kontribusi M Andra Putra Hendriyanto (103072400138) — 2026-12-18
+
+- Menganalisis perbandingan Horizontal Scaling dan Vertical Scaling berdasarkan hasil eksperimen yang telah dilakukan oleh Aria dan Bagas serta tabel distribusi beban yang disusun Brian.
+
+- Membandingkan hasil pengujian horizontal tiga instance dengan durasi 1,09 detik dan empat instance dengan durasi 0,92 detik. Penambahan instance mengurangi jumlah request per instance dari 100 menjadi 75.
+
+- Membandingkan hasil horizontal scaling dengan dua percobaan vertical scaling menggunakan satu instance dengan batas 2 CPU dan memori 1 GiB. Kedua percobaan menghasilkan 300 request berhasil dengan durasi 0,86 detik dan 1,97 detik.
+
+- Menganalisis skenario kegagalan app2 yang menghasilkan 260 request berhasil dan 40 request gagal atau sekitar 13,33%.
+
+- Membandingkan fleksibilitas kapasitas, distribusi beban, redundansi, batas sumber daya, dan kompleksitas pengelolaan kedua metode.
+
+- Merekomendasikan horizontal scaling sebagai pendekatan utama untuk TicketGo berdasarkan fleksibilitas kapasitas dan potensi redundansi, bukan hanya berdasarkan durasi pengujian.
+
+- Menambahkan analisis perbandingan dan kontribusi anggota pada README.md.
+
+- Tidak menjalankan ulang pengujian Docker karena analisis menggunakan hasil eksperimen yang telah terdokumentasi oleh anggota sebelumnya. Tidak ada perubahan terhadap source code atau konfigurasi Docker.
+
 ## Log Penggunaan AI (Level 2)
 
 > Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
@@ -45,3 +63,4 @@
 | 2026-12-18 | Codex | step 5 dan 6 sarankan hal-hal yang perlu dicari dan dibandingkan saat menguji empat instance horizontal serta satu instance vertical dengan resource lebih besar. Berikan kata kunci pencarian dan pertanyaan analisis. | Codex membantu implementasi konfigurasi app4, memperluas load test, menjalankan Docker, dan menyusun analisis berdasarkan hasil aktual. | Pemeriksaan dilakukan pada konfigurasi, output load test, batas resource, dan screenshot. Dua hasil vertical (0,86 dan 1,97 detik) dicatat. AI digunakan untuk implementasi dan dokumentasi, bukan hanya brainstorming. |
 | 2026-12-18 | ChatGPT | Tanya cara menyajikan hasil load test dari beberapa skenario dalam satu tabel yang mudah dibaca. | Gunakan tabel markdown dengan kolom per instance dan baris per skenario. | Referensi format saja. Angka diambil dari file bukti yang sudah ada, penjelasan ditulis sendiri. |
 | 2026-12-16 | Codex | Berdasarkan klarifikasi lisan dosen yang disampaikan Aria, bantu implementasi tahap baseline tiga instance, pengujian load, dan skenario saat satu instance dihentikan; catat hasil aktual. | Nginx memakai upstream tiga backend; aplikasi mengembalikan ID instance; load test membatasi konkurensi dan menghitung hasil per instance. | Codex digunakan untuk menyusun perubahan kode dan dokumentasi serta membantu debugging. Semua angka berasal dari perintah yang dijalankan di Docker/Python lokal. Klarifikasi lisan dicatat; teks kebijakan tertulis di README dan RUBRIK-UMUM tidak diubah. |
+| 2026-12-18 | ChatGPT | Membantu membandingkan Horizontal Scaling dan Vertical Scaling berdasarkan hasil load test Tugas 10 serta menjelaskan kesesuaiannya untuk TicketGo. | Membandingkan distribusi request, durasi pengujian, redundansi, tingkat kegagalan, keterbatasan kapasitas, dan trade-off kedua metode. | ChatGPT membantu menyusun draf analisis berdasarkan hasil eksperimen yang telah tercatat dalam README dan JURNAL. Tidak ada pengujian Docker tambahan yang dilakukan dan tidak ada angka hasil eksperimen baru yang dibuat. |
