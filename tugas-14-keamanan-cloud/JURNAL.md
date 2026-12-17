@@ -12,6 +12,12 @@
 ## Kendala setup GitHub Secrets/Actions
 - ...
 
+## Analisis Shared Responsibility — Bagas Dwi Andra (2026-12-18)
+- Menelaah pembagian tanggung jawab penyedia cloud dan pengguna untuk access key yang terpublikasi, termasuk infrastruktur, IAM, repository/CI/CD, pemantauan, dan respons.
+- Mengaitkan rekomendasi dengan hasil scan Aria. Alert pada bad_app.py disebut README sebagai nilai dummy latihan, sehingga jurnal tidak mengklaim ada credential cloud aktif yang bocor.
+- Mencatat pencegahan melalui secret manager/environment, hak minimum, dan perlindungan repository; respons untuk key nyata mencakup revoke/rotate serta pemeriksaan audit log.
+- AI digunakan untuk membantu menyusun analisis dan dokumentasi. Tidak mengubah report Gitleaks Aria, workflow Brian, atau bagian Least Privilege milik Andra.
+
 ## Log Penggunaan AI (Level 2)
 
 > Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
@@ -19,3 +25,4 @@
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
 | 2026-12-16 | Codex | Membaca instruksi Tugas 14, memeriksa cara menjalankan Gitleaks seluruh riwayat, menganalisis temuan dengan report yang tidak membocorkan secret, dan mendokumentasikan hasil scan. | Gunakan `detect` yang tersedia pada versi 8.30.1 dengan `--redact=100`; simpan report mentah sementara dan buat salinan JSON yang hanya mempertahankan metadata temuan serta meredaksi `Match`/`Secret`. Klasifikasikan alert di Tugas 13 sebagai fixture dummy sesuai README, bukan kredensial aktif. | Hasil disusun berdasarkan output scan aktual dan README Tugas 14. Report mentah dibuang setelah salinan yang direduksi divalidasi sebagai JSON; nilai sensitif tidak disalin ke dokumentasi. |
+| 2026-12-18 | Codex | Analisis tanggung jawab penyedia dan pengguna pada kasus access key yang masuk repository publik, serta catat kontribusi Bagas. | Penyedia mengamankan infrastruktur dan menyediakan kontrol; pengguna menjaga credential, IAM, repository, dan menangani rotasi serta audit ketika terjadi kebocoran. | Codex menyusun bagian analisis dan jurnal. Hasil Gitleaks Aria dipertahankan dan alert dummy tidak disebut sebagai credential aktif. |

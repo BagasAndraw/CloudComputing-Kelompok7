@@ -78,3 +78,38 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 | Nama | NIM | Kontribusi |
 |---|---|---|
 | Aria Restu Pambudi | 103072400168 | Memindai riwayat repository dengan Gitleaks, mengklasifikasikan temuan, dan menyiapkan report yang sudah direduksi. |
+| Bagas Dwi Andra | 103072400144 | Menganalisis Shared Responsibility Model untuk kasus access key yang terpublikasi. |
+
+## Analisis Shared Responsibility Model — Bagas Dwi Andra
+
+### Ringkasan insiden
+
+Access key yang ter-commit ke repository publik dapat ditemukan bot dan dicoba terhadap API cloud sesuai izin key. Report Gitleaks pada tugas ini menunjukkan pola di app/bad_app.py. README menyatakan nilai tersebut adalah contoh dummy untuk latihan, sehingga temuan itu bukan bukti key aktif bocor. Jika key nyata ditemukan, status dan pemakaiannya perlu segera diverifikasi.
+
+### Pembagian tanggung jawab
+
+Penyedia cloud mengamankan pusat data, perangkat fisik, jaringan dan platform dasar layanan serta menyediakan fitur IAM, secret, dan audit. Pengguna mengendalikan credential, hak akses, data, repository, pipeline, dan konfigurasi layanannya. Fitur penyedia membantu mengurangi risiko, tetapi tidak mencegah pelanggan menaruh secret pada repository publik.
+
+| Komponen | Tanggung jawab penyedia cloud | Tanggung jawab pengguna/developer | Hubungan dengan kasus |
+|---|---|---|---|
+| Fasilitas dan infrastruktur | Mengamankan pusat data, perangkat fisik, jaringan, host, dan lapisan layanan yang dioperasikan. | Memahami batas layanan serta mengonfigurasi resource yang digunakan. | Tidak ada bukti insiden berasal dari fasilitas cloud. Paparan terjadi di GitHub. |
+| IAM dan fitur keamanan | Menyediakan IAM, mekanisme penerbitan/pencabutan credential, secret manager, serta audit log sesuai layanan. | Mengaktifkan dan mengonfigurasi kontrol, membatasi akses, melindungi akun, dan memantau log. | Fitur itu dapat membatasi atau mendeteksi penyalahgunaan, tetapi tidak otomatis menghapus key dari GitHub. |
+| Access key | Menyediakan mekanisme rotasi/revoke dan kebijakan izin. | Menjaga kerahasiaan, tidak menaruh key di source/repository publik, memberi hak minimum, serta revoke atau rotate key nyata yang terpapar. | Developer memublikasikan key. Dampaknya bergantung pada apakah key aktif dan izin yang dimilikinya. |
+| Repository dan CI/CD | Tidak mengendalikan repository GitHub atau workflow pelanggan kecuali dalam layanan integrasi tertentu. | Membatasi visibilitas dan akses repo, mengecualikan file secret, memakai secret store CI/CD, meninjau perubahan, dan mencegah secret masuk log. | Bot dapat membaca repository publik. Secret manager membantu saat runtime, tetapi tidak menggantikan pengamanan source dan pipeline. |
+| Pemantauan dan respons | Menyediakan log dan kontrol keamanan yang menjadi bagian layanan. | Memeriksa penggunaan key, mencabutnya, menilai dampak, dan memulihkan resource. | Menghapus teks dari commit terbaru saja tidak membatalkan key atau menghapus salinan dari riwayat, fork, cache, atau bot. |
+
+### Titik kegagalan
+
+Titik kegagalan utama ialah credential ditulis pada berkas yang dilacak Git dan didorong ke repository publik. Setelah itu bot dapat menyalinnya. Mengubah visibilitas repository atau menghapus teks hanya mengurangi paparan berikutnya. Status alert Gitleaks pada repo ini adalah fixture dummy berdasarkan keterangan README, bukan bukti credential cloud aktif.
+
+### Pencegahan dan respons
+
+- Simpan konfigurasi rahasia di secret manager atau environment variable saat runtime, bukan di source. Abaikan file .env melalui .gitignore dan commit hanya .env.example tanpa nilai rahasia.
+- Batasi key pada tindakan dan resource yang dibutuhkan. Hindari akses admin/root untuk pemakaian aplikasi.
+- Lindungi repository dan CI/CD dengan kontrol akses, secret scanning, serta job yang hanya menerima secret bila diperlukan.
+- Jika key nyata bocor, revoke atau rotate segera melalui IAM, terbitkan pengganti secara aman, periksa audit log untuk aktivitas tidak dikenal, dan pulihkan resource yang terdampak. Bersihkan key dari source dan riwayat untuk mengurangi penyebaran lanjutan, dengan asumsi salinan mungkin sudah diambil.
+- GitHub Actions dapat mem-mask nilai secret yang dikenal ketika nilainya muncul persis dalam log. Masking memiliki batas, misalnya nilai yang di-encode atau diubah dapat tidak dikenali. Karena itu workflow harus menghindari pencetakan secret sama sekali.
+
+### Kesimpulan
+
+Penyedia bertanggung jawab atas infrastruktur dan fitur keamanan cloud yang dioperasikannya. Pengguna bertanggung jawab atas kerahasiaan key, izin IAM, repository, CI/CD, serta respons kebocoran. Kesalahan memublikasikan key berada pada pengelolaan credential oleh pengguna; fitur cloud tidak memindahkan tanggung jawab itu kepada penyedia.
