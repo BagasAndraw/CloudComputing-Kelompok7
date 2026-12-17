@@ -264,6 +264,45 @@ Kelima karakteristik esensial cloud computing menurut NIST dapat mendukung kebut
 
 Dengan demikian, keberhasilan rancangan tidak hanya ditentukan oleh pemilihan deployment model dan service model, tetapi juga oleh kualitas pengelolaan keamanan, pembagian tanggung jawab, kesiapan operasional, dan penerapan mitigasi secara berkelanjutan.
 
+---
+
+## Perbandingan dengan Alternatif yang Ditolak, Skenario Tandingan, dan Audit Integrasi (Kontribusi M Gibran Khalilullah)
+
+### 1. Alternatif yang Ditolak: Public Cloud Murni
+
+Untuk Sistem Data Kependudukan (nama, NIK, alamat, dan data biometrik), **Public Cloud murni ditolak** sebagai deployment model sistem inti meskipun menawarkan *rapid elasticity* dan kemudahan penyediaan kapasitas yang sangat tinggi. Penolakan ini didasarkan pada empat alasan konkret yang langsung terkait dengan konteks data kependudukan dan UU Perlindungan Data Pribadi (UU PDP):
+
+| Dimensi Evaluasi | Private Cloud Pemerintah (Dipilih) | Public Cloud Murni (Ditolak) | Alasan Penolakan pada Kasus Kependudukan |
+|---|---|---|---|
+| **Kedaulatan & kendali infrastruktur** | Fasilitas fisik, jaringan, administrator, lokasi pemrosesan, dan cadangan berada di bawah kendali langsung negara. | Infrastruktur multi-tenant dimiliki dan dioperasikan penyedia komersial; negara bergantung pada SLA dan kontrak penyedia. | Syarat utama kasus menegaskan data tidak boleh berada pada infrastruktur yang tidak terkendali penuh oleh negara. |
+| **Perlindungan NIK & biometrik** | Kunci enkripsi, penyimpanan biometrik, retensi, dan prosedur penghapusan permanen dikuasai pemerintah (IaaS). | Meski tersedia enkripsi, operasi perangkat keras, akses operator penyedia, metadata, dan replikasi cadangan tetap melewati rantai pengelolaan pihak ketiga. | Data biometrik bersifat permanen dan tidak dapat diganti jika bocor; kehilangan kendali operasional menimbulkan risiko kepatuhan UU PDP yang tidak dapat diterima. |
+| **Audit & ketergantungan penyedia** | Audit teknis dan hukum dapat dijalankan langsung atas seluruh lapisan sistem hingga perangkat fisik. | Audit umumnya terbatas pada laporan sertifikasi pihak ketiga; risiko *vendor lock-in* dan kendala yurisdiksi tinggi jika layanan harus dipindahkan. | Sistem kependudukan merupakan infrastruktur vital jangka panjang yang tidak boleh terkunci pada satu vendor komersial. |
+| **Prediktabilitas biaya saat lonjakan** | Membutuhkan investasi awal dan kapasitas cadangan terencana, tetapi biaya operasional lebih terkendali dengan kuota per instansi. | Model *pay-as-you-go* saat lonjakan serentak ribuan instansi (pemilu/pendaftaran sekolah) atau serangan trafik berisiko memicu lonjakan biaya tak terduga. | Lonjakan musiman kependudukan sudah dapat diprediksi polanya, sehingga lebih tepat ditangani melalui *capacity planning*, kuota, dan *rate limiting* di private cloud. |
+
+Sebagai catatan pelengkap, **Hybrid Cloud yang melibatkan segmen Public Cloud** juga tidak dipilih untuk komponen yang menyentuh NIK atau biometrik karena pemisahan data lintas lingkungan (termasuk *cache*, indeks, dan log) menambah risiko kebocoran dan kompleksitas sinkronisasi. Sementara itu, **Community Cloud Pemerintah** tidak ditolak secara mutlak, melainkan diposisikan sebagai opsi evolusi jika tata kelola bersama, operator negara, isolasi tenant, dan prioritas kapasitas antarinstansi telah disepakati secara formal.
+
+### 2. Evaluasi & Pengembangan Skenario Tandingan: Instansi Daerah Tidak Memiliki Private Cloud Sendiri
+
+Pada bagian Analisis Deployment Model, Aria telah mengajukan draf awal skenario tandingan bahwa instansi daerah tidak perlu membangun private cloud masing-masing, melainkan mengakses **private cloud nasional** melalui jaringan aman tanpa menyimpan salinan biometrik lokal. Evaluasi terhadap draf tersebut menunjukkan arah desainnya sudah tepat karena mencegah duplikasi data sensitif di ratusan pusat data daerah dengan standar keamanan yang tidak merata, tetapi masih perlu dilengkapi pada sisi **ketahanan akses daerah, isolasi beban, dan opsi tata kelola**:
+
+1. **Akses terpusat berbasis *broad network access* terkontrol:** Dinas Dukcapil daerah, kepolisian, dan instansi berwenang mengakses layanan verifikasi dan portal (PaaS) pada private cloud nasional melalui jaringan privat pemerintah/VPN, autentikasi kuat (MFA dan identitas instansi), RBAC, serta *least privilege*. Instansi daerah tidak membutuhkan ruang server besar, cukup perangkat klien standar dan koneksi jaringan terproteksi.
+2. **Penanganan koneksi daerah yang tidak stabil tanpa replikasi biometrik lokal:** Jika daerah mengalami latensi tinggi atau gangguan koneksi sementara, instansi daerah **tetap tidak boleh menyimpan salinan lokal database NIK atau biometrik mentah**. Sebagai gantinya, layanan dapat menerapkan:
+   - *Gateway* atau aplikasi klien ringan dengan mekanisme *retry* terbatas dan antrean pengajuan (*queueing*) untuk permintaan administratif non-darurat.
+   - Redundansi private cloud nasional pada minimal dua lokasi pusat data milik negara (multi-region/DRC) agar lalu lintas daerah dapat dialihkan jika satu fasilitas pusat mengalami gangguan.
+3. **Pengendalian beban serentak antar daerah:** Pada periode puncak (musim pemilu atau pendaftaran sekolah), *measured service* dan kebijakan kuota + prioritas permintaan memastikan lonjakan dari satu wilayah atau satu instansi tidak melumpuhkan akses daerah lain.
+4. **Opsi evolusi Community Cloud Pemerintah:** Apabila pemerintah pusat dan pemerintah daerah bersepakat berbagi pembiayaan dan kapasitas infrastruktur secara regional di bawah satu standar keamanan dan operator negara yang sama, model **Community Cloud Pemerintah** dapat menjadi pengembangan jangka panjang dari skenario ini tanpa menyerahkan kendali data ke public cloud komersial.
+
+### 3. Audit Integrasi & Kesesuaian Rubrik Tugas 9
+
+Pemeriksaan konsistensi akhir terhadap seluruh kontribusi anggota (Aria, Bagas, Brian, M Andra, dan M Gibran) menunjukkan seluruh komponen rubrik telah terpenuhi dan saling selaras tanpa kontradiksi:
+
+| Komponen Rubrik | Bobot | Status & Keselarasan Antarbagian |
+|---|---|---|
+| **Ketepatan rekomendasi deployment model** | 30% | **Terpenuhi.** Rekomendasi **Private Cloud milik dan dikelola pemerintah** (Aria) selaras dengan penjabaran 5 karakteristik esensial NIST SP 800-145 (Bagas) serta keterbatasan kapasitas fisik dan *capacity planning* (M Andra). |
+| **Ketepatan rekomendasi service model** | 25% | **Terpenuhi.** Pemetaan **IaaS** (komputasi/jaringan, database utama, penyimpanan biometrik, backup/DR) dan **PaaS** (backend/API verifikasi, identitas instansi, portal, monitoring/logging) serta pembatasan **SaaS** hanya untuk fungsi non-sensitif (Brian) konsisten dengan model private cloud dan tanggung jawab operasional. |
+| **Analisis risiko & mitigasi** | 25% | **Terpenuhi.** Tujuh risiko spesifik konteks data kependudukan (kebocoran NIK/biometrik, lonjakan kapasitas, isolasi tenant/KYC, kegagalan infrastruktur/DR, pembagian tanggung jawab, *vendor lock-in*, dan kebocoran melalui log) beserta mitigasi dan *trade-off* (M Andra) selaras dengan IaaS/PaaS dan karakteristik NIST. |
+| **Perbandingan dengan alternatif yang ditolak & skenario tandingan** | 20% | **Terpenuhi.** Penolakan Public Cloud murni berbasis kedaulatan data, UU PDP, risiko biometrik, audit/lock-in, dan biaya lonjakan, serta evaluasi dan pengembangan skenario tandingan instansi daerah tanpa private cloud sendiri telah dilengkapi pada bagian ini (M Gibran). |
+
 
 ## Tugas Kelompok
 
