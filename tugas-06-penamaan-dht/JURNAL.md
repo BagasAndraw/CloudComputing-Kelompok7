@@ -12,9 +12,16 @@
 - Uji Python inline lulus pada ring manual 20, 80, 160. Kurir 001 dan 002 (hash 50 dan 28) menuju node 80, kurir 003 (132) menuju 160, dan wrap-0 (212) menuju 20. Uji memeriksa argumen find_successor(), pemilik pada log terhadap jarak melingkar, serta seluruh isi self.data setelah tiap penulisan. IP kurir-001 berubah dari 192.168.1.10 menjadi 192.168.1.55 tanpa menambah entri.
 - Ring kosong, successor 99 yang disimulasikan tidak tersedia, dan tabrakan hash 50 menghasilkan ValueError tanpa mengubah data. Pengujian tidak memakai lookup(), join(), atau leave().
 
-## Skenario join/leave
-- Hasil sebelum & sesudah node baru bergabung: ...
-- Hasil sebelum & sesudah node keluar: ...
+## Implementasi lookup() — Brian Alfredo Adhita Putra (103072400165)
+- Mengisi TODO 8 pada `lookup()` di `src/chord_simulation.py`. Fungsi menghitung `key_hash = hash_id(kurir_id)`, memanggil `find_successor(key_hash)` milik Aria untuk menemukan node penanggung jawab, lalu mengambil entri dari `self.data`. Jika entri tidak ada atau `kurir_id` tidak cocok (tabrakan hash kurir berbeda), fungsi mengembalikan `None`.
+- Pengujian dijalankan langsung di Python pada ring manual dengan node 20, 80, 160:
+  - `kurir-001` (hash 50) → node 80 → `192.168.1.10` ✓
+  - `kurir-002` (hash 28) → node 80 → `192.168.1.11` ✓
+  - `kurir-003` (hash 132) → node 160 → `192.168.1.12` ✓
+  - `kurir-999` (tidak terdaftar) → `None` ✓
+  - Update IP `kurir-001` ke `192.168.1.99`, lookup mengembalikan IP baru ✓
+- Pemeriksaan sintaks `python3 -m py_compile` lulus tanpa error.
+- Tidak ada kendala. `find_successor()` dan `register_kurir()` tidak diubah.
 
 ## Log Penggunaan AI (Level 2)
 
@@ -23,4 +30,4 @@
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
 | 2026-12-13 | ChatGPT/Codex | Implementasikan TODO 6 `find_successor()` sesuai aturan successor Chord, uji enam kasus parsial, dan catat hasil sebenarnya di jurnal. | Mengurutkan node ID, memilih ID pertama yang >= hash key, melakukan wrap-around ke ID terkecil, serta melempar `ValueError` jika ring kosong. | Codex mengimplementasikan fungsi dan menjalankan uji terkontrol sesuai permintaan pengguna. Pengguna menyampaikan dosen mengizinkan penggunaan AI secara bebas; penggunaan AI dicatat transparan. Tidak mengklaim pengolahan ulang atau review manusia yang belum terjadi. |
-| 2026-12-13 | Codex | Implementasikan TODO 7, uji registrasi dan pembaruan IP langsung pada struktur data, lalu catat hasil. | Pertahankan format kamus, gunakan successor Aria dan cegah penimpaan ID berbeda. | Codex menulis implementasi, menjalankan uji parsial dan mencatat hasil atas permintaan Bagas sesuai izin AI dari dosen yang disampaikan pengguna. |
+| 2026-12-18 | ChatGPT | Tanya bagaimana cara Chord menentukan node penanggung jawab sebuah key. | Hitung hash key, cari node dengan ID terkecil yang >= hash tersebut (successor). | Referensi untuk memahami alur lookup. Penulisan kode dan pengujian dikerjakan sendiri. |

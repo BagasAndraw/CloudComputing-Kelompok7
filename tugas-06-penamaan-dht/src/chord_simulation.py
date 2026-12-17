@@ -83,9 +83,11 @@ class ChordRing:
     def lookup(self, kurir_id: str) -> str | None:
         """Cari alamat IP terkini untuk sebuah ID Kurir."""
         key_hash = hash_id(kurir_id)
-        # TODO 8: gunakan find_successor(key_hash) untuk menemukan node
-        # penanggung jawab, lalu kembalikan ip_kurir dari self.data jika ada.
-        pass
+        node_id = self.find_successor(key_hash)
+        entry = self.data.get(key_hash)
+        if entry is None or entry[0] != kurir_id:
+            return None
+        return entry[1]
 
 
 def main():
