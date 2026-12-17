@@ -13,8 +13,8 @@
 - Melengkapi workflow `.github/workflows/tugas-14-ci-example.yml` agar mengambil `DUMMY_API_KEY` dari repository secret sebagai environment variable. Langkah workflow memeriksa apakah nilai tersedia dan menampilkan panjang karakternya tanpa mencetak nilai aslinya.
 - Jika secret belum ditambahkan di Settings repository, workflow akan berhenti dengan pesan error yang menyebut nama secret. Secret perlu dibuat manual melalui Settings → Secrets and variables → Actions menggunakan nilai dummy.
 - Trigger `workflow_dispatch` tetap dipertahankan agar bisa dijalankan manual. Trigger `push` dibatasi ke folder `tugas-14-keamanan-cloud/**` supaya workflow tidak jalan untuk perubahan di luar tugas ini.
-- Dicoba jalankan workflow setelah push, tetapi step penggunaan secret gagal karena secret belum dibuat di repository. Perlu buat secret dummy terlebih dahulu lalu jalankan ulang dari tab Actions.
-- Screenshot hasil run akan disimpan ke `bukti/` setelah workflow berhasil berjalan dengan secret yang sudah dikonfigurasi.
+- Setelah secret `DUMMY_API_KEY` dibuat di Settings repository, workflow dijalankan manual dari tab Actions. Run #8 berhasil (Success) — step "Pakai secret sebagai environment variable" menampilkan `DUMMY_API_KEY tersedia untuk langkah workflow (25 karakter); nilainya tidak ditampilkan.`
+- Screenshot log run disimpan di [`bukti/workflow-run-success.png`](bukti/workflow-run-success.png).
 
 ## Analisis Shared Responsibility — Bagas Dwi Andra (2026-12-18)
 - Menelaah pembagian tanggung jawab penyedia cloud dan pengguna untuk access key yang terpublikasi, termasuk infrastruktur, IAM, repository/CI/CD, pemantauan, dan respons.
