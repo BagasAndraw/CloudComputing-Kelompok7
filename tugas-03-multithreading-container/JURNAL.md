@@ -11,7 +11,7 @@
 - Pemeriksaan sintaks `python -m py_compile src/order_simulator.py` selesai tanpa error.
 - Pengujian ulang setelah dokumentasi: `no-lock` menghasilkan 90; `with-lock` menghasilkan 100; `both` menghasilkan 92 tanpa Lock dan 100 dengan Lock.
 
-## Docker — Brian Alfredo Adhita Putra (103072400165)
+## Docker — Brian Alfredo Adhita Putra - Bagas Dwi Andra
 - Melengkapi tiga TODO pada Dockerfile: base image `python:3.11-slim`, perintah `pip install --no-cache-dir -r requirements.txt`, dan CMD `["python3", "src/order_simulator.py"]`.
 - Build berhasil: `docker build -t foodgo-order-sim .` selesai tanpa error.
 - Run container: `docker run --rm foodgo-order-sim` menghasilkan output yang sama dengan run langsung — tanpa lock counter tidak mencapai 100 (race condition terdeteksi), dengan lock selalu 100.
