@@ -8,6 +8,12 @@
 - Draf analisis memilih private cloud yang dimiliki, dikelola, dan dioperasikan pemerintah untuk sistem inti; community cloud dan hybrid tetap dicatat sebagai alternatif bersyarat. Keputusan akhir dan keakuratan draf perlu ditinjau serta disepakati kelompok.
 - Klarifikasi lisan dosen yang disampaikan Aria: penggunaan AI diperbolehkan secara bebas untuk Tugas 9. Teks kebijakan yang ada di dokumen repository tidak diubah.
 
+## Analisis karakteristik esensial NIST — Bagas Dwi Andra
+- Mengembangkan pembahasan lima karakteristik NIST SP 800-145 untuk Sistem Data Kependudukan: portal layanan dan provisioning berbasis persetujuan; akses instansi melalui jaringan terproteksi; pooling dengan isolasi tenant; penambahan kapasitas layanan saat lonjakan; serta pengukuran metrik dan kuota.
+- Mengaitkan contoh teknis tiap karakteristik dengan perlindungan NIK dan biometrik. Menelaah trade-off akses dan autentikasi, pooling dan isolasi, elastisitas dan batas kapasitas/biaya, serta pengukuran dan privasi log.
+- Menjelaskan hubungan karakteristik sebagai kemampuan cloud yang dapat dipakai bersama, bukan sebagai deployment model atau service model, dan merujuk pada rekomendasi private cloud Aria tanpa mengubah bagian Aria.
+- Penggunaan AI: Codex membantu menulis bagian analisis dan jurnal atas permintaan Bagas. NIST SP 800-145 diperiksa sebagai sumber utama. Hasil dan redaksi belum ditinjau atau disepakati anggota lain dalam sesi ini.
+
 ## Diskusi service model per komponen
 - ...
 

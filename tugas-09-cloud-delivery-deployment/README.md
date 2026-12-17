@@ -86,6 +86,36 @@ Trade-off private cloud adalah investasi dan kemampuan operasional negara untuk 
 
 **Skenario tandingan—instansi daerah tidak memiliki private cloud sendiri:** setiap daerah tidak perlu membangun infrastruktur terpisah. Layanan dapat disediakan dari private cloud nasional yang dioperasikan pemerintah dan diakses melalui jaringan aman dengan identitas serta hak akses per instansi. Redundansi di beberapa fasilitas negara dan kapasitas cadangan mengurangi ketergantungan pada satu lokasi; beban yang tidak mendesak dapat diberi antrean atau prioritas lebih rendah saat puncak, tanpa membuat salinan biometrik lokal yang tidak terkendali.
 
+## Lima Karakteristik Esensial Cloud Computing (Kontribusi Bagas Dwi Andra)
+
+NIST SP 800-145 mendefinisikan cloud computing melalui lima karakteristik esensial. Karakteristik ini menjelaskan kemampuan layanan cloud, sedangkan public, private, hybrid, dan community adalah deployment model. Contoh di bawah menerapkannya pada private cloud nasional yang direkomendasikan Aria untuk sistem inti. [NIST SP 800-145](https://csrc.nist.gov/pubs/sp/800/145/final)
+
+### On-demand self-service
+
+NIST menjelaskan bahwa konsumen dapat menyediakan kemampuan komputasi seperti waktu server dan penyimpanan secara otomatis sesuai kebutuhan tanpa interaksi manusia langsung dengan penyedia layanan. Pada sistem kependudukan, petugas TI instansi yang telah disetujui dapat meminta ruang kerja uji, kapasitas aplikasi, atau kuota penyimpanan melalui portal layanan. Permintaan produksi yang menyentuh NIK atau biometrik tetap dapat mensyaratkan persetujuan, kuota, dan pencatatan perubahan. Otomasi mempercepat layanan bagi banyak instansi dan mengurangi antrean permintaan manual. Tantangannya ialah mencegah akun yang disalahgunakan membuat sumber daya mahal atau lingkungan berisi data sensitif tanpa otorisasi. Penerapan realistis mencakup portal berbasis peran, alur persetujuan untuk layanan produksi, kuota per instansi, dan provisioning otomatis melalui templat yang telah disetujui.
+
+### Broad network access
+
+Kemampuan cloud tersedia melalui jaringan dan mekanisme standar, serta dapat diakses oleh beragam perangkat klien. Dinas daerah, instansi pusat, dan petugas lapangan dapat memakai portal web atau API standar melalui jaringan pemerintah yang terlindungi. Akses luas membantu layanan nasional menjangkau ribuan instansi tanpa memasang sistem terpisah di tiap kantor. Karena konektivitas memperluas permukaan serangan, akses NIK dan biometrik perlu memakai autentikasi kuat, hak minimum sesuai tugas, enkripsi saat transit, dan audit akses. Jaringan privat atau VPN dapat menjadi salah satu jalur, tetapi identitas dan otorisasi tetap harus diperiksa pada tiap permintaan. Tantangan praktisnya adalah menjaga akses bagi wilayah dengan koneksi tidak stabil tanpa menyimpan salinan data sensitif secara lokal.
+
+### Resource pooling
+
+Sumber daya komputasi penyedia dikumpulkan untuk melayani beberapa konsumen menggunakan model multi-tenant. Kapasitas dapat ditetapkan secara dinamis sesuai permintaan, sementara konsumen umumnya tidak mengendalikan lokasi fisik sumber daya. Pada private cloud nasional, kumpulan server aplikasi, penyimpanan, dan jaringan dapat melayani banyak instansi, dengan kuota dan prioritas untuk pekerjaan seperti verifikasi identitas. Pooling menghindari kebutuhan setiap daerah membangun pusat data sendiri dan membantu pemakaian kapasitas yang lebih efisien. Risiko utamanya adalah isolasi yang lemah dapat membuka data antarinstansi atau memungkinkan satu beban mengganggu layanan lain. Segmentasi jaringan, kontrol akses per tenant, enkripsi, pengujian isolasi, serta pemisahan kunci dan kebijakan retensi untuk data sensitif merupakan langkah teknis yang perlu dievaluasi. Pooling juga menuntut pemantauan agar beban besar suatu instansi tidak menghabiskan kapasitas bersama.
+
+### Rapid elasticity
+
+Kemampuan cloud dapat disediakan dan dilepas secara elastis, dalam beberapa kasus otomatis, agar kapasitas tampak tersedia tanpa batas bagi konsumen dan dapat diperoleh dalam jumlah serta waktu yang sesuai kebutuhan. Ketika permintaan verifikasi meningkat saat pendaftaran sekolah atau pemilu, orkestrator dapat menambah instance layanan aplikasi dari templat yang sama di belakang load balancer, lalu menguranginya setelah beban turun. Ini membantu menjaga waktu respons tanpa mempertahankan seluruh kapasitas puncak sepanjang tahun. Elastisitas tetap dibatasi kapasitas nyata, kuota, basis data, dan layanan biometrik yang mungkin tidak dapat diskalakan dengan cara yang sama. Otomasi tanpa batas dapat menaikkan biaya dan memperbesar dampak serangan atau lonjakan tak wajar. Terapkan batas instance, kuota, alarm, pembatasan laju, dan kapasitas cadangan yang diuji. Data NIK dan biometrik tetap mengikuti kontrol lokasi dan akses yang sama ketika instance bertambah.
+
+### Measured service
+
+Sistem cloud mengukur penggunaan sumber daya secara otomatis pada tingkat abstraksi yang sesuai, misalnya penyimpanan, pemrosesan, bandwidth, atau akun aktif. Penggunaan dapat dipantau, dikendalikan, dan dilaporkan sehingga penyedia maupun konsumen mengetahui pemakaian layanan secara transparan. Untuk sistem kependudukan, metrik CPU, memori, kapasitas penyimpanan, jumlah permintaan, latensi, dan kuota per instansi membantu perencanaan kapasitas serta deteksi pola akses yang tidak biasa. Pengukuran memberi dasar untuk alokasi dan audit layanan bagi ribuan instansi, tetapi log terperinci berpotensi mengungkap aktivitas petugas atau pola verifikasi warga. Batasi isi log agar tidak memuat NIK atau biometrik mentah, tetapkan akses dan masa retensi, dan tampilkan agregat yang diperlukan untuk kapasitas. Contoh teknisnya adalah dashboard metrik per layanan dan per instansi dengan akses terpisah, bukan pencatatan payload identitas.
+
+### Cara karakteristik bekerja bersama dan trade-off
+
+Layanan mandiri memungkinkan instansi berwenang meminta kapasitas; akses jaringan membawa layanan ke instansi pusat dan daerah; pooling menyediakan kapasitas bersama dengan isolasi tenant; elastisitas menambah atau melepas kapasitas mengikuti beban; dan pengukuran memberi informasi untuk kuota, audit, serta perencanaan. Untuk sistem kependudukan, alur ini berguna bila setiap tahap menerapkan identitas, otorisasi, dan batas data yang sama.
+
+Trade-off perlu dikelola bersama. Pooling meningkatkan efisiensi, namun menuntut isolasi yang dapat diuji. Akses luas memudahkan jangkauan, namun harus disertai autentikasi dan pembatasan hak. Elastisitas membantu menghadapi lonjakan, tetapi batas kuota dan kapasitas layanan inti perlu mencegah konsumsi tak terkendali. Pengukuran memperbaiki perencanaan dan audit, sementara pengumpulan log berlebihan dapat mengganggu privasi. Kelima karakteristik ini tidak dengan sendirinya menentukan deployment model atau service model dan tidak otomatis menjamin keamanan data.
+
 ## Tugas Kelompok
 
 1. **Rekomendasikan Deployment Model** (Public / Private / Hybrid / Community Cloud) yang paling tepat untuk sistem ini. Jelaskan alasannya berdasarkan **karakteristik NIST** (on-demand self-service, broad network access, resource pooling, rapid elasticity, measured service) dikaitkan dengan kebutuhan kerahasiaan vs skalabilitas.
