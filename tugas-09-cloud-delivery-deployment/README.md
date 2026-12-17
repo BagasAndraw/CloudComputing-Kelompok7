@@ -1,4 +1,4 @@
-# Tugas 9 (Pekan 9) — Cloud Delivery & Deployment Model
+  # Tugas 9 (Pekan 9) — Cloud Delivery & Deployment Model
 
 **Materi terkait:** Karakteristik esensial cloud computing (NIST SP 800-145), Deployment Model (Public/Private/Hybrid/Community), Service Model (IaaS/PaaS/SaaS).
 
@@ -144,6 +144,126 @@ Sistem cloud mengukur penggunaan sumber daya secara otomatis pada tingkat abstra
 Layanan mandiri memungkinkan instansi berwenang meminta kapasitas; akses jaringan membawa layanan ke instansi pusat dan daerah; pooling menyediakan kapasitas bersama dengan isolasi tenant; elastisitas menambah atau melepas kapasitas mengikuti beban; dan pengukuran memberi informasi untuk kuota, audit, serta perencanaan. Untuk sistem kependudukan, alur ini berguna bila setiap tahap menerapkan identitas, otorisasi, dan batas data yang sama.
 
 Trade-off perlu dikelola bersama. Pooling meningkatkan efisiensi, namun menuntut isolasi yang dapat diuji. Akses luas memudahkan jangkauan, namun harus disertai autentikasi dan pembatasan hak. Elastisitas membantu menghadapi lonjakan, tetapi batas kuota dan kapasitas layanan inti perlu mencegah konsumsi tak terkendali. Pengukuran memperbaiki perencanaan dan audit, sementara pengumpulan log berlebihan dapat mengganggu privasi. Kelima karakteristik ini tidak dengan sendirinya menentukan deployment model atau service model dan tidak otomatis menjamin keamanan data.
+
+
+## Analisis Risiko dan Mitigasi (Kontribusi M Andra Putra Hendriyanto)
+
+Berdasarkan analisis deployment model, service model, serta lima karakteristik esensial cloud computing yang telah dibahas sebelumnya, Sistem Data Kependudukan direkomendasikan menggunakan private cloud yang berada dalam kendali pemerintah dengan kombinasi IaaS dan PaaS.
+
+IaaS digunakan untuk infrastruktur komputasi, jaringan, database utama, penyimpanan biometrik, serta backup dan disaster recovery. Sementara itu, PaaS digunakan untuk backend dan API verifikasi, autentikasi instansi, portal layanan, serta monitoring dan logging.
+
+Meskipun rancangan tersebut mendukung kebutuhan kedaulatan data dan skalabilitas, terdapat beberapa risiko yang perlu diperhatikan agar sistem dapat beroperasi secara aman dan berkelanjutan.
+
+### Risiko 1 — Kebocoran Data Kependudukan
+
+- **Identifikasi risiko:** Database utama dan penyimpanan biometrik yang menggunakan IaaS menyimpan informasi pribadi warga negara berupa nama, NIK, alamat, dan biometrik. Kesalahan konfigurasi database, jaringan, maupun hak akses dapat menyebabkan kebocoran meskipun infrastruktur berada dalam kendali pemerintah.
+
+- **Dampak:** Kebocoran data dapat menyebabkan pencurian identitas, penyalahgunaan informasi pribadi, dan menurunnya kepercayaan masyarakat. Kebocoran biometrik memiliki dampak jangka panjang karena karakteristik biometrik tidak mudah diganti seperti kata sandi.
+
+- **Mitigasi:** Terapkan encryption at rest dan encryption in transit, segmentasi jaringan, pembatasan akses database, serta pengelolaan kunci enkripsi yang tetap berada dalam kendali pemerintah. Pemerintah sebagai pengelola database pada IaaS juga bertanggung jawab terhadap konfigurasi keamanan, patch sistem operasi dan database, serta audit akses administratif.
+
+- **Keterkaitan dengan NIST:** Broad network access memperluas jangkauan layanan, tetapi juga meningkatkan permukaan serangan sehingga konektivitas harus disertai autentikasi dan otorisasi yang kuat.
+
+- **Trade-off:** Pengelolaan enkripsi, kunci, segmentasi jaringan, dan pembaruan keamanan membutuhkan tenaga ahli serta meningkatkan kompleksitas operasional.
+
+### Risiko 2 — Keterbatasan Kapasitas Saat Lonjakan Akses
+
+- **Identifikasi risiko:** Private cloud memiliki keterbatasan kapasitas fisik. Ketika ribuan instansi melakukan verifikasi identitas secara bersamaan, terutama saat pemilu atau pendaftaran sekolah, kebutuhan komputasi dan jaringan dapat melebihi kapasitas yang tersedia.
+
+- **Dampak:** Backend dan API verifikasi yang menggunakan PaaS dapat mengalami peningkatan latensi atau timeout. Penambahan instance aplikasi juga belum tentu menyelesaikan masalah apabila database dan layanan biometrik pada IaaS telah mencapai batas kapasitas.
+
+- **Mitigasi:** Lakukan capacity planning dan pengujian beban sebelum periode akses tinggi. Terapkan autoscaling pada layanan aplikasi, load balancing, kapasitas cadangan, serta optimasi database. Gunakan kuota, rate limiting, dan prioritas permintaan agar satu instansi tidak menghabiskan seluruh sumber daya.
+
+- **Keterkaitan dengan NIST:** Rapid elasticity mendukung penambahan kapasitas secara dinamis, sedangkan measured service membantu memantau penggunaan CPU, memori, penyimpanan, latensi, serta jumlah permintaan setiap instansi.
+
+- **Trade-off:** Penyediaan kapasitas cadangan membutuhkan investasi perangkat keras dan biaya pemeliharaan. Autoscaling juga perlu dibatasi agar tidak menyebabkan penggunaan sumber daya secara berlebihan.
+
+### Risiko 3 — Penyalahgunaan Hak Akses dan Kegagalan Isolasi Antarinstansi
+
+- **Identifikasi risiko:** Resource pooling memungkinkan berbagai instansi menggunakan kumpulan sumber daya private cloud yang sama. Apabila isolasi tenant atau kebijakan akses tidak diterapkan dengan baik, satu instansi dapat memperoleh data atau sumber daya yang seharusnya hanya tersedia bagi instansi lain.
+
+- **Dampak:** Informasi kependudukan dapat digunakan di luar tujuan yang diizinkan. Selain itu, kompromi kredensial satu instansi dapat berdampak terhadap layanan lain apabila batas akses dan isolasi sistem terlalu lemah.
+
+- **Mitigasi:** Terapkan Identity and Access Management (IAM), Role-Based Access Control (RBAC), least privilege, Multi-Factor Authentication (MFA), dan segmentasi jaringan per instansi. Platform identitas berbasis PaaS perlu dikonfigurasi dengan kebijakan akses yang tetap dikendalikan pemerintah.
+
+  Sebagai contoh, bank yang melakukan verifikasi KYC hanya memperoleh hasil verifikasi dan informasi minimum yang diperlukan, bukan akses langsung terhadap seluruh database kependudukan.
+
+- **Keterkaitan dengan NIST:** Resource pooling meningkatkan efisiensi penggunaan infrastruktur, sedangkan on-demand self-service mempercepat penyediaan sumber daya. Keduanya memerlukan pembatasan kuota, persetujuan provisioning untuk lingkungan sensitif, dan pengujian isolasi antarinstansi.
+
+- **Trade-off:** Pengelolaan identitas, peran, kuota, dan persetujuan akses menjadi lebih kompleks, tetapi diperlukan untuk melindungi data yang digunakan bersama.
+
+### Risiko 4 — Kegagalan Infrastruktur dan Kehilangan Data
+
+- **Identifikasi risiko:** Infrastruktur IaaS dapat mengalami kegagalan perangkat keras, gangguan listrik, kerusakan penyimpanan, maupun bencana pada lokasi pusat data. Ketergantungan terhadap satu lokasi dapat menciptakan Single Point of Failure.
+
+- **Dampak:** Gangguan pusat data utama dapat menghentikan layanan kependudukan secara luas. Kegagalan database atau penyimpanan biometrik juga dapat menyebabkan kehilangan data dan menghambat proses verifikasi identitas.
+
+- **Mitigasi:** Sediakan redundansi server, jaringan, penyimpanan, dan replikasi database pada fasilitas cadangan yang tetap berada dalam kendali pemerintah. Backup perlu dienkripsi, dipisahkan dari sistem produksi, serta dilindungi menggunakan akun dan hak administrasi yang berbeda.
+
+  Susun Disaster Recovery Plan dengan target Recovery Time Objective (RTO) dan Recovery Point Objective (RPO). Lakukan pengujian restore dan failover secara berkala untuk memastikan layanan dapat dipulihkan. Pemulihan juga perlu mencakup platform autentikasi, API, dan komponen PaaS lain yang menjadi dependensi sistem.
+
+- **Trade-off:** Infrastruktur cadangan, replikasi, dan pengujian pemulihan membutuhkan biaya tambahan. Replikasi tidak menggantikan backup karena kesalahan atau perubahan data yang tidak diinginkan dapat ikut direplikasi.
+
+### Risiko 5 — Kesalahan Operasional dan Pembagian Tanggung Jawab yang Tidak Jelas
+
+- **Identifikasi risiko:** Penggunaan kombinasi IaaS dan PaaS menimbulkan pembagian tanggung jawab yang berbeda. Pada IaaS, pemerintah mengelola sistem operasi, database, konfigurasi jaringan, dan aplikasi. Pada PaaS, operator mengelola platform dan runtime, sedangkan pemerintah tetap bertanggung jawab terhadap kode aplikasi, konfigurasi, identitas, dan data.
+
+- **Dampak:** Ketidakjelasan tanggung jawab dapat menyebabkan pembaruan keamanan terlambat, kesalahan konfigurasi tidak segera diperbaiki, atau penanganan insiden terhambat karena masing-masing pihak menganggap pekerjaan tersebut menjadi tanggung jawab pihak lain.
+
+- **Mitigasi:** Tetapkan pembagian tanggung jawab operasional secara tertulis antara unit pemerintah dan operator platform. Terapkan standar konfigurasi keamanan, patch management, vulnerability assessment, review perubahan, monitoring, serta prosedur penanganan insiden.
+
+  Pemerintah perlu memastikan bahwa pengelolaan oleh operator tetap memenuhi persyaratan lokasi pemrosesan, akses administrator, kendali kunci enkripsi, dan audit yang telah ditetapkan.
+
+- **Trade-off:** Pengelolaan tersebut membutuhkan tenaga ahli, dokumentasi, koordinasi antartim, dan waktu tambahan untuk pengujian perubahan sistem.
+
+### Risiko 6 — Ketergantungan Platform dan Vendor Lock-in
+
+- **Identifikasi risiko:** Backend, API verifikasi, identitas instansi, portal, serta monitoring yang menggunakan PaaS dapat bergantung pada runtime, API, atau fitur proprietary tertentu.
+
+- **Dampak:** Apabila platform mengalami gangguan atau pemerintah perlu mengganti operator, pemindahan aplikasi dan data dapat menjadi sulit. Ketergantungan tersebut berpotensi menghambat pemulihan layanan serta mengurangi fleksibilitas pemerintah dalam mengelola sistem.
+
+- **Mitigasi:** Gunakan standar terbuka, format data yang dapat diekspor, dokumentasi konfigurasi, serta aplikasi yang dapat dipindahkan ke lingkungan lain. Lakukan pengujian ekspor data dan pemindahan aplikasi secara berkala.
+
+  Pemanfaatan SaaS untuk fungsi pendukung juga perlu melalui klasifikasi data dan pemeriksaan persyaratan kontrak. Data NIK dan biometrik tidak boleh dipindahkan ke layanan yang tidak memenuhi persyaratan kendali pemerintah.
+
+- **Trade-off:** Penggunaan teknologi yang lebih portabel dapat membatasi pemanfaatan fitur khusus suatu platform dan membutuhkan usaha tambahan dalam pengembangan serta pengujian aplikasi.
+
+### Risiko 7 — Kebocoran Informasi Melalui Monitoring dan Logging
+
+- **Identifikasi risiko:** Platform monitoring dan logging berbasis PaaS mengumpulkan informasi mengenai penggunaan layanan, aktivitas instansi, dan kondisi sistem. Apabila aplikasi mencatat payload permintaan API secara lengkap, NIK, alamat, atau informasi biometrik dapat ikut tersimpan dalam log.
+
+- **Dampak:** Data sensitif dapat tersebar ke sistem monitoring yang memiliki kebijakan akses dan retensi berbeda dari database utama. Aktivitas verifikasi warga juga dapat terungkap melalui metadata yang dikumpulkan secara berlebihan.
+
+- **Mitigasi:** Terapkan sanitasi dan redaksi informasi sensitif sebelum log dikirim ke platform monitoring. Batasi hak akses, tetapkan masa retensi, gunakan enkripsi, serta audit aktivitas pengguna yang mengakses log.
+
+  Pemantauan kapasitas sebaiknya menggunakan metrik agregat seperti jumlah permintaan, tingkat kegagalan, latensi, dan penggunaan sumber daya tanpa mencatat data identitas mentah.
+
+- **Keterkaitan dengan NIST:** Measured service membantu pemerintah mengukur pemakaian sumber daya dan mendeteksi pola akses tidak wajar. Namun, pengukuran tersebut harus dilakukan tanpa mengorbankan kerahasiaan data pribadi warga.
+
+- **Trade-off:** Pembatasan informasi dalam log dapat mengurangi detail yang tersedia saat debugging. Oleh karena itu, sistem perlu menggunakan identifier transaksi yang tidak mengungkap identitas warga dan pencatatan yang sesuai dengan kebutuhan investigasi.
+
+### Ringkasan Risiko dan Mitigasi
+
+| Risiko | Komponen terkait | Mitigasi utama |
+|---|---|---|
+| **Kebocoran data kependudukan** | IaaS — database dan biometrik | Enkripsi, segmentasi jaringan, audit akses, dan pengelolaan kunci |
+| **Keterbatasan kapasitas** | IaaS dan PaaS | Capacity planning, autoscaling, load balancing, kuota, dan rate limiting |
+| **Penyalahgunaan hak akses** | PaaS identitas dan resource pooling | IAM, RBAC, MFA, least privilege, dan isolasi tenant |
+| **Kegagalan infrastruktur** | IaaS backup/DR dan dependensi PaaS | Redundansi, replikasi, backup, dan disaster recovery |
+| **Kesalahan operasional** | IaaS dan PaaS | Pembagian tanggung jawab, patch management, monitoring, dan audit |
+| **Vendor lock-in** | PaaS dan SaaS pendukung | Standar terbuka, portabilitas aplikasi, dan pengujian ekspor |
+| **Kebocoran melalui log** | PaaS monitoring dan logging | Redaksi data sensitif, kontrol akses, dan kebijakan retensi |
+
+### Kesimpulan Analisis Risiko
+
+Kombinasi private cloud, IaaS, dan PaaS memberikan pendekatan yang sesuai dengan kebutuhan kerahasiaan, kedaulatan data, dan skalabilitas Sistem Data Kependudukan. Namun, pemilihan model cloud tidak secara otomatis menghilangkan risiko keamanan maupun operasional.
+
+Pemerintah perlu memprioritaskan perlindungan NIK dan biometrik, pembatasan hak akses antarinstansi, kecukupan kapasitas saat lonjakan permintaan, serta kemampuan pemulihan ketika terjadi kegagalan.
+
+Kelima karakteristik esensial cloud computing menurut NIST dapat mendukung kebutuhan tersebut apabila diterapkan bersama kontrol keamanan yang memadai. On-demand self-service memerlukan pembatasan provisioning, broad network access memerlukan autentikasi yang kuat, resource pooling memerlukan isolasi tenant, rapid elasticity memerlukan batas kapasitas, dan measured service memerlukan perlindungan privasi dalam pengumpulan metrik.
+
+Dengan demikian, keberhasilan rancangan tidak hanya ditentukan oleh pemilihan deployment model dan service model, tetapi juga oleh kualitas pengelolaan keamanan, pembagian tanggung jawab, kesiapan operasional, dan penerapan mitigasi secara berkelanjutan.
+
 
 ## Tugas Kelompok
 
