@@ -35,6 +35,20 @@ gitleaks detect --source . --verbose --report-path tugas-14-keamanan-cloud/bukti
 3. Jalankan workflow (push ke repo, atau trigger manual di tab Actions), tunjukkan di log bahwa secret tidak pernah tercetak dalam bentuk plain text (GitHub otomatis mask nilai secret di log — buktikan ini).
 4. Screenshot halaman Settings → Secrets (tanpa membuka nilai secret-nya, cukup nama secretnya) dan log run workflow, simpan di `bukti/`.
 
+#### Kontribusi Brian — penggunaan GitHub Secrets di Actions
+
+Workflow di [`.github/workflows/tugas-14-ci-example.yml`](../.github/workflows/tugas-14-ci-example.yml) mengambil repository secret `DUMMY_API_KEY` sebagai environment variable pada langkah yang menggunakannya. Langkah tersebut memeriksa bahwa nilainya tersedia dan memakai nilainya untuk validasi serta menghitung panjang karakter; nilai secret tidak dicetak dan tidak ada request ke layanan eksternal. Jika secret belum dibuat atau kosong, langkah berhenti dengan pesan yang menyebut nama secret tanpa membocorkan nilainya.
+
+Pemilik repository harus membuat secret secara manual:
+
+1. Buka **GitHub Repository → Settings → Secrets and variables → Actions → New repository secret**.
+2. Isi nama `DUMMY_API_KEY` dan berikan nilai dummy yang tidak memiliki akses ke layanan nyata. Jangan kirim nilainya lewat chat atau commit.
+3. Untuk menjalankan workflow, buka tab **Actions**, pilih **CI Example - Penggunaan GitHub Secrets**, lalu klik **Run workflow**. Workflow juga berjalan pada push ke branch `main` jika perubahan berada di `tugas-14-keamanan-cloud/**`.
+
+GitHub Actions berusaha menyamarkan nilai secret yang dikenali ketika muncul dalam log. Masking bukan perlindungan menyeluruh: nilai yang dipotong, diubah, atau di-encode dapat tidak dikenali. Karena itu workflow ini tidak mencetak secret sama sekali dan tidak mengandalkan masking untuk menjaga kerahasiaannya.
+
+Pemeriksaan lokal: YAML berhasil diparse, trigger manual dan filter path diperiksa, langkah menolak environment variable kosong, serta langkah dengan nilai dummy lulus tanpa menampilkan nilainya. Eksekusi pada GitHub Actions belum dikonfirmasi dan screenshot run belum tersedia; keduanya menunggu pemilik membuat secret dummy, menjalankan workflow, lalu menyimpan screenshot asli ke `bukti/`. Jangan menganggap secret sudah dibuat atau run berhasil sebelum langkah tersebut dilakukan.
+
 ### Bagian 3 — Analisis Shared Responsibility Model
 
 Tulis di `README.md`:
@@ -79,6 +93,7 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 |---|---|---|
 | Aria Restu Pambudi | 103072400168 | Memindai riwayat repository dengan Gitleaks, mengklasifikasikan temuan, dan menyiapkan report yang sudah direduksi. |
 | Bagas Dwi Andra | 103072400144 | Menganalisis Shared Responsibility Model untuk kasus access key yang terpublikasi. |
+| Brian Alfredo Adhita Putra | 103072400165 | Melengkapi workflow GitHub Actions agar memakai repository secret `DUMMY_API_KEY` tanpa mencetak nilainya, serta mendokumentasikan setup dan batas masking. |
 
 ## Analisis Shared Responsibility Model — Bagas Dwi Andra
 

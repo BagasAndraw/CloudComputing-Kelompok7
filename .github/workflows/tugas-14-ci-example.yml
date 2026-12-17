@@ -13,16 +13,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # TODO 1: pastikan kalian sudah membuat secret bernama DUMMY_API_KEY
-      # di Settings -> Secrets and variables -> Actions repo GitHub kalian.
-
       - name: Pakai secret sebagai environment variable
         env:
           DUMMY_API_KEY: ${{ secrets.DUMMY_API_KEY }}
+        shell: bash
         run: |
-          # TODO 2: tulis command yang MENGGUNAKAN $DUMMY_API_KEY (mis. simulasi
-          # memanggil API), tapi JANGAN PERNAH mencetak nilainya langsung
-          # (mis. jangan `echo $DUMMY_API_KEY`). Buktikan GitHub otomatis
-          # mask nilainya jika sampai tercetak.
-          echo "Panjang API key yang dipakai: ${#DUMMY_API_KEY} karakter"
-          echo "TODO: tambahkan langkah lain yang benar-benar memakai secret ini"
+          if [[ -z "$DUMMY_API_KEY" ]]; then
+            echo "::error::Repository secret DUMMY_API_KEY belum tersedia. Tambahkan secret dummy pada Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+          # Gunakan secret di logika langkah ini, tetapi jangan pernah mencetak nilainya.
+          secret_length=${#DUMMY_API_KEY}
+          if (( secret_length == 0 )); then
+            echo "::error::DUMMY_API_KEY tidak boleh kosong."
+            exit 1
+          fi
+
+          printf 'DUMMY_API_KEY tersedia untuk langkah workflow (%s karakter); nilainya tidak ditampilkan.\n' "$secret_length"
