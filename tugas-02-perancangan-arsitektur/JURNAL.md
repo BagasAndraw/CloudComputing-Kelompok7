@@ -9,7 +9,7 @@
 - Atas permintaan Aria Restu Pambudi, Codex mengevaluasi dan memperbaiki justifikasi pemilihan SOA + Publish-Subscribe di README. Diagram tidak diubah. Belum ada diskusi atau review anggota lain yang dilakukan dalam sesi ini.
 
 ## Catatan kontribusi Bagas Dwi Andra (103072400144) — 2026-12-13
-- Atas permintaan Bagas, Codex meninjau diagram setelah revisi Aria. Versi awal memakai label subscribe pada panah keluar broker dan mengelompokkan seluruh layanan inti sebagai sinkron. Revisi membedakan pengiriman event, panggilan sinkron, dan push ke aplikasi serta menjelaskan peran kedua penerima OrderPaid.
+- Codex meninjau diagram setelah revisi Aria. Versi awal memakai label subscribe pada panah keluar broker dan mengelompokkan seluruh layanan inti sebagai sinkron. Revisi membedakan pengiriman event, panggilan sinkron, dan push ke aplikasi serta menjelaskan peran kedua penerima OrderPaid.
 
 ## Catatan kontribusi Brian Alfredo Adhita Putra (103072400165) — 2026-12-13
 - Menyusun skenario satu pesanan dari permintaan katalog sampai status penugasan kurir berdasarkan diagram komponen terbaru. Bagian baru merinci respons sinkron untuk katalog, validasi, dan pembayaran; distribusi asinkron `OrderPaid` dan `CourierAssigned`; serta batas kegagalan yang sudah dinyatakan oleh rancangan. Diagram tidak diubah. Tidak ada diskusi kelompok atau review anggota lain yang tercatat dalam sesi ini.
