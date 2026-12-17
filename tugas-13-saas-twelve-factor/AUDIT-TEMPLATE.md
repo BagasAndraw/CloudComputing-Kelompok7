@@ -10,9 +10,15 @@
 
 ## Factor II — Dependencies
 
-**Temuan:** [dependency apa yang dipakai tapi tidak dideklarasikan/dikunci versinya?]
+**Temuan:** `bad_app.py` mengimpor dan menggunakan paket pihak ketiga `requests` untuk mengirim HTTP POST. Sebelumnya tidak ada berkas dependency yang mendeklarasikan paket atau versinya. Pada mesin baru, instalasi aplikasi karena itu dapat gagal saat import; jika tiap lingkungan memasang versi berbeda, perilaku dan hasil pemeliharaan juga dapat berbeda.
 
-**Perbaikan:** [tunjukkan isi `requirements.txt` yang kalian buat, dengan versi terkunci]
+**Perbaikan:** `app/requirements.txt` mencantumkan dependency langsung yang ditemukan dengan versi terkunci:
+
+```text
+requests==2.34.2
+```
+
+Versi tersebut tersedia di PyPI dan metadata paket menyatakan dukungan Python 3.10. Dari root repository, buat lingkungan terisolasi dengan `python -m venv .venv-test`, lalu pasang dependency menggunakan `..venv-testScriptspython.exe -m pip install --index-url https://pypi.org/simple -r tugas-13-saas-twelve-factor/app/requirements.txt` pada PowerShell. Gunakan interpreter environment yang sama untuk menjalankan aplikasi atau mengimpor modul. Deklarasi dan isolasi ini membuat versi dependency langsung konsisten di development dan production serta mencegah paket global proyek lain memengaruhi aplikasi. Pin ini tidak mengunci dependency transitif dan tidak membuktikan seluruh lingkungan kompatibel.
 
 ## Factor III — Config
 
