@@ -35,6 +35,47 @@ Contoh versi di atas merupakan ilustrasi. Belum ada simulasi, diskusi kelompok, 
 ## Simulasi (jika dikerjakan)
 - Hasil skenario naif vs Read-Your-Writes: ...
 
+## Catatan kerja M Andra Putra Hendriyanto (103072400138) — 2026-12-17
+
+### Brainstorming skenario tambahan konsistensi data
+
+#### Skenario 1 — Rating dan ulasan restoran
+
+- **Permasalahan:** Pelanggan memberikan rating terhadap restoran melalui server Jakarta, tetapi perubahan rating belum terlihat pada server Bandung karena keterlambatan replikasi.
+- **Model konsistensi yang dipertimbangkan:** Eventual Consistency.
+- **Alasan:** Perbedaan sementara pada rating restoran masih dapat ditoleransi karena tidak langsung memengaruhi validitas transaksi pembayaran. Data rating dapat diperbarui secara bertahap hingga seluruh replika mencapai kondisi yang konsisten.
+- **Dampak bisnis:** Pelanggan mungkin melihat rating yang sedikit berbeda ketika mengakses server lain, tetapi layanan pencarian restoran tetap dapat digunakan.
+- **Trade-off:** Sistem dapat mempertahankan respons yang cepat, tetapi informasi rating tidak selalu mencerminkan pembaruan terbaru.
+- **Pertanyaan untuk diskusi:** Berapa lama keterlambatan pembaruan rating masih dapat diterima oleh pelanggan?
+
+#### Skenario 2 — Perubahan alamat pengiriman pelanggan
+
+- **Permasalahan:** Pelanggan memperbarui alamat pengiriman melalui server Jakarta, kemudian melakukan pemesanan melalui server Bandung yang masih menyimpan alamat lama.
+- **Model konsistensi yang dipertimbangkan:** Read-Your-Writes.
+- **Alasan:** Pelanggan yang berhasil memperbarui alamat harus dapat membaca perubahan tersebut pada permintaan berikutnya, meskipun berpindah server.
+- **Mekanisme yang dipertimbangkan:** Menyimpan versi minimum alamat yang terakhir diperbarui pada sesi pelanggan. Jika replika Bandung belum memenuhi versi tersebut, sistem dapat menunggu replikasi atau mengarahkan pembacaan ke replika yang memenuhi versi.
+- **Dampak bisnis:** Penggunaan alamat lama berisiko menyebabkan kesalahan pengiriman, keterlambatan pesanan, dan tambahan biaya operasional.
+- **Trade-off:** Pemeriksaan versi dan pembacaan lintas wilayah dapat menambah waktu respons ketika replikasi belum selesai.
+- **Pertanyaan untuk diskusi:** Bagaimana mempertahankan jaminan tersebut ketika pelanggan berpindah perangkat atau memulai sesi baru?
+
+#### Skenario 3 — Pembaruan status pengiriman
+
+- **Permasalahan:** Status pesanan mengalami beberapa perubahan, misalnya dari diproses, diantar, hingga diterima. Keterlambatan replikasi dapat menyebabkan server melihat pembaruan dalam urutan yang berbeda.
+- **Model konsistensi yang dipertimbangkan:** Sequential Consistency.
+- **Alasan:** Operasi pembaruan status perlu terlihat dalam urutan yang konsisten agar informasi perjalanan pesanan tidak saling bertentangan antarreplika.
+- **Mekanisme yang dipertimbangkan:** Menetapkan urutan operasi pembaruan status yang sama pada seluruh replika, disertai validasi transisi status pada aplikasi.
+- **Dampak bisnis:** Ketidaksesuaian urutan status dapat membingungkan pelanggan, kurir, dan pihak restoran serta meningkatkan jumlah keluhan.
+- **Trade-off:** Koordinasi urutan operasi dapat menambah latensi ketika terjadi gangguan komunikasi antarreplika.
+- **Pertanyaan untuk diskusi:** Apakah seluruh pembacaan status memerlukan jaminan urutan yang sama, atau cukup menjamin status yang dibaca pelanggan tidak kembali ke versi sebelumnya?
+
+### Pertimbangan pemilihan skenario
+
+- Rating restoran menjadi kandidat untuk menunjukkan penggunaan Eventual Consistency pada data yang masih dapat mentoleransi keterlambatan pembaruan.
+- Perubahan alamat pengiriman menjadi kandidat untuk memperlihatkan kebutuhan Read-Your-Writes di luar kasus saldo e-wallet.
+- Pembaruan status pengiriman menjadi kandidat untuk membahas pentingnya kesamaan urutan operasi pada replika.
+
+Ketiga skenario merupakan bahan brainstorming untuk dipertimbangkan oleh kelompok. Pemilihan skenario akhir untuk README belum ditetapkan. Tidak ada implementasi kode, pengujian simulasi, atau diskusi kelompok yang dilakukan dalam sesi brainstorming ini.
+
 ## Log Penggunaan AI (Level 2)
 
 > Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
@@ -44,3 +85,4 @@ Contoh versi di atas merupakan ilustrasi. Belum ada simulasi, diskusi kelompok, 
 | 2026-12-13 | ChatGPT/Codex | Bandingkan Sequential Consistency dan Eventual Consistency untuk saldo e-wallet FoodGo; bahas kecukupan eventual, risiko bisnis dari saldo stale, alasan model pilihan, dan kebutuhan jaminan client-centric; ubah hanya bagian analisis Aria serta catat penggunaan AI. | Memilih Sequential Consistency sebagai model yang lebih sesuai untuk urutan operasi saldo; eventual saja tidak menjamin replika tujuan sudah menerima top-up saat checkout. Catatan keterbatasan sequential consistency dan kebutuhan Read-Your-Writes lintas wilayah. | Codex menyusun dan memasukkan analisis atas permintaan pengguna. Pengguna menyampaikan dosen mengizinkan AI secara bebas; kebijakan tertulis Level 2 pada README/RUBRIK tidak diubah. Cakupan klarifikasi lisan tidak terdokumentasi di repository. Belum ada pengolahan ulang atau review manusia yang dicatat. |
 | 2026-12-13 | Codex | Bagas meminta brainstorming Read-Your-Writes, perbandingan opsi saat Bandung tertinggal, pertanyaan dan kerangka interaksi untuk Brian. | Gunakan versi minimum per dompet, bandingkan menunggu, mengarahkan baca ke Jakarta dan memilih replika yang memenuhi versi. | Codex mencatat ide dan kerangka sesuai Level 2. Pengolahan mandiri anggota belum tercatat. Pengguna menyampaikan izin lisan penggunaan AI secara bebas, tanpa konfirmasi tertulis khusus Tugas 7 di dokumen yang diperiksa. |
 | 2026-12-13 | ChatGPT/Codex | Brainstorm komponen dan urutan untuk dua sequence diagram Tugas 7, mekanisme Read-Your-Writes, versi/timestamp, pilihan saat Bandung tertinggal, trade-off, dan checklist; jangan hasilkan diagram Mermaid final atau ubah README. | Diagram tanpa jaminan perlu memperlihatkan write di Jakarta, replikasi tertunda, read saldo lama di Bandung dan titik penolakan. Diagram solusi perlu membawa versi minimum per dompet, membandingkan versi yang sudah diterapkan di Bandung, lalu menunggu terbatas atau mengarahkan read ke replika yang memenuhi versi sebelum saldo dievaluasi. Gunakan versi monotonik, bedakan pesan diterima dari perubahan yang sudah diterapkan, dan ingat bahwa Read-Your-Writes tidak membuat debit atomik. | Belum diolah menjadi diagram oleh anggota dalam sesi ini. Anggota perlu menentukan pilihan akhir kelompok, menyusun diagram sendiri, dan mencocokkannya dengan README. Pengguna menyampaikan dosen pernah mengizinkan AI secara bebas; sesi ini mengikuti batas brainstorming yang tertulis. Tidak ada diskusi atau review manusia yang diklaim. |
+| 2026-12-17 | ChatGPT | Brainstorming tiga skenario tambahan konsistensi data pada FoodGo, pemilihan model konsistensi, dampak bisnis, mekanisme, dan trade-off. | Mempertimbangkan Eventual Consistency untuk rating restoran, Read-Your-Writes untuk perubahan alamat pelanggan, serta Sequential Consistency untuk pembaruan status pengiriman. | ChatGPT memberikan ide dan kerangka tiga skenario sebagai bahan diskusi kelompok. Pemilihan skenario akhir dan pengolahan analisis untuk README belum dilakukan. Tidak ada implementasi kode atau pengujian simulasi dalam sesi ini. |
