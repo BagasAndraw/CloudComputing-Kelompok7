@@ -58,3 +58,4 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 | Nama | NIM | Kontribusi |
 |---|---|---|
 | Aria Restu Pambudi | 103072400168 | Audit Factor I — Codebase berdasarkan struktur repository dan berkas `bad_app.py` yang tersedia. |
+| Brian Alfredo Adhita Putra | 103072400165 | Perbaikan Factor III — memindahkan database URL, payment API key, dan payment endpoint ke environment variable wajib. |

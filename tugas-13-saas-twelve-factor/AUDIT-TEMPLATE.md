@@ -22,12 +22,22 @@ Versi tersebut tersedia di PyPI dan metadata paket menyatakan dukungan Python 3.
 
 ## Factor III — Config
 
-**Temuan 1:** [kredensial/endpoint apa yang hardcoded?]
-**Perbaikan 1:** [bagaimana caranya lewat environment variable]
+**Temuan 1:** `bad_app.py` menyimpan `DATABASE_URL` dan `PAYMENT_API_KEY` sebagai nilai literal, serta menetapkan URL payment gateway langsung di fungsi pengiriman. Jika file tersebut masuk ke repository publik, pihak lain dapat mengambil kredensial dari source atau riwayat Git, mencoba mengakses database, atau menyalahgunakan payment key untuk membuat permintaan tidak sah. URL endpoint yang tetap tidak sensitif seperti key, tetapi hardcoding membuat alamat layanan sulit diganti antar-lingkungan.
+
+**Perbaikan 1:** `fixed_app.py` membaca `DATABASE_URL`, `PAYMENT_API_KEY`, dan `PAYMENT_API_URL` dari environment variable. Ketiganya wajib tersedia dan tidak memiliki kredensial default. Jika ada yang belum diatur atau kosong, aplikasi berhenti dengan pesan yang menyebut nama variabel yang perlu diatur tanpa menampilkan nilainya. Fungsi payment menggunakan endpoint dari `PAYMENT_API_URL` dan key dari `PAYMENT_API_KEY`; pesan startup tidak mencetak konfigurasi. Di lokal, variabel dapat diatur untuk sesi shell dengan nilai dummy berikut, lalu gunakan hanya untuk pengujian lokal:
+
+```sh
+export DATABASE_URL='postgresql://dev:dummy-password@localhost:5432/foodgo_dev'
+export PAYMENT_API_KEY='dummy-payment-key'
+export PAYMENT_API_URL='https://payment-gateway.invalid/v1/notify'
+```
+
+Jangan memasukkan nilai produksi ke source, jurnal, atau repository. Untuk penerapan bersama, gunakan penyimpanan secret yang disetujui dan atur hak akses environment sesuai kebutuhan. Pada versi kerja ini, path log masih mengikuti contoh awal dan akan diperbaiki terpisah; uji konfigurasi dapat dilakukan dengan mengimpor modul menggunakan nilai dummy tanpa menjalankan logging ke path tersebut.
 
 **Temuan 2:** [path lokal apa yang hardcoded?]
 **Perbaikan 2:** [...]
 
 ## Ringkasan Perubahan di `fixed_app.py`
 
-[Daftar singkat semua perubahan dibanding `bad_app.py`]
+- Bagian Brian: database URL, payment API key, dan payment endpoint dibaca dari environment variable wajib; tidak ada nilai konfigurasi rahasia default atau output log yang menampilkan nilainya.
+- Path log pada contoh tetap dipertahankan untuk kontribusi Andra; bagian Factor III tersebut belum diselesaikan di sini.
