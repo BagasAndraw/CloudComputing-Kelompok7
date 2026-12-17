@@ -72,7 +72,7 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 
 # JAWAB :
 
-## 1. Implementasi Simulasi Pesanan Multithreading
+## 1. Implementasi Simulasi Pesanan Multithreading - Aria Restu Pambudi
 
 Di program `src/order_simulator.py`, 100 pesanan dibagi ke 10 thread. Setiap
 thread memproses bagiannya, lalu program menunggu sampai semua thread selesai.
@@ -86,7 +86,7 @@ kurang dari 100. Dengan `threading.Lock()`, hanya satu thread yang mengubah
 counter pada satu waktu. Jalankan `python3 src/order_simulator.py` untuk melihat
 perbandingannya.
 
-## 2. Analisis Threading dan Lock
+## 2. Analisis Threading dan Lock - Brian Alfredo & Bagas Dwi Andra
 
 ### Thread dibandingkan proses OS
 
