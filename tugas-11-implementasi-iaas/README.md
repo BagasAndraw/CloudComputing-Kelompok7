@@ -109,9 +109,18 @@ oleh tim — mulai dari memilih Ubuntu 22.04, memasang cron dan rsync, menulis
 script backup, mengatur jadwal cron, hingga menentukan direktori data. Itulah
 yang membuat skenario ini masuk kategori IaaS.
 
+## Analisis Docker Container dan VM - Bagas Dwi Andra (103072400144)
+
+Docker container mengisolasi proses dengan fitur kernel seperti namespaces dan cgroups: namespaces membatasi apa yang dapat dilihat proses, sedangkan cgroups mengatur pemakaian resource. Container tetap berbagi kernel dengan sistem Linux yang menjalankannya. VM berjalan di atas hypervisor dan memiliki guest OS beserta kernel sendiri. Akibatnya, container biasanya memakai lebih sedikit memori dan penyimpanan serta dapat dibuat dan dimulai lebih cepat karena tidak perlu menjalankan guest OS; VM membutuhkan resource tambahan untuk guest OS, tetapi memberi kendali lebih besar atas lingkungannya.
+
+Container cocok untuk pekerjaan seperti otomasi backup pada tugas ini, layanan yang dikemas agar mudah dipindahkan, dan proses uji yang perlu dibuat ulang dengan cepat. Untuk skenario ini, Ubuntu userland dengan Cron dan rsync sudah cukup. VM lebih sesuai ketika perusahaan harus memilih atau mengubah kernel, memasang modul kernel, menjalankan OS yang berbeda, atau mengelola server dengan guest OS dan konfigurasi jaringan tersendiri. Karena container berbagi kernel host, container juga tidak menggantikan batas isolasi VM pada skenario yang mensyaratkan pemisahan mesin virtual.
+
+Dockerfile tugas ini memakai `ubuntu:22.04`, tetapi image tersebut menyediakan userland Ubuntu, bukan kernel Ubuntu tersendiri. Kernel container berasal dari lingkungan Linux yang menjalankan Docker. Pada Docker Desktop di Windows, container Linux dijalankan melalui lingkungan Linux yang dikelola Docker Desktop; hal ini tetap bukan VM Ubuntu yang diprovisi dan dikelola sebagai server cloud oleh pengguna. Simulasi ini cukup untuk mempelajari instalasi paket dan otomasi saat startup, tetapi tidak menguji provisioning hypervisor/guest kernel, pengelolaan OS VM, atau isolasi jaringan VM cloud. Sumber dan backup juga berada di filesystem container yang sama, sehingga bukan backup persisten atau off-host.
+
 ## Pembagian Tugas
 
 | Nama | NIM | Kontribusi |
 |---|---|---|
 | Aria Restu Pambudi | 103072400168 | Implementasi Dockerfile, provision.sh skenario backup otomatis, pengujian build dan run container, eksperimen hapus cron daemon, dan dokumentasi bukti. |
 | Brian Alfredo Adhita Putra | 103072400165 | Analisis klasifikasi IaaS vs PaaS vs SaaS berdasarkan pembagian tanggung jawab, dikaitkan dengan implementasi Dockerfile dan provision.sh yang sudah berjalan. |
+| Bagas Dwi Andra | 103072400144 | Analisis perbedaan container Docker dan VM sungguhan serta batas simulasi Docker untuk merepresentasikan IaaS. |

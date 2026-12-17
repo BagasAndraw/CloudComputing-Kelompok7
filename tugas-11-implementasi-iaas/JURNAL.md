@@ -33,11 +33,17 @@
 - Menyertakan tabel pembagian tanggung jawab empat model (on-premise, IaaS, PaaS, SaaS) untuk memperjelas perbedaan antar lapisan.
 - Tidak mengubah Dockerfile, provision.sh, atau bagian pekerjaan Aria.
 
+## Analisis Docker dan VM — Bagas Dwi Andra (103072400144)
+- Menganalisis perbedaan kernel/isolasi dan overhead container dengan VM, use case untuk otomasi backup, serta batas simulasi Docker pada tugas ini.
+- Mengaitkan analisis dengan `ubuntu:22.04`, instalasi Cron/rsync, Docker Desktop, dan fakta bahwa sumber serta backup berada dalam filesystem container yang sama.
+- Draf analisis README disusun dengan bantuan AI berdasarkan file dan bukti repository; penggunaan AI dicatat secara terbuka. Tidak ada perubahan pada Dockerfile, provision.sh, atau bukti.
+
 ## Log Penggunaan AI (Level 2)
 
 Penggunaan AI dilakukan dengan memperhatikan klarifikasi lisan dosen mengenai izin penggunaan AI pada pengerjaan Tugas Cloud Computing. Kebijakan tertulis pada repository tetap dipertahankan dan tidak diubah.
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
+| 2026-12-18 | ChatGPT | Meminta melengkapi analisis Bagas tentang perbedaan Docker container dan VM sungguhan, dikaitkan dengan simulasi Ubuntu dan backup Tugas 11. | Menyusun poin kernel/isolasi, overhead, use case, dan keterbatasan simulasi container. | AI menyusun draf analisis README berdasarkan Dockerfile, script, dan jurnal yang ada. Isi dikaitkan dengan konfigurasi aktual; penggunaan AI untuk penulisan analisis dicatat apa adanya. |
 | 2026-12-18 | ChatGPT | Tanya perbedaan tanggung jawab pengguna di IaaS vs PaaS vs SaaS dalam konteks pengelolaan OS dan runtime. | Di IaaS pengguna kelola OS ke atas; di PaaS runtime disediakan platform; di SaaS semua dikelola penyedia. | Referensi untuk memahami pembagian lapisan. Analisis dan tabel ditulis sendiri mengacu ke implementasi nyata di Dockerfile dan provision.sh. |
 | 2026-12-16 | ChatGPT dan Codex | Membantu memahami kebutuhan Tugas 11, mengimplementasikan otomasi backup menggunakan Cron pada Docker, menguji proses build dan run, serta mendokumentasikan hasil pengujian dan kendala. | Menggunakan Ubuntu 22.04 sebagai base image, memasang Cron dan rsync, membuat script backup dengan direktori timestamp, menjalankan Cron dalam foreground, serta menguji kondisi ketika daemon Cron tidak aktif. | AI digunakan untuk membantu analisis, implementasi, debugging, dan penyusunan dokumentasi sesuai klarifikasi lisan dosen. Perintah Docker dijalankan dan hasil pengujian diperiksa secara langsung. Isi jurnal dan bukti pengujian disesuaikan dengan hasil aktual, bukan hasil yang diasumsikan. Kebijakan tertulis repository tidak diubah. |
