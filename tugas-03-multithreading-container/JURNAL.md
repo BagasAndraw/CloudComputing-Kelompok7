@@ -25,3 +25,4 @@
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
 | 2026-12-18 | ChatGPT | Tanya flag apa yang sebaiknya ditambahkan pada pip install di Dockerfile supaya image lebih ringan. | Gunakan `--no-cache-dir` agar pip tidak menyimpan cache yang tidak diperlukan di dalam image. | Hanya flag itu yang diambil. Pemilihan base image, penulisan CMD, proses build, dan pengujian dikerjakan sendiri. |
+| 2026-12-18 | ChatGPT | Meminta bantuan melanjutkan analisis README Tugas 3 tentang threading, hasil counter, dan Lock. | Menyusun penjelasan perbedaan overhead proses dan thread, variasi hasil no-lock, serta bagian kritis yang dilindungi Lock. | Draf analisis disusun dengan merujuk angka yang tercatat di jurnal; anggota perlu meninjau dan memastikan narasi sesuai pemahamannya sebelum diserahkan. |

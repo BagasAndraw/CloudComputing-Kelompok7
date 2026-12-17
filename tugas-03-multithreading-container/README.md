@@ -86,9 +86,46 @@ kurang dari 100. Dengan `threading.Lock()`, hanya satu thread yang mengubah
 counter pada satu waktu. Jalankan `python3 src/order_simulator.py` untuk melihat
 perbandingannya.
 
+## 2. Analisis Threading dan Lock
+
+### Thread dibandingkan proses OS
+
+Threading sesuai untuk simulasi pesanan FoodGo karena beberapa pekerjaan dapat
+berjalan konkuren di dalam satu proses. Thread berbagi ruang memori dan sumber
+daya proses, sehingga membuat thread umumnya membutuhkan lebih sedikit memori
+dan biaya pembuatan daripada menjalankan proses OS baru untuk setiap pesanan.
+Jika server melakukan `fork()` untuk setiap request, setiap proses perlu
+dikelola sistem operasi dan membawa ruang alamat serta sumber dayanya sendiri;
+ketika banyak pesanan datang bersamaan, overhead proses-proses tersebut dapat
+membuat penggunaan memori membengkak. Thread mengurangi overhead itu, tetapi
+karena berbagi memori, akses ke data bersama seperti counter harus disinkronkan.
+Threading juga tidak otomatis mempercepat pekerjaan yang murni CPU-bound di
+Python; pada contoh ini manfaat utamanya adalah pemrosesan konkuren dengan
+biaya sumber daya lebih rendah daripada satu proses per pesanan.
+
+### Perbandingan counter
+
+Dalam pengujian tanpa Lock, counter akhir tercatat **92, 87, 86, 98, dan 87
+dari 100 pesanan** pada lima percobaan. Pengujian dengan Lock menghasilkan
+**100 dari 100 pesanan**. Nilai tanpa Lock berubah-ubah karena urutan
+penjadwalan thread tidak sama pada setiap eksekusi. Beberapa thread dapat
+membaca nilai counter yang sama, lalu masing-masing menulis hasil kenaikan;
+penulisan yang datang belakangan menimpa kenaikan thread lain (*lost update*).
+
+### Cara kerja Lock
+
+`threading.Lock()` melindungi bagian kritis yang membaca dan menaikkan counter.
+Saat sebuah thread berada di dalam `with lock:`, thread lain yang hendak
+memasuki bagian yang sama harus menunggu sampai Lock dilepas. Dengan begitu,
+setiap kenaikan berjalan bergantian dan tidak menimpa kenaikan thread lain.
+Akibatnya counter mencapai jumlah target 100. Konsekuensinya, akses ke bagian
+terlindungi menjadi berurutan; bagian kritis perlu dijaga tetap singkat agar
+waktu tunggu thread tidak bertambah tanpa perlu.
+
 ## Pembagian Tugas
 
 | Nama | NIM | Kontribusi |
 |---|---|---|
 | Aria Restu Pambudi | 103072400168 | Mengaudit dan menguji implementasi multithreading pada simulasi pemrosesan pesanan FoodGo, serta menganalisis race condition dan penerapan Lock sebagai mekanisme sinkronisasi. |
 | Brian Alfredo Adhita Putra | 103072400165 | Melengkapi Dockerfile, build image, menjalankan container, dan mendokumentasikan hasilnya. |
+| Andra | — | Menganalisis alasan penggunaan threading dibandingkan proses OS, membandingkan hasil counter tanpa dan dengan Lock, serta menjelaskan mekanisme Lock pada README. |
