@@ -67,6 +67,24 @@ Bukti yang tersedia menunjukkan bahwa saat consumer tidak aktif, RabbitMQ menamp
 
 Queue tidak dengan sendirinya menjamin notifikasi sudah diterima atau ditindaklanjuti oleh kurir akhir. Sistem produksi masih perlu mengatur penanganan kegagalan, retry atau dead-letter, pemantauan, dan pemrosesan idempoten. Konfigurasi durable/persistent dalam kode juga bukan bukti bahwa broker tahan terhadap semua jenis kegagalan; pengujian yang tercatat hanya mematikan consumer, bukan RabbitMQ.
 
+## Analisis Kontribusi Brian — Brian Alfredo Adhita Putra (103072400165)
+
+### Kenapa Message Queue kurang cocok untuk pemeriksaan saldo
+
+Pemeriksaan saldo adalah operasi yang membutuhkan jawaban langsung. Ketika modul Pesanan memanggil `cek_saldo(user_id)`, modul tersebut harus mengetahui hasilnya sebelum bisa melanjutkan — apakah saldo cukup atau tidak menentukan apakah pesanan boleh diproses. Tanpa jawaban itu, tidak ada tindakan yang bisa diambil.
+
+Message Queue bekerja secara asinkron: pengirim (publisher) menaruh pesan di antrean dan langsung melanjutkan tanpa menunggu siapapun memproses pesan tersebut. Ini cocok untuk operasi seperti notifikasi — tidak masalah kalau kurir baru menerima pemberitahuan beberapa detik kemudian. Tapi untuk pemeriksaan saldo, pola ini menimbulkan masalah:
+
+1. **Tidak ada mekanisme return value bawaan.** Queue dirancang untuk pengiriman satu arah. Untuk mendapatkan jawaban balik, harus membuat queue kedua khusus untuk respons, mengaitkan setiap request dengan ID unik, lalu consumer pengirim harus polling atau menunggu di queue respons. Ini bisa diimplementasikan (disebut RPC-over-MQ), tapi menambahkan kerumitan yang tidak perlu untuk operasi sederhana seperti cek saldo.
+
+2. **Latensi tambahan.** Pesan melalui broker (RabbitMQ) sebelum sampai ke pemroses. Untuk operasi yang hasilnya langsung menentukan alur berikutnya, latensi ekstra ini memperlambat pengalaman pengguna tanpa memberikan manfaat nyata.
+
+3. **Kompleksitas penanganan kegagalan.** Jika consumer pemroses saldo tidak aktif saat request dikirim, pesan menunggu di queue. Modul Pesanan tidak tahu harus menunggu berapa lama. Berbeda dengan RPC yang langsung melempar error jika server tidak merespons dalam timeout, sehingga pengirim bisa segera memberi tahu pengguna.
+
+4. **Konsistensi lebih sulit dijaga.** Dalam skenario cek saldo, ada risiko race condition: antara waktu pesan dikirim dan waktu saldo benar-benar diperiksa, saldo bisa berubah karena transaksi lain. RPC sinkron memeriksa saldo pada saat yang sama dengan keputusan, mengurangi jendela waktu tersebut.
+
+**Kesimpulan:** Pemeriksaan saldo cocok untuk RPC sinkron karena hasilnya dibutuhkan segera, langsung menentukan alur berikutnya, dan tidak ada manfaat dari pemisahan publisher-consumer. Message Queue lebih tepat untuk operasi yang hasilnya tidak perlu segera ditindaklanjuti oleh pengirim, seperti notifikasi ke modul Kurir yang sudah diimplementasikan Aria dan Bagas.
+
 ## Rubrik Penilaian (Tugas 4)
 
 | Komponen | Bobot | Kriteria |
@@ -88,3 +106,4 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 |---|---|---|
 | Aria Restu Pambudi | 103072400168 | Implementasi Publisher dan Consumer menggunakan RabbitMQ serta pengujian asynchronous decoupling untuk memastikan pesan tetap tersimpan ketika consumer tidak aktif. |
 | Bagas Dwi Andra | 103072400144 | Analisis kecocokan Message Queue untuk notifikasi kurir asinkron berdasarkan implementasi dan bukti pengujian yang tersedia. |
+| Brian Alfredo Adhita Putra | 103072400165 | Analisis mengapa Message Queue kurang cocok untuk pemeriksaan saldo yang membutuhkan jawaban langsung, dan kapan RPC sinkron lebih tepat digunakan. |
