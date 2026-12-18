@@ -135,8 +135,8 @@ waktu tunggu thread tidak bertambah tanpa perlu.
 
 | Lingkungan | Tanpa Lock | Dengan Lock |
 |---|---|---|
-| Python lokal | [jumlah] | [jumlah] |
-| Docker container | [jumlah] | [jumlah] |
+| Python lokal | 88 | 100 |
+| Docker container | 91 | 100 |
 
 ### Kesimpulan
 

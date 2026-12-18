@@ -23,21 +23,21 @@
 ### Lingkungan Pengujian
 
 - **Sistem operasi:** Windows
-- **Python lokal:** [versi Python]
-- **Python container:** [versi Python Docker]
+- **Python lokal:** 3.15.3
+- **Python container:** 3.11.18
 - **Docker image:** foodgo-order-sim-andra
-- **Ukuran image:** [ukuran image]
+- **Disk usage:** 204 MB
+- **Content size:** 49.7 MB
 
 ### Hasil Pengujian
 
 | Pengujian | Hasil Aktual |
 |---|---|
-| Python tanpa Lock | [jumlah] dari 100 |
-| Python dengan Lock | [jumlah] dari 100 |
-| Docker build | [hasil] |
-| Docker tanpa Lock | [jumlah] dari 100 |
-| Docker dengan Lock | [jumlah] dari 100 |
-
+| Python tanpa Lock | 88 dari 100 |
+| Python dengan Lock | 100 dari 100 |
+| Docker build | Berhasil |
+| Docker tanpa Lock | 91 dari 100 |
+| Docker dengan Lock | 100 dari 100 |
 ### Bukti Pengujian
 
 - [Validasi Python lokal](bukti/05-validasi-lokal.png)
