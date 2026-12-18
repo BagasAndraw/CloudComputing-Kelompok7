@@ -96,6 +96,7 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 | M Andra Putra Hendriyanto | 103072400138 | Menyusun diagram arsitektur Mermaid, menjelaskan integrasi Message Queue dengan MinIO, menganalisis asynchronous decoupling, serta memberikan alasan pemilihan konsep sistem terdistribusi. |
 | Brian Alfredo Adhita Putra | 103072400165 | Melengkapi consumer agar mengecek/membuat bucket MinIO, menyimpan pesan sebagai JSON, dan mengirim ACK setelah upload sukses. Menjalankan Docker Compose bersama publisher dan consumer; 36 object dari tiga sensor terverifikasi tersimpan di MinIO. Nama object dirapikan agar mudah dibaca. Bukti: [Screenshot MinIO](./bukti/bukti-minio-object-tersimpan.png). |
 | Bagas Dwi Andra | 103072400144 | Menguji gangguan dan pemulihan consumer RabbitMQ, memverifikasi pesan tertahan di queue dan tersimpan ke MinIO setelah consumer hidup kembali, serta mendokumentasikan hasil aktual. |
+| M Gibran Khalilullah | 103072430014 | Integrasi akhir, verifikasi sintaks `sensor_publisher.py` & `consumer_to_storage.py`, audit kelengkapan bukti end-to-end & pemulihan 48 pesan, serta penyusunan refleksi lintas 15 tugas pada `README.md` dan `JURNAL.md`. |
 
 Pembagian tugas dan kontribusi anggota lainnya dicatat oleh kelompok masing-masing.
 
