@@ -51,6 +51,11 @@
 - Pembagian tugas awal kurang jelas sehingga analisis sebelumnya berfokus pada reliabilitas Message Queue.
 - Analisis kemudian disesuaikan berdasarkan klarifikasi pembagian tugas melalui WhatsApp kelompok.
 
+## Audit Integrasi & Validasi Akhir — M Gibran Khalilullah (103072430014), 2026-12-18
+- Memverifikasi sintaks `mq/publisher.py` dan `mq/consumer.py` dengan `python -m py_compile` (Python 3.12.10): **PASS** (exit code 0).
+- Mengaudit keselarasan bukti di `bukti/` dengan uraian *asynchronous decoupling* (pesan tersimpan di queue RabbitMQ `pembayaran_berhasil` saat consumer mati dan diproses setelah consumer aktif kembali) serta keselarasan analisis Aria, Bagas, Brian, dan M Andra.
+- Memperbarui tabel pembagian tugas dan menambahkan ringkasan audit integrasi pada `README.md` tanpa mengubah bagian anggota lain.
+
 ## Log Penggunaan AI (Level 2)
 
 > Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
@@ -62,3 +67,4 @@
 | 2026-12-18 | Codex | Bantu menyusun analisis kecocokan Message Queue untuk notifikasi kurir asinkron dan membandingkan klaim jumlah pesan di jurnal dengan bukti Tugas 04. | Queue memisahkan publisher dari consumer; bukti yang diperiksa menunjukkan 3 pesan siap ketika consumer berhenti dan queue kosong setelah consumer kembali. Analisis juga perlu menjelaskan bahwa queue tidak menjamin kurir akhir telah menindaklanjuti notifikasi. | Codex membantu menghasilkan draf analisis dan memeriksa README, jurnal, kode, serta bukti yang tersedia. Penggunaan AI dicatat; angka yang tidak didukung bukti tidak dipakai sebagai hasil terverifikasi. |
 | 2026-12-18 | ChatGPT | Meminta bantuan memahami reliabilitas RabbitMQ dan penanganan kegagalan pesan. | Menjelaskan durable queue, persistent message, ACK, NACK, dan memberikan kerangka analisis. | Digunakan sebagai referensi analisis berdasarkan source code yang tersedia. |
 | 2026-12-18 | ChatGPT | Meminta revisi analisis Tugas 4 berdasarkan pembagian tugas terbaru melalui WhatsApp. | Meninjau ketidaksesuaian analisis sebelumnya dan memberikan draf pembahasan RPC sinkron, pemeriksaan saldo, serta keterbatasannya. | Bantuan AI digunakan sebagai bahan revisi analisis dan dokumentasi berdasarkan studi kasus FoodGo. |
+| 2026-12-18 | Antigravity AI | Memverifikasi sintaks `mq/publisher.py` & `mq/consumer.py`, mengaudit kelengkapan bukti & analisis Tugas 4, serta melengkapi ringkasan rubrik di `README.md` dan `JURNAL.md` untuk M Gibran Khalilullah. | AI menjalankan `py_compile` pada Jalur B, memeriksa keselarasan bukti *asynchronous decoupling* dengan analisis MQ vs RPC dari seluruh anggota, dan menyusun ringkasan audit rubrik. | AI menjalankan verifikasi lokal secara langsung dan menambahkan bagian audit integrasi pada `README.md` serta `JURNAL.md` atas permintaan M Gibran Khalilullah tanpa mengubah bagian anggota lain. Kebijakan tertulis Level 2 pada repository tidak diubah. |

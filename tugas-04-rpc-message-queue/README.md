@@ -144,3 +144,12 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 | Bagas Dwi Andra | 103072400144 | Analisis kecocokan Message Queue untuk notifikasi kurir asinkron berdasarkan implementasi dan bukti pengujian yang tersedia. |
 | Brian Alfredo Adhita Putra | 103072400165 | Analisis mengapa Message Queue kurang cocok untuk pemeriksaan saldo yang membutuhkan jawaban langsung, dan kapan RPC sinkron lebih tepat digunakan. |
 | M Andra Putra Hendriyanto | 103072400138 | Analisis kapan RPC cocok digunakan untuk permintaan pemeriksaan saldo yang membutuhkan respons langsung. |
+| M Gibran Khalilullah | 103072430014 | Integrasi akhir, validasi sintaks `mq/publisher.py` & `mq/consumer.py`, pemeriksaan kelengkapan bukti *asynchronous decoupling*, serta audit rubrik Tugas 4. |
+
+## Audit Integrasi & Kesesuaian Rubrik — M Gibran Khalilullah (103072430014)
+
+Pemeriksaan integrasi akhir dilakukan terhadap seluruh artefak Tugas 4 tanpa mengubah bagian anggota sebelumnya:
+
+- **Validasi kode Jalur B (RabbitMQ):** `python -m py_compile mq/publisher.py mq/consumer.py` (Python 3.12.10) lulus tanpa error (exit code 0).
+- **Kelengkapan bukti *asynchronous decoupling*:** Bukti di folder `bukti/` (`03-queue-consumer-off.png`, `04-consumer-processed.png`, `hasil-message-queue.txt`) memverifikasi pesan tersimpan di queue RabbitMQ `pembayaran_berhasil` saat consumer mati (3 pesan siap) dan kembali 0 setelah consumer aktif serta mengirim ACK.
+- **Keselarasan analisis sinkron vs asinkron:** Analisis kecocokan Message Queue untuk notifikasi kurir (Bagas), ketidaksesuaian MQ untuk pemeriksaan saldo (Brian), serta kecocokan RPC sinkron untuk `cek_saldo` beserta kebutuhan timeout (M Andra) saling melengkapi dan memenuhi seluruh kriteria rubrik Tugas 4.
