@@ -23,6 +23,38 @@
 - Bagian tersulit sepanjang semester: ...
 - Bagaimana 15 tugas saling terhubung (dari sudut pandang kelompok kami): ...
 
+## Kontribusi M Andra Putra Hendriyanto (103072400138) — 2026-12-18
+
+### Perancangan Arsitektur
+
+- Meninjau README.md, JURNAL.md, docker-compose.yml, sensor_publisher.py, dan consumer_to_storage.py.
+- Mengidentifikasi tiga jenis sensor, yaitu lampu jalan, kualitas udara, dan okupansi parkir.
+- Mengidentifikasi penggunaan RabbitMQ dengan antrean data_sensor serta MinIO dengan bucket smart-city-data.
+- Menyusun diagram Mermaid yang menggambarkan alur publisher, RabbitMQ, consumer, object storage, dan persistent volume.
+- Menggambarkan mekanisme acknowledgement setelah penyimpanan berhasil sebagai bagian dari rancangan target.
+
+### Analisis Konsep Sistem Terdistribusi
+
+- Memilih Message Queue sebagai konsep integrasi sistem terdistribusi yang berasal dari Tugas 4.
+- Menjelaskan asynchronous communication, loose coupling, penampungan lonjakan beban, ketahanan terhadap gangguan, dan potensi skalabilitas consumer.
+- Membandingkan komunikasi langsung dengan komunikasi melalui Message Queue.
+- Menghubungkan integrasi RabbitMQ dan MinIO dengan konsep penyimpanan cloud serta horizontal scaling.
+
+### Referensi Hasil Pengujian Anggota
+
+Berdasarkan hasil pengujian Aria yang tercatat dalam jurnal, jumlah pesan pada antrean data_sensor meningkat dari 28 menjadi 40 pesan selama sekitar 13 detik ketika consumer tidak berjalan.
+
+Hasil tersebut digunakan sebagai referensi untuk menjelaskan pemisahan ketergantungan antara publisher dan consumer.
+
+### Batasan dan Integrasi
+
+- Diagram disusun berdasarkan konfigurasi dan source code yang tersedia pada repository.
+- Implementasi consumer, penyimpanan MinIO, dan pengujian pemulihan masih menunggu penyelesaian anggota terkait pada saat analisis disusun.
+- Tidak mengklaim keberhasilan pengujian end-to-end atau pemulihan consumer yang belum dilakukan.
+- Tidak menjalankan Docker atau pengujian tambahan secara langsung karena kontribusi berfokus pada diagram dan analisis arsitektur.
+- Tidak mengubah source code publisher, consumer, Docker Compose, maupun bukti pengujian anggota lainnya.
+- Perubahan dilakukan pada README.md dan JURNAL.md.
+
 ## Log Penggunaan AI (Level 2)
 
 > Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
@@ -30,3 +62,4 @@
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
 | 2026-12-17 | Codex | Memeriksa starter Tugas 15, membantu implementasi publisher sensor dan pengujian RabbitMQ lokal. | Membantu menelaah skeleton, implementasi pembangkitan nilai sensor dan publish persisten, serta menganalisis kendala Compose. | Codex digunakan dalam implementasi dan debugging sesuai klarifikasi lisan dosen; hasil publish diverifikasi dengan log dan jumlah pesan di queue. |
+| 2026-12-18 | ChatGPT | Meminta bantuan menyusun diagram arsitektur Mermaid dan menganalisis integrasi Message Queue dengan MinIO berdasarkan repository Tugas 15. | Membantu memetakan publisher, RabbitMQ, consumer, object storage, acknowledgement, asynchronous decoupling, serta keterbatasan arsitektur. | ChatGPT membantu pemeriksaan source code, penyusunan diagram, dan draf dokumentasi. Analisis menggunakan konfigurasi repository dan hasil pengujian anggota yang sudah tercatat. Tidak ada hasil pengujian baru yang diklaim. |
