@@ -62,6 +62,19 @@ Hasil tersebut digunakan sebagai referensi untuk menjelaskan pemisahan ketergant
 - Tidak mengubah source code publisher, consumer, Docker Compose, maupun bukti pengujian anggota lainnya.
 - Perubahan dilakukan pada README.md dan JURNAL.md.
 
+## Kontribusi Bagas Dwi Andra — 103072400144
+
+### Pengujian pemulihan consumer
+
+- Lingkungan: Windows, Python 3.10.6. Dependency `pika==1.3.2` dan `minio==7.2.7` dipasang di virtual environment `tugas-15-studi-kasus-akhir/venv`.
+- Docker Desktop sempat tidak aktif; setelah dijalankan, Docker Compose berhasil menyalakan RabbitMQ dan MinIO untuk Tugas 15. Tidak ada container lain yang dihentikan. Consumer memakai queue durable `data_sensor`; publisher mengirim pesan persistent.
+- Sebelum gangguan, pada 2026-12-18 13:07:16, queue berisi `0 ready / 0 unacknowledged` dan bucket `smart-city-data` berisi 238 object. Publisher dan consumer sedang berjalan.
+- Consumer dihentikan dengan Ctrl+C sementara publisher tetap berjalan. Log consumer menunjukkan penyimpanan terakhir pada 13:07:40.897; setelah consumer berhenti, pada 13:08:12 queue bertambah menjadi `19 ready / 0 unacknowledged`, sementara jumlah object MinIO 258.
+- Publisher kemudian dihentikan normal. Sebelum consumer dinyalakan kembali, pada 13:08:52 queue berisi `48 ready / 0 unacknowledged` dan MinIO tetap 258 object.
+- Consumer dinyalakan kembali. Log menunjukkan pesan backlog disimpan sebagai object. Pada 13:09:34 queue kembali `0 ready / 0 unacknowledged`; jumlah object menjadi 306, bertambah 48 dari kondisi sebelum pemulihan, sama dengan jumlah pesan yang tertahan.
+- Kesimpulan pengujian ini: dalam sesi tersebut, 48 pesan tertahan saat consumer mati dan tersimpan setelah consumer pulih; tidak ada kehilangan pesan yang teramati. Broker dan MinIO tetap berjalan selama pengujian.
+- Catatan bukti: output aktual dan counter dicatat di [`bukti/bagas-consumer-recovery.log`](bukti/bagas-consumer-recovery.log). Screenshot fase sebelum/saat/sesudah belum berhasil dibuat di lingkungan eksekusi ini; tidak ada screenshot buatan yang disertakan.
+
 ## Log Penggunaan AI (Level 2)
 
 > Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
@@ -71,3 +84,4 @@ Hasil tersebut digunakan sebagai referensi untuk menjelaskan pemisahan ketergant
 | 2026-12-17 | Codex | Memeriksa starter Tugas 15, membantu implementasi publisher sensor dan pengujian RabbitMQ lokal. | Membantu menelaah skeleton, implementasi pembangkitan nilai sensor dan publish persisten, serta menganalisis kendala Compose. | Codex digunakan dalam implementasi dan debugging sesuai klarifikasi lisan dosen; hasil publish diverifikasi dengan log dan jumlah pesan di queue. |
 | 2026-12-18 | ChatGPT | Meminta bantuan menyusun diagram arsitektur Mermaid dan menganalisis integrasi Message Queue dengan MinIO berdasarkan repository Tugas 15. | Membantu memetakan publisher, RabbitMQ, consumer, object storage, acknowledgement, asynchronous decoupling, serta keterbatasan arsitektur. | ChatGPT membantu pemeriksaan source code, penyusunan diagram, dan draf dokumentasi. Analisis menggunakan konfigurasi repository dan hasil pengujian anggota yang sudah tercatat. Tidak ada hasil pengujian baru yang diklaim. |
 | 2026-12-18 | ChatGPT | Meminta bantuan melengkapi consumer, memahami alur RabbitMQ–MinIO, menjalankan pengujian end-to-end, dan memperbarui dokumentasi kontribusi Brian. | Membantu implementasi TODO consumer, menjelaskan penyimpanan JSON dan ACK, serta merapikan catatan hasil pengujian. | Hasil implementasi dan penyimpanan object diperiksa melalui pengujian end-to-end serta dashboard MinIO; bantuan AI dicatat sebagai bagian dari proses pengerjaan. |
+| 2026-12-18 | Codex | Menjalankan skenario pemulihan consumer Bagas dan mencatat hasil aktual. | Membantu memeriksa service, menjalankan publisher/consumer, menghentikan dan memulai consumer, serta mengukur queue RabbitMQ dan object MinIO. | Angka di jurnal dan log bukti diambil dari RabbitMQ Management API, MinIO SDK, dan log proses pada sesi pengujian; tidak mengubah source code. |

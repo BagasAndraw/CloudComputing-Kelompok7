@@ -1,0 +1,38 @@
+Tugas 15 — Skenario pemulihan consumer — Bagas Dwi Andra (103072400144)
+Tanggal: 2026-12-18
+Host: Windows / PowerShell
+Python: 3.10.6
+Dependency: pika 1.3.2, minio 7.2.7
+
+Setup:
+13:00 docker compose up -d rabbitmq minio
+RabbitMQ: tugas-15-studi-kasus-akhir-rabbitmq-1 (rabbitmq:3-management), up.
+MinIO: tugas-15-studi-kasus-akhir-minio-1 (elestio/minio), up.
+Queue: data_sensor (durable); bucket: smart-city-data.
+Counter queue dibaca melalui RabbitMQ Management API pada localhost:15672.
+Object count dibaca dengan MinIO SDK dari localhost:9000.
+
+BEFORE — 2026-12-18T13:07:16+07:00
+Publisher dan consumer berjalan.
+Queue data_sensor: messages_ready=0, messages_unacknowledged=0.
+MinIO objects=238.
+
+CONSUMER STOPPED / publisher tetap berjalan — 2026-12-18T13:08:12+07:00
+Consumer dihentikan dengan Ctrl+C saja. RabbitMQ dan MinIO tetap hidup.
+Queue data_sensor: messages_ready=19, messages_unacknowledged=0.
+MinIO objects=258.
+Log consumer menunjukkan store terakhir pada 13:07:40.897 saat proses Ctrl+C selesai.
+
+BEFORE RESTART — 2026-12-18T13:08:52+07:00
+Publisher dihentikan normal untuk membekukan backlog.
+Queue data_sensor: messages_ready=48, messages_unacknowledged=0.
+MinIO objects=258.
+
+AFTER RESTART — 2026-12-18T13:09:34+07:00
+Consumer hidup kembali dan mencatat operasi [SIMPAN] untuk pesan backlog.
+Queue data_sensor: messages_ready=0, messages_unacknowledged=0.
+MinIO objects=306; pertambahan dari sebelum restart=48.
+
+Hasil sesi: 48 pesan tertahan saat consumer mati, queue kosong sesudah consumer pulih,
+dan MinIO bertambah 48 object. Tidak ada kehilangan pesan yang teramati pada sesi ini.
+RabbitMQ, MinIO, dan volume tidak dihentikan atau dihapus.
