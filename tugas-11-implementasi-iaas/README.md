@@ -208,3 +208,12 @@ Seluruh referensi harga diakses pada 18 Desember 2026.
 | Brian Alfredo Adhita Putra | 103072400165 | Analisis klasifikasi IaaS vs PaaS vs SaaS berdasarkan pembagian tanggung jawab, dikaitkan dengan implementasi Dockerfile dan provision.sh yang sudah berjalan. |
 | Bagas Dwi Andra | 103072400144 | Analisis perbedaan container Docker dan VM sungguhan serta batas simulasi Docker untuk merepresentasikan IaaS. |
 | M Andra Putra Hendriyanto | 103072400138 | Menganalisis kebutuhan spesifikasi VM cloud, estimasi biaya AWS EC2 dan EBS, Free Tier, serta strategi efisiensi biaya untuk sistem otomasi backup. |
+| M Gibran Khalilullah | 103072430014 | Integrasi akhir, verifikasi kelengkapan artefak & bukti otomasi Cron, serta audit kesesuaian rubrik Tugas 11. |
+
+## Audit Integrasi & Kesesuaian Rubrik — M Gibran Khalilullah (103072430014)
+
+Pemeriksaan akhir dilakukan terhadap seluruh artefak Tugas 11 tanpa mengubah kode maupun tulisan anggota sebelumnya:
+
+- **Otomasi provisioning & bukti aktual (Aria):** `Dockerfile` (`ubuntu:22.04` + `cron` & `rsync`), `provision.sh`, eksperimen tanpa daemon Cron (`exec cron -f`), log [`bukti/hasil-backup-aria.txt`](bukti/hasil-backup-aria.txt), serta 7 screenshot bukti build, container running, cron log, direktori backup, dan verifikasi checksum SHA-256 seluruhnya tersedia.
+- **Klasifikasi IaaS & perbandingan Docker vs VM (Brian & Bagas):** Pembagian tanggung jawab lapisan on-premise/IaaS/PaaS/SaaS serta analisis isolasi kernel, overhead, dan batas simulasi container (filesystem tunggal tanpa volume persisten off-host) saling konsisten.
+- **Estimasi spesifikasi VM & biaya cloud (M Andra):** Estimasi EC2 `t3.micro` + EBS `gp3` 20 GiB + public IPv4 (USD 9,19–12,84/bulan), kebijakan AWS Free Tier, serta strategi efisiensi biaya melengkapi kebutuhan analisis IaaS tanpa menyewa layanan cloud berbayar.
