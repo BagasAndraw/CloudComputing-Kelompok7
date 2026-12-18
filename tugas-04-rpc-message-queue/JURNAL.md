@@ -16,7 +16,6 @@
 - Kesimpulan percobaan: ketika consumer berhenti, event menunggu di queue RabbitMQ. Publisher selesai tanpa menunggu consumer. Setelah consumer kembali aktif, pesan yang menunggu dikirim dan diproses.
 
 ## Analisis MQ vs RPC untuk Cek Saldo — Brian Alfredo Adhita Putra (103072400165)
-- Membaca implementasi publisher/consumer Aria dan hasil pengujian Bagas sebelum menulis analisis.
 - Menganalisis mengapa operasi `cek_saldo` tidak cocok menggunakan Message Queue. Inti masalahnya adalah MQ dirancang satu arah — publisher mengirim dan langsung lanjut tanpa menunggu jawaban. Untuk cek saldo, modul Pesanan harus tahu hasilnya sebelum bisa memutuskan apakah pesanan boleh dilanjutkan atau ditolak. Tanpa jawaban itu proses terhenti.
 - Mencoba simulasi mental: kalau cek saldo dipaksakan lewat MQ, harus ada queue kedua untuk respons, ID unik per request, dan mekanisme polling. Ini jauh lebih rumit dibanding RPC yang langsung mengembalikan nilai.
 - Memperhatikan bahwa latensi broker juga jadi masalah nyata di sini. Setiap pesan harus melewati RabbitMQ dulu sebelum sampai ke pemroses saldo. Untuk notifikasi kurir ini tidak masalah, tapi untuk operasi yang hasilnya langsung menentukan alur transaksi, tambahan latensi ini memperburuk pengalaman pengguna.
