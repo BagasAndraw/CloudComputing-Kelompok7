@@ -131,11 +131,29 @@ PaaS Python standar membatasi kontrol atas paket OS, kernel, driver perangkat, s
 
 ### Kelayakan untuk FoodGo
 
-[Jelaskan mengapa paket gratis sesuai untuk demonstrasi Flask sederhana, tetapi memiliki keterbatasan untuk FoodGo berskala produksi.]
+Paket PythonAnywhere Beginner sesuai untuk demonstrasi aplikasi FoodGo karena menyediakan lingkungan untuk menjalankan aplikasi Flask tanpa perlu mengelola server, sistem operasi, dan konfigurasi infrastruktur secara langsung.
+
+Namun, paket gratis kurang sesuai untuk FoodGo berskala produksi karena beberapa keterbatasan:
+
+- **Kapasitas pemrosesan:** Jumlah web worker yang terbatas dapat menjadi kendala ketika jumlah pengguna meningkat.
+- **Penyimpanan:** Kapasitas penyimpanan terbatas dapat menghambat pertumbuhan data aplikasi.
+- **Integrasi eksternal:** Pembatasan koneksi keluar dapat memengaruhi integrasi dengan layanan pembayaran, peta, dan notifikasi.
+- **Ketersediaan layanan:** Masa aktif aplikasi gratis perlu diperhatikan untuk menjaga keberlangsungan layanan.
+
+**Kesimpulan:** PythonAnywhere Beginner cocok untuk prototipe dan demonstrasi FoodGo. Untuk penggunaan produksi, diperlukan platform dengan kapasitas, skalabilitas, dan ketersediaan yang sesuai dengan kebutuhan operasional.
 
 ### Validasi Endpoint Publik
 
-[Catat status HTTP halaman utama dan endpoint /health berdasarkan hasil pengujian.]
+Validasi dilakukan pada 18 Desember 2026 menggunakan PowerShell untuk memastikan aplikasi FoodGo dapat diakses melalui jaringan publik.
+
+| Endpoint | HTTP Status | Hasil |
+|---|---|---|
+| [Halaman utama](https://bri.pythonanywhere.com/) | 200 OK | Aplikasi FoodGo berhasil diakses. |
+| [Health Check](https://bri.pythonanywhere.com/health) | 200 OK | Endpoint mengembalikan status `ok`. |
+
+**Bukti pengujian:** [Validasi endpoint publik](bukti/05-validasi-publik.png).
+
+Hasil pengujian menunjukkan bahwa deployment berhasil dan aplikasi dapat diakses secara publik pada saat pengujian. Pengujian ini tidak mengukur performa, kapasitas pengguna simultan, atau skalabilitas aplikasi.
 
 ### Referensi
 
