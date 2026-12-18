@@ -54,6 +54,11 @@
 
 - Tidak menjalankan ulang pengujian Docker karena analisis menggunakan hasil eksperimen yang telah terdokumentasi oleh anggota sebelumnya. Tidak ada perubahan terhadap source code atau konfigurasi Docker.
 
+## Audit Integrasi & Validasi Akhir — M Gibran Khalilullah (103072430014), 2026-12-18
+- Memverifikasi sintaks `load_test.py` menggunakan `python -m py_compile load_test.py` (Python 3.12.10): **PASS** (exit code 0).
+- Memeriksa keselarasan seluruh artefak (`docker-compose.yml`, `nginx/nginx.conf`, bukti teks & screenshot di `bukti/`, tabel distribusi Brian, serta analisis horizontal vs vertical scaling M Andra) tanpa mengubah bagian anggota sebelumnya.
+- Menambahkan ringkasan audit integrasi dan kesesuaian rubrik pada `README.md`. Tidak menjalankan ulang pengujian Docker karena Docker Desktop tidak terpasang pada lingkungan eksekusi ini.
+
 ## Log Penggunaan AI (Level 2)
 
 > Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
@@ -64,3 +69,4 @@
 | 2026-12-18 | ChatGPT | Tanya cara menyajikan hasil load test dari beberapa skenario dalam satu tabel yang mudah dibaca. | Gunakan tabel markdown dengan kolom per instance dan baris per skenario. | Referensi format saja. Angka diambil dari file bukti yang sudah ada, penjelasan ditulis sendiri. |
 | 2026-12-16 | Codex | Berdasarkan klarifikasi lisan dosen yang disampaikan Aria, bantu implementasi tahap baseline tiga instance, pengujian load, dan skenario saat satu instance dihentikan; catat hasil aktual. | Nginx memakai upstream tiga backend; aplikasi mengembalikan ID instance; load test membatasi konkurensi dan menghitung hasil per instance. | Codex digunakan untuk menyusun perubahan kode dan dokumentasi serta membantu debugging. Semua angka berasal dari perintah yang dijalankan di Docker/Python lokal. Klarifikasi lisan dicatat; teks kebijakan tertulis di README dan RUBRIK-UMUM tidak diubah. |
 | 2026-12-18 | ChatGPT | Membantu membandingkan Horizontal Scaling dan Vertical Scaling berdasarkan hasil load test Tugas 10 serta menjelaskan kesesuaiannya untuk TicketGo. | Membandingkan distribusi request, durasi pengujian, redundansi, tingkat kegagalan, keterbatasan kapasitas, dan trade-off kedua metode. | ChatGPT membantu menyusun draf analisis berdasarkan hasil eksperimen yang telah tercatat dalam README dan JURNAL. Tidak ada pengujian Docker tambahan yang dilakukan dan tidak ada angka hasil eksperimen baru yang dibuat. |
+| 2026-12-18 | Antigravity AI | Memverifikasi `load_test.py`, memeriksa kelengkapan bukti & keselarasan analisis Tugas 10, serta menambahkan bagian audit integrasi pada `README.md` dan `JURNAL.md` untuk M Gibran Khalilullah. | AI memvalidasi sintaks `load_test.py`, memeriksa konsistensi angka bukti horizontal 3/4 instance, skenario failover `app2`, dan vertical scaling, serta menyusun ringkasan audit rubrik. | AI menjalankan `py_compile` dan menambahkan catatan audit integrasi pada `README.md` dan `JURNAL.md` atas permintaan M Gibran Khalilullah tanpa mengubah pekerjaan anggota lain. Kebijakan tertulis Level 2 pada repository tidak diubah. |

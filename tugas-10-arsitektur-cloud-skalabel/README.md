@@ -167,3 +167,13 @@ Meskipun vertical scaling menghasilkan durasi lebih rendah pada percobaan pertam
 Pengujian ketika app2 dihentikan menunjukkan bahwa dua instance lainnya masih mampu menangani sebagian besar request. Namun, adanya 40 request gagal menunjukkan bahwa mekanisme penanganan kegagalan masih perlu ditingkatkan agar distribusi beban tetap berjalan secara efektif.
 
 Rekomendasi ini didasarkan pada fleksibilitas kapasitas, distribusi beban, dan potensi redundansi horizontal scaling. Pengujian masih terbatas pada 300 request dengan concurrency 30 dalam lingkungan lokal sehingga belum membuktikan kemampuan sistem menangani satu juta pengguna dalam satu menit.
+
+---
+
+## Audit Integrasi & Kesesuaian Rubrik — M Gibran Khalilullah (103072430014)
+
+Pemeriksaan integrasi akhir terhadap seluruh artefak Tugas 10 dilakukan tanpa mengubah konfigurasi maupun analisis anggota sebelumnya:
+
+- **Validasi kode & konfigurasi:** `python -m py_compile load_test.py` (Python 3.12.10) lulus tanpa error. Konfigurasi `docker-compose.yml` dan `nginx/nginx.conf` selaras dengan 4 instance backend (`app1`–`app4`).
+- **Kelengkapan bukti eksperimen:** Seluruh bukti pengujian tersedia di folder `bukti/`, mencakup baseline 3 instance & kegagalan `app2` (Aria), horizontal 4 instance (`05-horizontal-4-instance.png`, `hasil-horizontal-4-instance.txt`) dan vertical 1 instance 2 CPU/1 GiB (`06-vertical-one-instance.png`, `hasil-vertical-one-instance.txt`) oleh Bagas.
+- **Keselarasan analisis:** Tabel distribusi beban (Brian) dan perbandingan horizontal vs vertical scaling serta rekomendasi untuk skenario *thundering herd* TicketGo (M Andra) konsisten dengan angka pengujian aktual dan mencatat secara jujur batas simulasi lokal (300 request, concurrency 30, scale-up manual).
