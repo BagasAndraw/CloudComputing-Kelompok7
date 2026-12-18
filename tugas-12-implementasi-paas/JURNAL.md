@@ -45,6 +45,17 @@
 
 - Belum tersedia. URL publik hanya akan dicatat setelah deployment manual berhasil dan endpoint diuji.
 
+## Kontribusi Bagas Dwi Andra — 103072400144
+
+### Pengujian lokal aplikasi Flask
+
+- Lingkungan: Windows, Python 3.10.6 (`python --version`). Perintah `python3` tidak tersedia pada terminal Windows ini, jadi virtual environment dibuat dengan `python -m venv venv` dan dependency dipasang dari `requirements.txt` menggunakan pip di dalam `app/venv`.
+- Aplikasi dijalankan dengan `python app.py`; Flask mendengarkan pada `0.0.0.0:5000`.
+- `GET /` melalui `http://localhost:5000/` menghasilkan HTTP 200 dan body `Aplikasi FoodGo - Kelompok 7<br>Waktu server: 2026-12-18 11:10:28`.
+- `GET /health` melalui `http://localhost:5000/health` menghasilkan HTTP 200 dan JSON `{"status":"ok","timestamp":"2026-12-18 11:10:54"}`.
+- Bukti terminal disimpan sebagai [`bukti/01-local-run-bagas.png`](bukti/01-local-run-bagas.png) dan [`bukti/02-endpoint-health-bagas.png`](bukti/02-endpoint-health-bagas.png).
+- Kendala: alias `python3` tidak tersedia di Windows, jadi digunakan `python` versi 3.10.6 sesuai cara Windows di README. Perintah membuka URL melalui shell ditolak oleh kebijakan eksekusi lokal; kedua URL tetap diuji dengan `Invoke-WebRequest` dan memberi HTTP 200. Tidak ada kendala pada aplikasi atau instalasi dependency.
+
 ### Log Penggunaan AI
 
 | 2026-12-18 | ChatGPT | Tanya cara deploy Flask ke PythonAnywhere tanpa kartu kredit. | Buat akun Beginner, ganti isi flask_app.py dengan kode sendiri, reload dari tab Web. | Langkah diikuti manual. Perintah curl dijalankan sendiri di Bash console PythonAnywhere. |
@@ -54,3 +65,4 @@ Klarifikasi dosen yang diterima Aria mengizinkan penggunaan AI secara bebas untu
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan bantuan | Penerapan |
 |---|---|---|---|---|
 | 2026-12-17 | Codex | Membaca instruksi Tugas 12, mengimplementasikan aplikasi Flask, menyiapkan dokumentasi PaaS vs IaaS, dan menguji aplikasi. | Membantu memeriksa struktur repository, mengisi endpoint Flask, merancang konfigurasi Render, serta menyusun daftar pengujian dan dokumentasi. | Kode dan dokumentasi diterapkan pada file lingkup Tugas 12; klaim hasil deployment dan hasil pengujian hanya akan ditambahkan setelah benar-benar dilakukan. |
+| 2026-12-18 | Codex | Menjalankan pengujian lokal Flask Bagas, mencatat hasil endpoint `/` dan `/health`, serta mendokumentasikannya. | Membantu menjalankan environment lokal, memeriksa status HTTP dan response aktual, serta menyimpan bukti terminal. | Virtual environment dan dependency dipasang di Windows dengan Python 3.10.6; hasil jurnal dan screenshot mengikuti output aktual. |

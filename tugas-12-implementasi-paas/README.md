@@ -126,6 +126,7 @@ PaaS Python standar membatasi kontrol atas paket OS, kernel, driver perangkat, s
 |---|---|---|
 | Aria Restu Pambudi | 103072400168 | Implementasi aplikasi Flask, pengujian lokal, persiapan konfigurasi PaaS, dan dokumentasi perbandingan PaaS dengan IaaS. |
 | Brian Alfredo Adhita Putra | 103072400165 | Deploy aplikasi ke PythonAnywhere, verifikasi endpoint `/` dan `/health` live di `https://bri.pythonanywhere.com`, dan dokumentasi hasil deployment. |
+| Bagas Dwi Andra | 103072400144 | Pengujian lokal aplikasi Flask, verifikasi endpoint `/` dan `/health`, dan dokumentasi hasil. |
 
 ### Status bukti
 
