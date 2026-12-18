@@ -24,11 +24,12 @@
 - ...
 
 ## Skenario gangguan (consumer mati lalu nyala lagi)
-- Hasil pengamatan: ...
+- Hasil pengamatan: Berdasarkan pengujian aktual Bagas (`bukti/bagas-consumer-recovery.log`), ketika consumer dihentikan sementara publisher tetap berjalan, 48 pesan tertahan di queue durable `data_sensor` (bucket MinIO tetap 258 object). Setelah consumer dinyalakan kembali, seluruh 48 pesan backlog diproses dan tersimpan ke MinIO (menjadi 306 object, queue kembali 0 ready) tanpa kehilangan pesan.
 
-## Refleksi Akhir Semester
-- Bagian tersulit sepanjang semester: ...
-- Bagaimana 15 tugas saling terhubung (dari sudut pandang kelompok kami): ...
+## Refleksi Akhir Semester — M Gibran Khalilullah (103072430014), 2026-12-18
+- **Bagian tersulit sepanjang semester:** Menjaga sinkronisasi antar-komponen terdistribusi dan lingkungan eksekusi lintas laptop anggota (perbedaan versi Python, Docker/WSL, dan koordinasi urutan commit pada satu branch `main`).
+- **Bagaimana 15 tugas saling terhubung:** Tugas 1–7 membangun fondasi masalah dan mekanisme sistem terdistribusi (pitfall jaringan, arsitektur SOA + Pub-Sub, multithreading & Lock, message queue, konsensus Bully, penamaan Chord DHT, dan konsistensi data), sedangkan Tugas 9–14 menerjemahkannya ke model layanan/deployment cloud, skalabilitas, IaaS/PaaS/SaaS, Twelve-Factor App, dan keamanan cloud — yang seluruhnya menyatu pada prototipe Smart City Tugas 15 (multithreading publisher + RabbitMQ durable queue + MinIO S3-compatible storage dalam Docker Compose).
+- **Verifikasi akhir Gibran:** `python -m py_compile sensors/sensor_publisher.py processor/consumer_to_storage.py` lulus (Python 3.12.10, exit code 0); seluruh bukti aktual di folder `bukti/` dan keselarasan kontribusi Aria, Brian, M Andra, dan Bagas telah diaudit dan dirangkum di `README.md`.
 
 ## Kontribusi M Andra Putra Hendriyanto (103072400138) — 2026-12-18
 
@@ -85,3 +86,4 @@ Hasil tersebut digunakan sebagai referensi untuk menjelaskan pemisahan ketergant
 | 2026-12-18 | ChatGPT | Meminta bantuan menyusun diagram arsitektur Mermaid dan menganalisis integrasi Message Queue dengan MinIO berdasarkan repository Tugas 15. | Membantu memetakan publisher, RabbitMQ, consumer, object storage, acknowledgement, asynchronous decoupling, serta keterbatasan arsitektur. | ChatGPT membantu pemeriksaan source code, penyusunan diagram, dan draf dokumentasi. Analisis menggunakan konfigurasi repository dan hasil pengujian anggota yang sudah tercatat. Tidak ada hasil pengujian baru yang diklaim. |
 | 2026-12-18 | ChatGPT | Meminta bantuan melengkapi consumer, memahami alur RabbitMQ–MinIO, menjalankan pengujian end-to-end, dan memperbarui dokumentasi kontribusi Brian. | Membantu implementasi TODO consumer, menjelaskan penyimpanan JSON dan ACK, serta merapikan catatan hasil pengujian. | Hasil implementasi dan penyimpanan object diperiksa melalui pengujian end-to-end serta dashboard MinIO; bantuan AI dicatat sebagai bagian dari proses pengerjaan. |
 | 2026-12-18 | Codex | Menjalankan skenario pemulihan consumer Bagas dan mencatat hasil aktual. | Membantu memeriksa service, menjalankan publisher/consumer, menghentikan dan memulai consumer, serta mengukur queue RabbitMQ dan object MinIO. | Angka di jurnal dan log bukti diambil dari RabbitMQ Management API, MinIO SDK, dan log proses pada sesi pengujian; tidak mengubah source code. |
+| 2026-12-18 | Antigravity AI | Memverifikasi sintaks Python publisher & consumer, mengaudit kelengkapan bukti end-to-end dan pemulihan consumer, serta melengkapi refleksi akhir semester dan ringkasan rubrik Tugas 15 untuk M Gibran Khalilullah. | AI menjalankan `py_compile` pada `sensor_publisher.py` dan `consumer_to_storage.py`, menyatukan referensi hasil pengujian Aria, Brian, M Andra, dan Bagas, serta menyusun refleksi keterkaitan 15 tugas. | AI menjalankan `py_compile` secara langsung dan menambahkan bagian integrasi & refleksi pada `README.md` serta `JURNAL.md` atas permintaan M Gibran Khalilullah tanpa mengubah pekerjaan anggota lain. Kebijakan tertulis Level 2 pada repository tidak diubah. |

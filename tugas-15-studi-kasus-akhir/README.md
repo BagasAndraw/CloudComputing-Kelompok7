@@ -241,3 +241,17 @@ Simulasi juga menggunakan satu RabbitMQ dan satu MinIO lokal sehingga belum mere
 Message Queue dipilih karena sesuai dengan karakteristik Smart City yang menghasilkan data sensor secara berkala. Penggunaan RabbitMQ memisahkan pengiriman data dari proses penyimpanan, menyediakan antrean sementara, dan mendukung pengembangan komponen secara independen.
 
 Integrasi RabbitMQ dengan MinIO memperlihatkan bagaimana konsep komunikasi asynchronous dalam sistem terdistribusi dapat dikombinasikan dengan penyimpanan ala-cloud dalam satu rancangan sistem.
+
+---
+
+## Integrasi Akhir, Verifikasi Kode & Audit Rubrik — M Gibran Khalilullah (103072430014)
+
+Pemeriksaan integrasi akhir dilakukan terhadap seluruh komponen prototipe Smart City tanpa mengubah kode atau dokumentasi anggota sebelumnya:
+
+- **Validasi sintaks Python:** `python -m py_compile sensors/sensor_publisher.py processor/consumer_to_storage.py` (Python 3.12.10) lulus tanpa error (exit code 0).
+- **Kelengkapan alur end-to-end & bukti aktual:**
+  1. **Sensor Publisher (Aria):** 3 thread sensor (lampu jalan, kualitas udara, okupansi parkir) mengirim JSON persisten ke queue durable `data_sensor` ([`bukti/aria-publisher.png`](bukti/aria-publisher.png), [`bukti/aria-rabbitmq-queue.png`](bukti/aria-rabbitmq-queue.png)).
+  2. **Consumer & MinIO Object Storage (Brian):** Consumer membaca antrean, menyimpan JSON ke bucket `smart-city-data`, dan mengirim ACK hanya setelah upload berhasil ([`bukti/bukti-minio-object-tersimpan.png`](bukti/bukti-minio-object-tersimpan.png)).
+  3. **Diagram Arsitektur & Analisis Message Queue (M Andra):** Diagram Mermaid dan analisis *asynchronous decoupling*, ketahanan gangguan, serta keterkaitan dengan penyimpanan ala-cloud.
+  4. **Uji Pemulihan Gangguan Consumer (Bagas):** Pengujian nyata mematikan consumer saat publisher tetap berjalan membuktikan **48 pesan tertahan di queue `data_sensor`** lalu seluruhnya tersimpan ke MinIO (object bertambah dari 258 menjadi 306, **0 pesan hilang**) setelah consumer dinyalakan kembali ([`bukti/bagas-consumer-recovery.log`](bukti/bagas-consumer-recovery.log)).
+- **Keterkaitan 15 Tugas:** Prototipe akhir ini merangkum konsep sistem terdistribusi dari Bagian 1 (multithreading Tugas 3, *message queue* & *asynchronous decoupling* Tugas 4, toleransi gangguan) bersama infrastruktur komputasi awan Bagian 2 (containerization & Docker Compose, *object storage* S3-compatible, skalabilitas horizontal consumer Tugas 10, dan prinsip konfigurasi/keamanan Tugas 13–14).
