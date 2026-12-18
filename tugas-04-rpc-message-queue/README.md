@@ -85,6 +85,37 @@ Message Queue bekerja secara asinkron: pengirim (publisher) menaruh pesan di ant
 
 **Kesimpulan:** Pemeriksaan saldo cocok untuk RPC sinkron karena hasilnya dibutuhkan segera, langsung menentukan alur berikutnya, dan tidak ada manfaat dari pemisahan publisher-consumer. Message Queue lebih tepat untuk operasi yang hasilnya tidak perlu segera ditindaklanjuti oleh pengirim, seperti notifikasi ke modul Kurir yang sudah diimplementasikan Aria dan Bagas.
 
+## Analisis Reliabilitas Message Queue — M Andra Putra Hendriyanto (103072400138)
+
+### Mekanisme Reliabilitas
+
+| Mekanisme | Fungsi |
+|---|---|
+| durable=True | Mempertahankan antrean ketika broker melakukan restart secara normal. |
+| delivery_mode=2 | Menandai pesan sebagai persistent. |
+| auto_ack=False | Menggunakan acknowledgement manual. |
+| basic_ack() | Mengonfirmasi pesan yang berhasil diproses. |
+| basic_nack() | Menolak pesan yang gagal diproses. |
+
+### Keterbatasan
+
+- Publisher confirms belum diterapkan.
+- Pesan yang ditolak dengan requeue=False tidak dikirim ulang.
+- Dead-letter queue belum dikonfigurasi.
+- Sistem belum menjamin pemrosesan exactly-once.
+
+### Rekomendasi Pengembangan
+
+- Publisher confirms.
+- Retry terbatas untuk kegagalan sementara.
+- Dead-letter queue untuk pesan bermasalah.
+- Pemrosesan idempoten untuk menghindari efek duplikasi.
+
+### Referensi
+
+- https://www.rabbitmq.com/docs/confirms
+- https://www.rabbitmq.com/docs/reliability
+
 ## Rubrik Penilaian (Tugas 4)
 
 | Komponen | Bobot | Kriteria |
@@ -107,3 +138,4 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 | Aria Restu Pambudi | 103072400168 | Implementasi Publisher dan Consumer menggunakan RabbitMQ serta pengujian asynchronous decoupling untuk memastikan pesan tetap tersimpan ketika consumer tidak aktif. |
 | Bagas Dwi Andra | 103072400144 | Analisis kecocokan Message Queue untuk notifikasi kurir asinkron berdasarkan implementasi dan bukti pengujian yang tersedia. |
 | Brian Alfredo Adhita Putra | 103072400165 | Analisis mengapa Message Queue kurang cocok untuk pemeriksaan saldo yang membutuhkan jawaban langsung, dan kapan RPC sinkron lebih tepat digunakan. |
+| M Andra Putra Hendriyanto | 103072400138 | Analisis reliabilitas Message Queue, acknowledgement, dan penanganan kegagalan. |
