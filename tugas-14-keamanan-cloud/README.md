@@ -94,6 +94,7 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 | Aria Restu Pambudi | 103072400168 | Memindai riwayat repository dengan Gitleaks, mengklasifikasikan temuan, dan menyiapkan report yang sudah direduksi. |
 | Bagas Dwi Andra | 103072400144 | Menganalisis Shared Responsibility Model untuk kasus access key yang terpublikasi. |
 | Brian Alfredo Adhita Putra | 103072400165 | Melengkapi workflow GitHub Actions agar memakai repository secret `DUMMY_API_KEY` tanpa mencetak nilainya, serta mendokumentasikan setup dan batas masking. |
+| M Andra Putra Hendriyanto | 103072400138 | Menganalisis IAM Least Privilege, pembatasan dampak kebocoran access key, fungsi dan keterbatasan .gitignore, serta perlindungan konfigurasi melalui .env.example. |
 
 ## Analisis Shared Responsibility Model — Bagas Dwi Andra
 
@@ -128,3 +129,113 @@ Titik kegagalan utama ialah credential ditulis pada berkas yang dilacak Git dan 
 ### Kesimpulan
 
 Penyedia bertanggung jawab atas infrastruktur dan fitur keamanan cloud yang dioperasikannya. Pengguna bertanggung jawab atas kerahasiaan key, izin IAM, repository, CI/CD, serta respons kebocoran. Kesalahan memublikasikan key berada pada pengelolaan credential oleh pengguna; fitur cloud tidak memindahkan tanggung jawab itu kepada penyedia.
+
+## Analisis Least Privilege dan Perlindungan Konfigurasi — M Andra Putra Hendriyanto (103072400138)
+
+### 1. Least Privilege pada IAM
+
+Least privilege merupakan prinsip keamanan dalam Identity and Access Management (IAM) yang memberikan hak akses kepada pengguna, aplikasi, atau service sebatas kebutuhan pekerjaannya. Setiap identitas hanya memperoleh izin terhadap tindakan dan resource yang diperlukan.
+
+Pada kasus kebocoran access key melalui repository GitHub publik, tingkat kerugian yang dapat terjadi dipengaruhi oleh hak akses yang dimiliki kredensial tersebut. Apabila access key memiliki hak administrator, pihak yang memperoleh kredensial tersebut berpotensi mengakses, mengubah, atau menghapus berbagai resource cloud sesuai cakupan izinnya.
+
+Sebaliknya, apabila access key hanya memiliki izin membaca resource tertentu, dampak kebocoran dapat dibatasi pada resource dan tindakan yang diizinkan. Meskipun demikian, akses baca yang bocor tetap berbahaya karena dapat menyebabkan pengungkapan data rahasia.
+
+### 2. Perbandingan Hak Akses Minimal dan Administrator
+
+| Aspek | Least Privilege | Akses Administrator |
+|---|---|---|
+| Membaca data | Hanya resource yang diperlukan | Dapat mencakup banyak resource |
+| Menulis data | Hanya jika dibutuhkan aplikasi | Memiliki cakupan perubahan yang luas |
+| Menghapus data | Tidak diberikan jika tidak diperlukan | Dapat diizinkan pada banyak resource |
+| Pengelolaan IAM | Tidak diberikan kepada aplikasi biasa | Dapat mengelola kebijakan akses |
+| Dampak kebocoran | Terbatas oleh izin yang diberikan | Berpotensi berdampak luas |
+| Pengelolaan | Memerlukan perancangan izin yang lebih terperinci | Lebih mudah pada awal konfigurasi, tetapi berisiko tinggi |
+
+### 3. Contoh Penerapan Least Privilege
+
+Berikut merupakan ilustrasi kebijakan akses berdasarkan kebutuhan masing-masing komponen FoodGo. Contoh ini bersifat konseptual dan bukan konfigurasi IAM yang telah diterapkan pada penyedia cloud tertentu.
+
+| Komponen | Izin yang Dibutuhkan | Izin yang Tidak Diperlukan |
+|---|---|---|
+| Dashboard laporan | Membaca data laporan tertentu | Mengubah atau menghapus transaksi |
+| Service pemesanan | Membaca dan menulis data pesanan yang diperlukan | Mengelola IAM dan seluruh resource cloud |
+| Service backup | Membaca data sumber dan menulis ke lokasi backup yang ditentukan | Menghapus data sumber atau mengakses resource lain |
+| Developer lingkungan testing | Mengakses resource development dan testing | Mengakses resource production tanpa otorisasi |
+
+Pemisahan hak akses juga perlu diterapkan antar lingkungan. Kredensial development tidak seharusnya secara otomatis memiliki akses ke production karena kebocoran pada lingkungan pengembangan dapat berdampak terhadap sistem yang digunakan pelanggan.
+
+### 4. Manfaat dan Trade-off Least Privilege
+
+Penerapan least privilege dapat memperkecil blast radius, yaitu cakupan kerusakan yang mungkin terjadi ketika suatu kredensial disalahgunakan.
+
+Namun, penerapan prinsip ini membutuhkan identifikasi kebutuhan akses setiap service, pengujian kebijakan, serta evaluasi izin secara berkala. Hak akses yang terlalu terbatas dapat menyebabkan aplikasi gagal menjalankan fungsi yang sah.
+
+Oleh karena itu, izin sebaiknya diberikan berdasarkan kebutuhan aktual, diuji, dan diperbarui apabila kebutuhan aplikasi berubah, bukan dengan memberikan akses administrator sebagai solusi permanen.
+
+### 5. Perlindungan Konfigurasi dengan .gitignore
+
+File .env biasanya digunakan untuk menyimpan konfigurasi lingkungan seperti API key, database URL, password, dan konfigurasi lain yang dapat bersifat rahasia.
+
+File tersebut tidak boleh dimasukkan ke repository publik apabila mengandung kredensial asli.
+
+Pada folder Tugas 14, file .gitignore menyediakan aturan berikut:
+
+| Aturan | Fungsi |
+|---|---|
+| `.env` | Mengabaikan file konfigurasi lingkungan |
+| `*.pem` | Mengabaikan file berformat PEM yang dapat berisi private key |
+| `*.key` | Mengabaikan file key yang berpotensi sensitif |
+| `venv/` | Mengabaikan direktori virtual environment Python |
+| `__pycache__/` | Mengabaikan cache bytecode Python |
+
+Aturan tersebut sudah memadai untuk kebutuhan dasar simulasi Tugas 14. Namun, aturan ini tidak menjamin seluruh jenis file sensitif dapat terdeteksi karena kredensial juga dapat disimpan menggunakan nama atau ekstensi lain.
+
+### 6. Perbedaan .env dan .env.example
+
+| Aspek | .env | .env.example |
+|---|---|---|
+| Isi | Konfigurasi lingkungan yang digunakan aplikasi | Template nama variabel dan placeholder |
+| Kredensial asli | Dapat berisi kredensial asli | Tidak boleh berisi kredensial asli |
+| Git | Harus diabaikan jika memuat konfigurasi rahasia | Boleh dilacak dan dibagikan |
+| Tujuan | Menyediakan konfigurasi lokal | Membantu anggota tim mengetahui konfigurasi yang diperlukan |
+
+File .env.example yang tersedia pada repository ini hanya menyediakan placeholder untuk DUMMY_API_KEY dan DATABASE_URL.
+
+Dengan menggunakan template tersebut, anggota kelompok dapat mengetahui variabel yang diperlukan tanpa harus membagikan nilai kredensial asli melalui GitHub.
+
+Konsep ini berkaitan dengan Tugas 13, yaitu memisahkan konfigurasi dari source code menggunakan environment variable. File .env sendiri tidak otomatis menjadi environment variable; aplikasi atau lingkungan eksekusi harus memuat konfigurasi tersebut melalui mekanisme yang sesuai.
+
+### 7. Keterbatasan .gitignore dan Hubungannya dengan Gitleaks
+
+Git menggunakan .gitignore untuk mengecualikan file yang belum dilacak agar tidak ikut ditambahkan secara normal ke repository.
+
+Namun, terdapat beberapa keterbatasan:
+
+- File yang sudah dilacak Git tidak otomatis berhenti dilacak setelah dimasukkan ke .gitignore.
+- Secret yang sudah ter-commit tidak otomatis hilang dari Git history.
+- Kredensial yang ditulis langsung dalam source code tetap dapat ikut ter-commit.
+- File yang diabaikan masih dapat ditambahkan secara paksa menggunakan git add -f.
+
+Hasil pemindaian Gitleaks oleh Aria menemukan satu pola kredensial pada bad_app.py di Tugas 13. Berdasarkan instruksi repository, nilai tersebut merupakan kredensial dummy yang sengaja disediakan sebagai bahan latihan.
+
+Temuan tersebut menunjukkan bahwa .gitignore tidak cukup untuk mendeteksi kredensial yang ditulis langsung dalam source code. Oleh karena itu, secret scanning diperlukan sebagai lapisan pemeriksaan tambahan.
+
+Apabila kredensial asli sudah bocor, langkah utama adalah mencabut atau menonaktifkan kredensial tersebut, membuat pengganti secara aman, dan memeriksa audit log untuk mengetahui kemungkinan penyalahgunaan. Menghapus kredensial dari file atau menambahkannya ke .gitignore saja tidak membuat kredensial lama menjadi tidak berlaku.
+
+### 8. Rekomendasi Keamanan
+
+- Terapkan least privilege berdasarkan kebutuhan setiap service.
+- Hindari penggunaan access key dengan hak administrator atau root pada aplikasi biasa.
+- Pisahkan kredensial development, testing, dan production.
+- Simpan konfigurasi sensitif melalui secret manager atau environment variable yang dikelola secara aman.
+- Gunakan .gitignore untuk mencegah file konfigurasi lokal yang sensitif ikut ter-commit.
+- Gunakan .env.example sebagai template tanpa kredensial asli.
+- Lakukan secret scanning secara berkala.
+- Gunakan kredensial berumur pendek apabila tersedia, lakukan rotasi sesuai kebutuhan, dan cabut kredensial yang terpapar.
+- Pantau aktivitas penggunaan kredensial melalui audit log.
+
+### Kesimpulan
+
+Least privilege dan .gitignore memiliki fungsi keamanan yang saling melengkapi. .gitignore membantu mengurangi risiko file konfigurasi sensitif masuk ke repository, sedangkan least privilege membatasi dampak apabila suatu kredensial berhasil disalahgunakan.
+
+Kedua mekanisme tersebut perlu didukung oleh secret management, pemindaian kredensial, pemantauan aktivitas, serta prosedur pencabutan dan rotasi kredensial untuk meningkatkan keamanan sistem FoodGo.

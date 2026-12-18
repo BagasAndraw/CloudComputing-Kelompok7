@@ -22,6 +22,52 @@
 - Mencatat pencegahan melalui secret manager/environment, hak minimum, dan perlindungan repository; respons untuk key nyata mencakup revoke/rotate serta pemeriksaan audit log.
 - AI digunakan untuk membantu menyusun analisis dan dokumentasi. Tidak mengubah report Gitleaks Aria, workflow Brian, atau bagian Least Privilege milik Andra.
 
+## Analisis IAM Least Privilege dan .gitignore — M Andra Putra Hendriyanto (103072400138), 2026-12-18
+
+### Proses Analisis
+
+- Meninjau README.md, JURNAL.md, .gitignore, .env.example, laporan Gitleaks, dan workflow GitHub Actions yang telah dikerjakan anggota sebelumnya.
+- Menganalisis konsep least privilege dalam IAM berdasarkan skenario kebocoran access key pada repository publik.
+- Membandingkan risiko penggunaan akses minimal dengan akses administrator.
+- Menyusun ilustrasi pembatasan hak akses untuk dashboard laporan, service pemesanan, service backup, dan developer lingkungan testing.
+- Menjelaskan manfaat pembatasan blast radius serta trade-off dalam pengelolaan kebijakan IAM.
+- Menjelaskan pentingnya pemisahan kredensial antar lingkungan, pemantauan akses, rotasi, dan pencabutan kredensial yang bocor.
+
+### Pemeriksaan .gitignore
+
+- Memeriksa aturan .env, *.pem, *.key, venv/, dan __pycache__/.
+- Memeriksa isi .env.example dan memastikan template hanya memuat placeholder.
+- Menjalankan git check-ignore untuk memeriksa aturan pengecualian berdasarkan nama file dummy tanpa membuat kredensial asli.
+- Memastikan .env.example tidak diabaikan dan tetap dilacak Git.
+- Menilai bahwa aturan .gitignore yang tersedia sudah memadai untuk kebutuhan dasar tugas sehingga tidak diperlukan perubahan konfigurasi.
+
+### Hasil Pengujian
+
+| Pemeriksaan | Hasil | Status |
+|---|---|---|
+| .env | Diabaikan Git | PASS |
+| contoh.pem | Diabaikan Git | PASS |
+| contoh.key | Diabaikan Git | PASS |
+| venv/contoh.py | Diabaikan Git | PASS |
+| __pycache__/contoh.pyc | Diabaikan Git | PASS |
+| .env.example | Tidak diabaikan dan dilacak Git | PASS |
+
+### Hubungan dengan Gitleaks
+
+Menggunakan laporan pemindaian Aria sebagai referensi. Laporan mencatat satu temuan pola kredensial pada bad_app.py di Tugas 13 yang merupakan fixture dummy untuk latihan. Nilai sensitif dalam laporan telah disamarkan.
+
+Analisis menjelaskan bahwa .gitignore tidak menghapus kredensial yang sudah masuk ke Git history dan tidak mencegah kredensial yang ditulis langsung dalam source code.
+
+### Batasan dan Integrasi
+
+- Tidak menjalankan ulang Gitleaks.
+- Tidak menjalankan pengujian GitHub Actions tambahan secara manual.
+- Tidak membuat access key cloud atau kredensial asli.
+- Tidak menerapkan kebijakan IAM pada akun cloud sungguhan. Contoh kebijakan bersifat konseptual.
+- Tidak mengubah .gitignore, .env.example, workflow Brian, laporan Gitleaks Aria, maupun analisis Shared Responsibility milik Bagas.
+- Perubahan hanya dilakukan pada README.md dan JURNAL.md.
+- Integrasi dan finalisasi submission menjadi tanggung jawab Gibran.
+
 ## Log Penggunaan AI (Level 2)
 
 > Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
@@ -31,3 +77,4 @@
 | 2026-12-16 | Codex | Membaca instruksi Tugas 14, memeriksa cara menjalankan Gitleaks seluruh riwayat, menganalisis temuan dengan report yang tidak membocorkan secret, dan mendokumentasikan hasil scan. | Gunakan `detect` yang tersedia pada versi 8.30.1 dengan `--redact=100`; simpan report mentah sementara dan buat salinan JSON yang hanya mempertahankan metadata temuan serta meredaksi `Match`/`Secret`. Klasifikasikan alert di Tugas 13 sebagai fixture dummy sesuai README, bukan kredensial aktif. | Hasil disusun berdasarkan output scan aktual dan README Tugas 14. Report mentah dibuang setelah salinan yang direduksi divalidasi sebagai JSON; nilai sensitif tidak disalin ke dokumentasi. |
 | 2026-12-18 | Codex | Analisis tanggung jawab penyedia dan pengguna pada kasus access key yang masuk repository publik, serta catat kontribusi Bagas. | Penyedia mengamankan infrastruktur dan menyediakan kontrol; pengguna menjaga credential, IAM, repository, dan menangani rotasi serta audit ketika terjadi kebocoran. | Codex menyusun bagian analisis dan jurnal. Hasil Gitleaks Aria dipertahankan dan alert dummy tidak disebut sebagai credential aktif. |
 | 2026-12-18 | ChatGPT | Tanya cara menggunakan GitHub Secrets di workflow Actions tanpa menampilkan nilainya di log. | Gunakan `env` pada langkah workflow dengan ekspresi `${{ secrets.NAMA_SECRET }}`, lalu hindari perintah yang mencetak variabel tersebut secara langsung. | Saran dijadikan referensi untuk memahami cara kerja secret di Actions. Penulisan langkah workflow, logika pengecekan, dan dokumentasinya dikerjakan sendiri. |
+| 2026-12-18 | ChatGPT | Meminta bantuan menganalisis IAM Least Privilege dan perlindungan konfigurasi melalui .gitignore serta .env.example berdasarkan repository Tugas 14. | Menjelaskan pembatasan hak akses, blast radius, risiko akses administrator, keterbatasan .gitignore, dan hubungan dengan Gitleaks. | ChatGPT membantu pemeriksaan repository, memberikan panduan pengujian git check-ignore, dan menyusun draf analisis serta dokumentasi. Contoh IAM bersifat konseptual dan tidak ada kredensial asli yang dibuat. Hasil pemeriksaan lokal dicatat berdasarkan output terminal aktual. |
