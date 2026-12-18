@@ -120,6 +120,28 @@ PaaS mengurangi pekerjaan operasional server tetapi tidak menghilangkan tanggung
 
 PaaS Python standar membatasi kontrol atas paket OS, kernel, driver perangkat, serta konfigurasi host. Jika FoodGo membutuhkan driver perangkat tertentu atau library native yang tidak tersedia di image/runtime platform, instalasi bisa gagal atau tidak dapat dipertahankan setelah build. Pilih IaaS atau PaaS yang mendukung custom container ketika kebutuhan itu mengharuskan paket OS khusus, kontrol versi sistem, konfigurasi jaringan yang lebih rinci, atau akses perangkat. IaaS memberi kontrol lebih besar tetapi tim kembali bertanggung jawab atas patching, proses server, pemantauan, dan backup—seperti yang terlihat pada otomasi container Tugas 11.
 
+## Analisis Kelayakan PaaS — M Andra Putra Hendriyanto
+
+### Keterbatasan PythonAnywhere Beginner
+
+- Jumlah web worker terbatas.
+- Kapasitas penyimpanan terbatas.
+- Akses keluar menuju layanan eksternal dibatasi.
+- Masa aktif aplikasi gratis perlu diperhatikan.
+
+### Kelayakan untuk FoodGo
+
+[Jelaskan mengapa paket gratis sesuai untuk demonstrasi Flask sederhana, tetapi memiliki keterbatasan untuk FoodGo berskala produksi.]
+
+### Validasi Endpoint Publik
+
+[Catat status HTTP halaman utama dan endpoint /health berdasarkan hasil pengujian.]
+
+### Referensi
+
+- https://help.pythonanywhere.com/pages/FreeAccountsFeatures/
+- https://www.pythonanywhere.com/pricing/
+
 ### Kontribusi
 
 | Nama | NIM | Kontribusi |
@@ -127,6 +149,7 @@ PaaS Python standar membatasi kontrol atas paket OS, kernel, driver perangkat, s
 | Aria Restu Pambudi | 103072400168 | Implementasi aplikasi Flask, pengujian lokal, persiapan konfigurasi PaaS, dan dokumentasi perbandingan PaaS dengan IaaS. |
 | Brian Alfredo Adhita Putra | 103072400165 | Deploy aplikasi ke PythonAnywhere, verifikasi endpoint `/` dan `/health` live di `https://bri.pythonanywhere.com`, dan dokumentasi hasil deployment. |
 | Bagas Dwi Andra | 103072400144 | Pengujian lokal aplikasi Flask, verifikasi endpoint `/` dan `/health`, dan dokumentasi hasil. |
+| M Andra Putra Hendriyanto | 103072400138 | Validasi endpoint publik dan analisis kelayakan serta keterbatasan PaaS. |
 
 ### Status bukti
 

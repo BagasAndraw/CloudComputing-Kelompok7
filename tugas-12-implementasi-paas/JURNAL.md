@@ -56,6 +56,25 @@
 - Bukti terminal disimpan sebagai [`bukti/01-local-run.png`](bukti/01-local-run.png) dan [`bukti/02-endpoint-health.png`](bukti/02-endpoint-health.png).
 - Kendala: alias `python3` tidak tersedia di Windows, jadi digunakan `python` versi 3.10.6 sesuai cara Windows di README. Perintah membuka URL melalui shell ditolak oleh kebijakan eksekusi lokal; kedua URL tetap diuji dengan `Invoke-WebRequest` dan memberi HTTP 200. Tidak ada kendala pada aplikasi atau instalasi dependency.
 
+## Kontribusi M Andra Putra Hendriyanto (103072400138) — 2026-12-18
+
+### Validasi Deployment PaaS
+
+- Melakukan pengujian aplikasi FoodGo melalui URL publik PythonAnywhere.
+- Menguji halaman utama dan endpoint /health menggunakan PowerShell.
+- Halaman utama berhasil merespons dengan HTTP 200.
+- Endpoint /health berhasil merespons dengan HTTP 200 dan status ok.
+- Meninjau keterbatasan PythonAnywhere Beginner serta kelayakannya untuk demonstrasi aplikasi FoodGo.
+- Tidak melakukan deployment ulang maupun perubahan source code.
+
+### Bukti Pengujian
+
+- [Validasi endpoint publik](bukti/05-validasi-publik.png)
+
+### Kesimpulan
+
+Aplikasi dapat diakses melalui jaringan publik pada saat pengujian. Pengujian ini berfokus pada ketersediaan dan validasi fungsi aplikasi, bukan pengukuran performa atau skalabilitas.
+
 ### Log Penggunaan AI
 
 | 2026-12-18 | ChatGPT | Tanya cara deploy Flask ke PythonAnywhere tanpa kartu kredit. | Buat akun Beginner, ganti isi flask_app.py dengan kode sendiri, reload dari tab Web. | Langkah diikuti manual. Perintah curl dijalankan sendiri di Bash console PythonAnywhere. |
