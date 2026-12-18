@@ -59,6 +59,14 @@ tugas-04-rpc-message-queue/
 └── bukti/
 ```
 
+## Analisis Kontribusi Bagas
+
+Message Queue cocok untuk notifikasi pembayaran berhasil kepada modul Kurir karena notifikasi ini bersifat asinkron: modul Pembayaran perlu tetap responsif dan tidak perlu menunggu Kurir memproses setiap event. Pada implementasi ini, `publisher.py` mengirim event ke queue RabbitMQ `pembayaran_berhasil`, sedangkan `consumer.py` menerima dan memprosesnya ketika aktif. Queue menjadi perantara sehingga publisher dan consumer tidak harus berjalan pada waktu yang sama.
+
+Bukti yang tersedia menunjukkan bahwa saat consumer tidak aktif, RabbitMQ menampilkan 3 pesan siap (`messages_ready`), 0 pesan unacknowledged, dan 0 consumer. Setelah consumer dijalankan kembali, bukti menunjukkan queue kembali ke 0 pesan siap dan 0 unacknowledged. Ini mendukung bahwa tiga event menunggu di queue dan kemudian dikonsumsi setelah consumer pulih. Message Queue mengurangi ketergantungan langsung antarmodul; sebaliknya, RPC sinkron untuk notifikasi ini akan membuat modul Pembayaran menunggu respons Kurir dan dapat tertahan jika Kurir lambat atau tidak tersedia.
+
+Queue tidak dengan sendirinya menjamin notifikasi sudah diterima atau ditindaklanjuti oleh kurir akhir. Sistem produksi masih perlu mengatur penanganan kegagalan, retry atau dead-letter, pemantauan, dan pemrosesan idempoten. Konfigurasi durable/persistent dalam kode juga bukan bukti bahwa broker tahan terhadap semua jenis kegagalan; pengujian yang tercatat hanya mematikan consumer, bukan RabbitMQ.
+
 ## Rubrik Penilaian (Tugas 4)
 
 | Komponen | Bobot | Kriteria |
@@ -79,3 +87,4 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 | Nama | NIM | Kontribusi |
 |---|---|---|
 | Aria Restu Pambudi | 103072400168 | Implementasi Publisher dan Consumer menggunakan RabbitMQ serta pengujian asynchronous decoupling untuk memastikan pesan tetap tersimpan ketika consumer tidak aktif. |
+| Bagas Dwi Andra | 103072400144 | Analisis kecocokan Message Queue untuk notifikasi kurir asinkron berdasarkan implementasi dan bukti pengujian yang tersedia. |

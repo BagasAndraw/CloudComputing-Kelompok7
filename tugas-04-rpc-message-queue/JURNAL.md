@@ -15,6 +15,12 @@
 - Uji normal juga dilakukan: consumer aktif, publisher mengirim tiga event, consumer menerima ketiganya, dan queue tetap menunjukkan 0 pesan setelah acknowledgement.
 - Kesimpulan percobaan: ketika consumer berhenti, event menunggu di queue RabbitMQ. Publisher selesai tanpa menunggu consumer. Setelah consumer kembali aktif, pesan yang menunggu dikirim dan diproses.
 
+## Kontribusi Bagas Dwi Andra (103072400144)
+- Menyusun analisis mengapa Message Queue sesuai untuk notifikasi pembayaran ke modul Kurir yang bersifat asinkron, berdasarkan alur publisher/consumer RabbitMQ dan batasan pola tersebut.
+- Bukti yang diperiksa: `bukti/03-queue-consumer-off.png`, `bukti/04-consumer-processed.png`, dan `bukti/hasil-message-queue.txt`. Bukti-bukti tersebut menunjukkan 3 pesan siap saat consumer tidak aktif dan queue kosong setelah consumer aktif kembali.
+- Catatan konsistensi: uraian pengujian di atas menyebut total 9 pesan, sedangkan bukti screenshot dan file hasil uji yang diperiksa menunjukkan satu batch 3 pesan. Karena bukti yang tersedia tidak mengonfirmasi angka 9, analisis Bagas menggunakan angka 3 yang terverifikasi pada artefak tersebut.
+- Kendala: terdapat perbedaan jumlah antara uraian jurnal yang sudah ada dan bukti pengujian yang tersedia; tidak ada bukti tambahan yang digunakan untuk mengklaim 9 pesan.
+
 ## Log Penggunaan AI (Level 2)
 
 > Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
@@ -22,3 +28,4 @@
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
 | 2026-12-16 | Codex | Dengan klarifikasi lisan dosen yang disampaikan Aria, bantu mengisi TODO publisher/consumer, menjalankan pengujian RabbitMQ, dan mencatat hasil aktual. | Publisher mendeklarasikan queue durable dan mengirim pesan persistent; consumer memakai manual acknowledgement setelah pemrosesan. Pengujian memperlihatkan event menunggu di queue saat consumer mati. | Codex digunakan untuk implementasi, debugging, pengujian, dan dokumentasi sesuai izin lisan dosen yang disampaikan Aria. Log dan angka dicatat dari eksekusi aktual. Ketentuan AI tertulis di README dan RUBRIK-UMUM tetap dibiarkan apa adanya. |
+| 2026-12-18 | Codex | Bantu menyusun analisis kecocokan Message Queue untuk notifikasi kurir asinkron dan membandingkan klaim jumlah pesan di jurnal dengan bukti Tugas 04. | Queue memisahkan publisher dari consumer; bukti yang diperiksa menunjukkan 3 pesan siap ketika consumer berhenti dan queue kosong setelah consumer kembali. Analisis juga perlu menjelaskan bahwa queue tidak menjamin kurir akhir telah menindaklanjuti notifikasi. | Codex membantu menghasilkan draf analisis dan memeriksa README, jurnal, kode, serta bukti yang tersedia. Penggunaan AI dicatat; angka yang tidak didukung bukti tidak dipakai sebagai hasil terverifikasi. |
