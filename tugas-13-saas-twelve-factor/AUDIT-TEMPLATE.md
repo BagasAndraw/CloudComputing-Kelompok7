@@ -1,6 +1,6 @@
 # Laporan Audit Twelve-Factor App — `bad_app.py`
 
-**Kelompok:** [nama kelompok]
+**Kelompok:** Kelompok 7 (Aria Restu Pambudi, Bagas Dwi Andra, Brian Alfredo Adhita Putra, M Andra Putra Hendriyanto, M Gibran Khalilullah)
 
 ## Factor I — Codebase
 
@@ -42,17 +42,15 @@ Fungsi `catat_log()` membuat direktori tujuan secara otomatis, menggunakan mode 
 
 Pengujian pada Windows membuktikan bahwa aplikasi berhasil menggunakan custom path, membuat direktori baru, mempertahankan isi log sebelumnya, dan menggunakan lokasi default. Pengujian dengan lokasi yang tidak valid menghasilkan RuntimeError dan exit code 1 sesuai perilaku yang diharapkan.
 
-Perbaikan ini berfokus pada Factor III (Config), yaitu memisahkan konfigurasi lokasi log dari source code. Untuk penerapan Factor XI secara penuh, log dapat dialirkan melalui standard output dan dikelola oleh lingkungan eksekusi.**Temuan 2:** Pada `bad_app.py`, konfigurasi `LOG_PATH` menggunakan path absolut `/Users/developer-a/foodgo/logs/app.log` yang bergantung pada struktur direktori komputer developer tertentu. Path tersebut belum tentu tersedia pada Windows maupun server produksi sehingga dapat menyebabkan kegagalan penulisan log.
-
-**Perbaikan 2:** Lokasi file log pada `fixed_app.py` diatur melalui environment variable `LOG_PATH` dengan menggunakan `pathlib.Path`. Jika environment variable tidak tersedia atau kosong, aplikasi menggunakan lokasi default `logs/app.log` yang relatif terhadap working directory.
-
-Fungsi `catat_log()` membuat direktori tujuan secara otomatis, menggunakan mode append dengan encoding UTF-8, dan menangani kegagalan penulisan melalui RuntimeError.
-
-Pengujian pada Windows membuktikan bahwa aplikasi berhasil menggunakan custom path, membuat direktori baru, mempertahankan isi log sebelumnya, dan menggunakan lokasi default. Pengujian dengan lokasi yang tidak valid menghasilkan RuntimeError dan exit code 1 sesuai perilaku yang diharapkan.
-
 Perbaikan ini berfokus pada Factor III (Config), yaitu memisahkan konfigurasi lokasi log dari source code. Untuk penerapan Factor XI secara penuh, log dapat dialirkan melalui standard output dan dikelola oleh lingkungan eksekusi.
+
+### Mengapa Konfigurasi Harus di Environment Variable (Bukan Hardcoded)
+
+Menyimpan konfigurasi di environment variable memisahkan pengaturan yang berubah antar-lingkungan (*development*, *staging*, *production*) dari source code yang sama. Jika kredensial atau path tetap ditulis langsung di kode, skenario kegagalan konkret dapat terjadi: (1) kredensial database atau payment API key ter-commit ke repositori publik dan segera disalahgunakan pihak tidak berwenang (dibahas lebih lanjut di Tugas 14), dan (2) aplikasi gagal berjalan saat dipindahkan ke OS atau server berbeda karena path absolut milik developer tidak ditemukan.
 
 ## Ringkasan Perubahan di `fixed_app.py`
 
+- Bagian Bagas: mendeklarasikan dependency langsung `requests==2.34.2` secara eksplisit di `app/requirements.txt`.
 - Bagian Brian: database URL, payment API key, dan payment endpoint dibaca dari environment variable wajib; tidak ada nilai konfigurasi rahasia default atau output log yang menampilkan nilainya.
-- Bagian Andra Putra: lokasi log dapat dikonfigurasi melalui environment variable LOG_PATH, menggunakan pathlib, menyediakan lokasi default relatif, membuat direktori secara otomatis, mempertahankan isi log, dan menangani kegagalan penulisan file.
+- Bagian Andra Putra: lokasi log dapat dikonfigurasi melalui environment variable `LOG_PATH`, menggunakan `pathlib`, menyediakan lokasi default relatif, membuat direktori secara otomatis, mempertahankan isi log, dan menangani kegagalan penulisan file.
+- Bagian Gibran (Integrasi & Validasi): memverifikasi `app/bad_app.py` tetap utuh, menguji `py_compile`, instalasi `app/requirements.txt` pada virtual environment terisolasi (`requests==2.34.2`), pengujian fail-fast saat environment variable kosong, pengujian nilai dummy + custom `LOG_PATH` tanpa kebocoran secret di stdout, serta merapikan laporan audit (`bukti/hasil-uji-integrasi-gibran.txt`).

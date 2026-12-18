@@ -58,5 +58,14 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 | Nama | NIM | Kontribusi |
 |---|---|---|
 | Aria Restu Pambudi | 103072400168 | Audit Factor I — Codebase berdasarkan struktur repository dan berkas `bad_app.py` yang tersedia. |
+| Bagas Dwi Andra | 103072400144 | Audit & perbaikan Factor II — Dependencies dengan mengunci `requests==2.34.2` pada `app/requirements.txt` serta pengujian instalasi venv. |
 | Brian Alfredo Adhita Putra | 103072400165 | Perbaikan Factor III — memindahkan database URL, payment API key, dan payment endpoint ke environment variable wajib. |
 | M Andra Putra Hendriyanto | 103072400138 | Memperbaiki path log hardcoded menggunakan environment variable dan pathlib, melakukan pengujian portable logging, serta melengkapi audit Factor III. |
+| M Gibran Khalilullah | 103072430014 | Integrasi akhir, pengujian menyeluruh `fixed_app.py` & `requirements.txt` di venv terisolasi, pembersihan duplikasi `AUDIT-TEMPLATE.md`, serta audit rubrik Tugas 13. |
+
+## Ringkasan Hasil Audit & Validasi Akhir — M Gibran Khalilullah
+
+- **Factor I (Codebase):** Satu codebase terlacak di Git tanpa salinan source terpisah per lingkungan; `app/bad_app.py` dipertahankan utuh sebagai bukti *before*.
+- **Factor II (Dependencies):** `app/requirements.txt` mengunci `requests==2.34.2` dan terverifikasi terpasang bersih pada virtual environment terisolasi (Python 3.12.10).
+- **Factor III (Config):** `app/fixed_app.py` membaca `DATABASE_URL`, `PAYMENT_API_KEY`, `PAYMENT_API_URL`, dan `LOG_PATH` dari environment variable, berhenti aman (*fail-fast*) bila variabel wajib kosong, tidak mencetak secret ke stdout, dan menulis log secara portabel (`pathlib.Path`).
+- **Laporan & Bukti:** Laporan lengkap tersedia di [`AUDIT-TEMPLATE.md`](AUDIT-TEMPLATE.md) dan log validasi integrasi tersimpan di [`bukti/hasil-uji-integrasi-gibran.txt`](bukti/hasil-uji-integrasi-gibran.txt).

@@ -1,0 +1,5 @@
+﻿1. py_compile fixed_app.py: PASS (exit 0)
+2. venv install requirements.txt & import requests: PASS (requests==2.34.2)
+3. Missing DATABASE_URL test: exit=1 | msg=Traceback (most recent call last):   File "C:\Users\Gebext\.gemini\antigravity\scratch\CloudComputing-Kelompok7\tugas-13-saas-twelve-factor\app\fixed_app.py", line 22, in <module>     DATABASE_URL = required_env("DATABASE_URL")                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^   File "C:\Users\Gebext\.gemini\antigravity\scratch\CloudComputing-Kelompok7\tugas-13-saas-twelve-factor\app\fixed_app.py", line 18, in required_env     raise RuntimeError(f"Environment variable {name} wajib diatur.") RuntimeError: Environment variable DATABASE_URL wajib diatur.
+4. Valid dummy env + custom LOG_PATH run 1: Aplikasi dimulai; konfigurasi wajib berhasil dibaca. | secret_leaked=False
+5. Append log check after 2 runs: lines=2 | content=Aplikasi dimulai ; Aplikasi dimulai
