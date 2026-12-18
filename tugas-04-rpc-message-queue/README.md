@@ -87,34 +87,39 @@ Message Queue bekerja secara asinkron: pengirim (publisher) menaruh pesan di ant
 
 ## Analisis Reliabilitas Message Queue — M Andra Putra Hendriyanto (103072400138)
 
-### Mekanisme Reliabilitas
+## Analisis Kecocokan RPC — M Andra Putra Hendriyanto (103072400138)
 
-| Mekanisme | Fungsi |
-|---|---|
-| durable=True | Mempertahankan antrean ketika broker melakukan restart secara normal. |
-| delivery_mode=2 | Menandai pesan sebagai persistent. |
-| auto_ack=False | Menggunakan acknowledgement manual. |
-| basic_ack() | Mengonfirmasi pesan yang berhasil diproses. |
-| basic_nack() | Menolak pesan yang gagal diproses. |
+### RPC untuk Pemeriksaan Saldo
 
-### Keterbatasan
+Remote Procedure Call (RPC) cocok digunakan ketika suatu modul membutuhkan hasil dari modul lain secara langsung sebelum melanjutkan prosesnya.
 
-- Publisher confirms belum diterapkan.
-- Pesan yang ditolak dengan requeue=False tidak dikirim ulang.
-- Dead-letter queue belum dikonfigurasi.
-- Sistem belum menjamin pemrosesan exactly-once.
+Dalam studi kasus FoodGo, modul Pesanan perlu mengetahui saldo pengguna dari modul Pembayaran sebelum menentukan apakah transaksi dapat dilanjutkan.
 
-### Rekomendasi Pengembangan
+RPC cocok untuk pemeriksaan saldo karena:
 
-- Publisher confirms.
-- Retry terbatas untuk kegagalan sementara.
-- Dead-letter queue untuk pesan bermasalah.
-- Pemrosesan idempoten untuk menghindari efek duplikasi.
+- **Respons sinkron:** Modul Pesanan menunggu hasil pemeriksaan saldo dari modul Pembayaran.
+- **Pengambilan keputusan langsung:** Hasil pemeriksaan digunakan untuk menentukan apakah transaksi dapat dilanjutkan atau ditolak.
+- **Alur komunikasi sederhana:** Modul Pesanan dapat memanggil fungsi `cek_saldo(user_id)` dan menerima nilai hasil pemeriksaan tanpa membutuhkan antrean respons tambahan.
 
-### Referensi
+### Contoh Skenario
 
-- https://www.rabbitmq.com/docs/confirms
-- https://www.rabbitmq.com/docs/reliability
+1. Pengguna melakukan pemesanan dengan total pembayaran Rp20.000.
+2. Modul Pesanan memanggil fungsi `cek_saldo("user1")` pada modul Pembayaran melalui RPC.
+3. Modul Pembayaran mengembalikan informasi saldo sebesar Rp50.000.
+4. Modul Pesanan dapat melanjutkan permintaan pembayaran karena saldo mencukupi.
+5. Modul Pembayaran tetap perlu memvalidasi saldo kembali ketika memproses transaksi untuk menghindari masalah perubahan saldo secara bersamaan.
+
+### Keterbatasan RPC
+
+- Modul pemanggil harus menunggu respons dari layanan tujuan.
+- Gangguan jaringan atau server yang tidak tersedia dapat menyebabkan permintaan gagal.
+- Timeout dan penanganan error diperlukan agar modul pemanggil tidak menunggu tanpa batas.
+
+### Kesimpulan
+
+RPC lebih sesuai untuk operasi pemeriksaan saldo yang membutuhkan respons langsung sebagai dasar pengambilan keputusan. Pemilihan RPC didasarkan pada kebutuhan komunikasi sinkron, bukan semata-mata kecepatan komunikasi.
+
+Analisis ini bersifat konseptual berdasarkan studi kasus FoodGo dan skeleton RPC yang tersedia. Kelompok menggunakan Jalur B (Message Queue) sebagai implementasi utama.
 
 ## Rubrik Penilaian (Tugas 4)
 
@@ -138,4 +143,4 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 | Aria Restu Pambudi | 103072400168 | Implementasi Publisher dan Consumer menggunakan RabbitMQ serta pengujian asynchronous decoupling untuk memastikan pesan tetap tersimpan ketika consumer tidak aktif. |
 | Bagas Dwi Andra | 103072400144 | Analisis kecocokan Message Queue untuk notifikasi kurir asinkron berdasarkan implementasi dan bukti pengujian yang tersedia. |
 | Brian Alfredo Adhita Putra | 103072400165 | Analisis mengapa Message Queue kurang cocok untuk pemeriksaan saldo yang membutuhkan jawaban langsung, dan kapan RPC sinkron lebih tepat digunakan. |
-| M Andra Putra Hendriyanto | 103072400138 | Analisis reliabilitas Message Queue, acknowledgement, dan penanganan kegagalan. |
+| M Andra Putra Hendriyanto | 103072400138 | Analisis kapan RPC cocok digunakan untuk permintaan pemeriksaan saldo yang membutuhkan respons langsung. |

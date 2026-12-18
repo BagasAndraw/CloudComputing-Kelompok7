@@ -30,12 +30,26 @@
 
 ## Kontribusi M Andra Putra Hendriyanto (103072400138)
 
-- Meninjau publisher.py dan consumer.py.
-- Mempelajari mekanisme durable queue, persistent message, ACK, dan NACK.
-- Mengidentifikasi keterbatasan reliabilitas implementasi.
-- Mempertimbangkan penggunaan publisher confirms, retry, dead-letter queue, dan idempotency sebagai pengembangan.
-- Menggunakan hasil pengujian anggota sebelumnya sebagai referensi.
-- Tidak mengubah source code atau melakukan pengujian tambahan.
+**Tanggal:** 18 Desember 2026
+
+### Pekerjaan yang dilakukan
+
+- Meninjau README.md, JURNAL.md, dan skeleton RPC yang tersedia.
+- Melakukan revisi terhadap analisis reliabilitas Message Queue sebelumnya berdasarkan klarifikasi pembagian tugas kelompok.
+- Menganalisis kecocokan RPC untuk pemeriksaan saldo yang membutuhkan respons langsung.
+- Menjelaskan alur komunikasi antara modul Pesanan dan modul Pembayaran dalam studi kasus FoodGo.
+- Mengidentifikasi keterbatasan komunikasi sinkron, termasuk kebutuhan timeout dan penanganan kegagalan.
+
+### Hasil
+
+- RPC cocok untuk pemeriksaan saldo karena modul Pesanan membutuhkan hasil sebelum menentukan langkah berikutnya.
+- Pemeriksaan saldo tidak menggantikan validasi saldo ketika transaksi pembayaran dilakukan.
+- Analisis dilakukan secara konseptual tanpa mengubah source code maupun melakukan pengujian RPC tambahan.
+
+### Kendala
+
+- Pembagian tugas awal kurang jelas sehingga analisis sebelumnya berfokus pada reliabilitas Message Queue.
+- Analisis kemudian disesuaikan berdasarkan klarifikasi pembagian tugas melalui WhatsApp kelompok.
 
 ## Log Penggunaan AI (Level 2)
 
@@ -47,3 +61,4 @@
 | 2026-12-16 | Codex | Dengan klarifikasi lisan dosen yang disampaikan Aria, bantu mengisi TODO publisher/consumer, menjalankan pengujian RabbitMQ, dan mencatat hasil aktual. | Publisher mendeklarasikan queue durable dan mengirim pesan persistent; consumer memakai manual acknowledgement setelah pemrosesan. Pengujian memperlihatkan event menunggu di queue saat consumer mati. | Codex digunakan untuk implementasi, debugging, pengujian, dan dokumentasi sesuai izin lisan dosen yang disampaikan Aria. Log dan angka dicatat dari eksekusi aktual. Ketentuan AI tertulis di README dan RUBRIK-UMUM tetap dibiarkan apa adanya. |
 | 2026-12-18 | Codex | Bantu menyusun analisis kecocokan Message Queue untuk notifikasi kurir asinkron dan membandingkan klaim jumlah pesan di jurnal dengan bukti Tugas 04. | Queue memisahkan publisher dari consumer; bukti yang diperiksa menunjukkan 3 pesan siap ketika consumer berhenti dan queue kosong setelah consumer kembali. Analisis juga perlu menjelaskan bahwa queue tidak menjamin kurir akhir telah menindaklanjuti notifikasi. | Codex membantu menghasilkan draf analisis dan memeriksa README, jurnal, kode, serta bukti yang tersedia. Penggunaan AI dicatat; angka yang tidak didukung bukti tidak dipakai sebagai hasil terverifikasi. |
 | 2026-12-18 | ChatGPT | Meminta bantuan memahami reliabilitas RabbitMQ dan penanganan kegagalan pesan. | Menjelaskan durable queue, persistent message, ACK, NACK, dan memberikan kerangka analisis. | Digunakan sebagai referensi analisis berdasarkan source code yang tersedia. |
+| 2026-12-18 | ChatGPT | Meminta revisi analisis Tugas 4 berdasarkan pembagian tugas terbaru melalui WhatsApp. | Meninjau ketidaksesuaian analisis sebelumnya dan memberikan draf pembahasan RPC sinkron, pemeriksaan saldo, serta keterbatasannya. | Bantuan AI digunakan sebagai bahan revisi analisis dan dokumentasi berdasarkan studi kasus FoodGo. |
