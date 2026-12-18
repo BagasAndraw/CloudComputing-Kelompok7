@@ -1,0 +1,2 @@
+﻿[tanpa Lock] Total pesanan diproses: 100 (seharusnya 100)
+[dengan Lock] Total pesanan diproses: 100 (seharusnya 100)

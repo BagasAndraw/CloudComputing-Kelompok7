@@ -51,6 +51,11 @@
 - Pengujian menggunakan Docker image terpisah.
 - Tidak melakukan pengukuran penggunaan CPU maupun memori.
 
+## Integrasi Akhir & Audit Rubrik — M Gibran Khalilullah (103072430014), 2026-12-18
+- Menjalankan verifikasi lokal menggunakan Python 3.12.10: `python -m py_compile src/order_simulator.py` (PASS) dan `python src/order_simulator.py --mode both` (`[tanpa Lock] 100`, `[dengan Lock] 100`; output disimpan di [`bukti/hasil-uji-integrasi-gibran.txt`](bukti/hasil-uji-integrasi-gibran.txt)).
+- Mengaudit kelengkapan artefak Tugas 3 (`src/order_simulator.py`, `Dockerfile`, bukti screenshot Docker di `bukti/`, dan analisis di `README.md`) tanpa mengubah kode maupun tulisan anggota sebelumnya.
+- Catatan audit: placeholder `[jumlah]` pada tabel M Andra dibiarkan apa adanya agar tidak menimpa bagian anggota lain.
+
 ## Log Penggunaan AI (Level 2)
 
 > Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
@@ -60,3 +65,4 @@
 | 2026-12-18 | ChatGPT | Tanya flag apa yang sebaiknya ditambahkan pada pip install di Dockerfile supaya image lebih ringan. | Gunakan `--no-cache-dir` agar pip tidak menyimpan cache yang tidak diperlukan di dalam image. | Hanya flag itu yang diambil. Pemilihan base image, penulisan CMD, proses build, dan pengujian dikerjakan sendiri. |
 | 2026-12-18 | ChatGPT | Meminta saran Codex untuk memberikan penyusunan analisis tentang threading, perbandingan hasil counter, dan mekanisme Lock. | Menyusun penjelasan perbedaan overhead proses dan thread, variasi hasil no-lock, serta bagian kritis yang dilindungi Lock. | Draf analisis disusun dengan merujuk angka yang tercatat di jurnal; anggota perlu meninjau dan memastikan narasi sesuai pemahamannya sebelum diserahkan. |
 | 2026-12-18 | ChatGPT | Meminta panduan analisis containerization, validasi Docker, dan troubleshooting WSL serta Windows Hypervisor. | Memberikan panduan pengujian lokal, Docker build, Docker run, diagnosis kendala virtualisasi, dan kerangka dokumentasi. | Pengujian dan pengambilan screenshot dilakukan langsung oleh Andra. Dokumentasi dilengkapi berdasarkan hasil terminal aktual. |
+| 2026-12-18 | Antigravity AI | Menjalankan verifikasi lokal `src/order_simulator.py`, mengaudit kelengkapan artefak & rubrik Tugas 3, serta melengkapi catatan integrasi di `README.md` dan `JURNAL.md` untuk M Gibran Khalilullah. | AI menjalankan `py_compile` dan `--mode both` di Python 3.12.10, memeriksa kelengkapan bukti Docker, serta menyusun ringkasan audit integrasi tanpa mengubah bagian anggota lain. | AI menjalankan pengujian nyata di lingkungan lokal, menyimpan log ke `bukti/hasil-uji-integrasi-gibran.txt`, dan menambahkan bagian integrasi atas permintaan M Gibran Khalilullah. Kebijakan tertulis Level 2 pada repository tidak diubah. |

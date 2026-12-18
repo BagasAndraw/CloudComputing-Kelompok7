@@ -152,3 +152,9 @@ Pengujian ini berfokus pada validasi fungsional, bukan pengukuran performa CPU d
 | Brian Alfredo Adhita Putra | 103072400165 | Melengkapi Dockerfile, build image, menjalankan container, dan mendokumentasikan hasilnya. |
 | Bagas Dwi Andra | 103072400144 | Menganalisis alasan penggunaan threading dibandingkan proses OS, membandingkan hasil counter tanpa dan dengan Lock, serta menjelaskan mekanisme Lock pada README. |
 | M Andra Putra Hendriyanto | 103072400138 | Analisis containerization, portabilitas aplikasi, dan pengujian mandiri menggunakan Python lokal serta Docker. |
+| M Gibran Khalilullah | 103072430014 | Integrasi akhir, verifikasi eksekusi lokal `order_simulator.py` (Python 3.12.10), pemeriksaan kelengkapan bukti, dan audit rubrik Tugas 3. |
+
+## 4. Integrasi Akhir & Audit Rubrik — M Gibran Khalilullah
+
+- **Verifikasi lokal aktual (`bukti/hasil-uji-integrasi-gibran.txt`):** `python -m py_compile src/order_simulator.py` lulus tanpa error, dan eksekusi `python src/order_simulator.py --mode both` pada Python 3.12.10 menghasilkan `[tanpa Lock] Total pesanan diproses: 100` serta `[dengan Lock] Total pesanan diproses: 100`. Hasil `no-lock` yang sesekali mencapai 100 mempertegas sifat *non-deterministik* dari *race condition* (berbeda dengan 5 percobaan Aria sebelumnya yang menghasilkan 92, 87, 86, 98, 87), sedangkan mode `with-lock` selalu konsisten mencapai 100.
+- **Audit kelengkapan rubrik:** Implementasi multithreading & `threading.Lock()` (`src/order_simulator.py`), `Dockerfile` (`python:3.11-slim`), bukti eksekusi lokal & Docker (`bukti/04-docker-container-run.png` s.d. `07-gambar-docker.png`), serta analisis threading, Lock, dan containerization seluruhnya telah tersedia dan selaras. *(Catatan: pada Bagian 3 masih terdapat beberapa placeholder `[jumlah]`/`[Bandingkan...]` dari M Andra yang dibiarkan tidak diubah agar tidak menimpa tulisan anggota lain.)*
