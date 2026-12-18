@@ -68,13 +68,12 @@ Contoh versi di atas merupakan ilustrasi. Belum ada simulasi, diskusi kelompok, 
 - **Trade-off:** Koordinasi urutan operasi dapat menambah latensi ketika terjadi gangguan komunikasi antarreplika.
 - **Pertanyaan untuk diskusi:** Apakah seluruh pembacaan status memerlukan jaminan urutan yang sama, atau cukup menjamin status yang dibaca pelanggan tidak kembali ke versi sebelumnya?
 
-### Pertimbangan pemilihan skenario
+### Finalisasi Skenario Tambahan — 2026-12-18
 
-- Rating restoran menjadi kandidat untuk menunjukkan penggunaan Eventual Consistency pada data yang masih dapat mentoleransi keterlambatan pembaruan.
-- Perubahan alamat pengiriman menjadi kandidat untuk memperlihatkan kebutuhan Read-Your-Writes di luar kasus saldo e-wallet.
-- Pembaruan status pengiriman menjadi kandidat untuk membahas pentingnya kesamaan urutan operasi pada replika.
-
-Ketiga skenario merupakan bahan brainstorming untuk dipertimbangkan oleh kelompok. Pemilihan skenario akhir untuk README belum ditetapkan. Tidak ada implementasi kode, pengujian simulasi, atau diskusi kelompok yang dilakukan dalam sesi brainstorming ini.
+- Memilih skenario rating dan ulasan restoran sebagai skenario tambahan Tugas 7.
+- Mempertimbangkan Eventual Consistency karena keterlambatan pembaruan rating masih dapat ditoleransi.
+- Mengembangkan analisis berdasarkan hasil brainstorming sebelumnya dan mendokumentasikannya pada README.md.
+- Tidak melakukan perubahan source code atau pengujian simulasi tambahan.
 
 ## Catatan Audit Integrasi & Checklist Finalisasi — M Gibran Khalilullah (103072430014), 2026-12-17
 
@@ -106,3 +105,4 @@ Sesuai batas Level 2 (AI tidak mengisikan `# TODO` kode secara langsung), beriku
 | 2026-12-13 | ChatGPT/Codex | Brainstorm komponen dan urutan untuk dua sequence diagram Tugas 7, mekanisme Read-Your-Writes, versi/timestamp, pilihan saat Bandung tertinggal, trade-off, dan checklist; jangan hasilkan diagram Mermaid final atau ubah README. | Diagram tanpa jaminan perlu memperlihatkan write di Jakarta, replikasi tertunda, read saldo lama di Bandung dan titik penolakan. Diagram solusi perlu membawa versi minimum per dompet, membandingkan versi yang sudah diterapkan di Bandung, lalu menunggu terbatas atau mengarahkan read ke replika yang memenuhi versi sebelum saldo dievaluasi. Gunakan versi monotonik, bedakan pesan diterima dari perubahan yang sudah diterapkan, dan ingat bahwa Read-Your-Writes tidak membuat debit atomik. | Belum diolah menjadi diagram oleh anggota dalam sesi ini. Anggota perlu menentukan pilihan akhir kelompok, menyusun diagram sendiri, dan mencocokkannya dengan README. Pengguna menyampaikan dosen pernah mengizinkan AI secara bebas; sesi ini mengikuti batas brainstorming yang tertulis. Tidak ada diskusi atau review manusia yang diklaim. |
 | 2026-12-17 | ChatGPT | Brainstorming tiga skenario tambahan konsistensi data pada FoodGo, pemilihan model konsistensi, dampak bisnis, mekanisme, dan trade-off. | Mempertimbangkan Eventual Consistency untuk rating restoran, Read-Your-Writes untuk perubahan alamat pelanggan, serta Sequential Consistency untuk pembaruan status pengiriman. | ChatGPT memberikan ide dan kerangka tiga skenario sebagai bahan diskusi kelompok. Pemilihan skenario akhir dan pengolahan analisis untuk README belum dilakukan. Tidak ada implementasi kode atau pengujian simulasi dalam sesi ini. |
 | 2026-12-17 | Antigravity AI | Melakukan audit integrasi `README.md` & `JURNAL.md` Tugas 7 terhadap rubrik serta menyusun checklist implementasi manual untuk simulasi opsional `src/replica_simulation.py` bagi M Gibran Khalilullah sesuai batas Level 2. | AI memetakan bagian yang sudah ada di `README.md` (analisis Aria) vs bagian yang masih berupa draf brainstorming di `JURNAL.md` (Bagas, Brian, M Andra) serta menyusun checklist langkah manual untuk TODO 1–3 `replica_simulation.py`. | AI mencatat hasil audit dan checklist di `JURNAL.md` tanpa mengubah `README.md` atau mengisi kode `# TODO` di `src/replica_simulation.py`, mengikuti kebijakan Level 2 yang tertulis di repository. Finalisasi manual `README.md` dan simulasi tetap perlu dilakukan anggota kelompok. |
+| 2026-12-18 | ChatGPT | Meminta bantuan memilih salah satu dari tiga skenario konsistensi data yang telah disusun. | Merekomendasikan skenario rating restoran dengan Eventual Consistency dan memberikan kerangka pembahasan. | Digunakan sebagai bahan pemilihan skenario dan penyusunan analisis README.md. |

@@ -53,6 +53,30 @@ Sequential Consistency lebih tepat untuk keputusan saldo karena replika tidak se
 
 Karena pelanggan melakukan top-up di Jakarta lalu berpindah ke Bandung, diperlukan pula jaminan client-centric **Read-Your-Writes**: pelanggan tidak boleh membaca saldo yang lebih lama daripada top-up miliknya yang sudah berhasil. Detail mekanisme jaminan client-centric menjadi bagian analisis anggota yang bertanggung jawab atas bagian tersebut.
 
+## Skenario Tambahan — M Andra Putra Hendriyanto (103072400138)
+
+### Rating dan Ulasan Restoran
+
+**Permasalahan:**
+- Pelanggan mengganti rating restoran dari server jakarta.
+- Karena aplikasinya ngehang, server bandung menampilkan rating restoran yang lama.
+
+**Model Konsistensi:**
+- Eventual Consistency.
+
+**Alasan Pemilihan:**
+- karena sementara ratingnya dapat dibiarkan/toleransi.
+- Tidak berpengaruh pada keaslian transaksi pembayaran .
+- Seluruh replika akan mencapai kondisi konsisten setelah pembaruan selesai direplikasi, apabila tidak ada pembaruan baru.
+
+**Dampak Bisnis:**
+- pencarian resto masih bisa digunakan.
+- Pelanggan mungkin terpengaruh terhadap rating resto yang berbeda.
+
+**Trade-off:**
+- Respons sistem tetap cepat tanpa harus menunggu sinkronisasi seluruh replika.
+- Informasi rating tidak selalu mencerminkan pembaruan terbaru.
+
 ---
 
 ## Batasan Penggunaan AI (Level 2)
