@@ -122,6 +122,28 @@ Akibatnya counter mencapai jumlah target 100. Konsekuensinya, akses ke bagian
 terlindungi menjadi berurutan; bagian kritis perlu dijaga tetap singkat agar
 waktu tunggu thread tidak bertambah tanpa perlu.
 
+## 3. Analisis Containerization dan Portabilitas — M Andra Putra Hendriyanto
+
+### Containerization
+
+- **Isolasi lingkungan:** Docker menyediakan lingkungan eksekusi aplikasi yang terpisah dari konfigurasi Python pada komputer pengguna.
+- **Base image:** Penggunaan python:3.11-slim menyediakan runtime Python dengan paket sistem yang relatif minimal.
+- **Portabilitas:** Aplikasi dapat didistribusikan bersama lingkungan eksekusinya tanpa mengharuskan seluruh pengguna memasang versi Python yang sama.
+- **Efisiensi:** Container umumnya memiliki overhead lebih rendah dibandingkan virtual machine penuh karena berbagi kernel Linux. Pada Windows, Docker Desktop menggunakan lingkungan Linux melalui WSL 2.
+
+### Hasil Validasi
+
+| Lingkungan | Tanpa Lock | Dengan Lock |
+|---|---|---|
+| Python lokal | [jumlah] | [jumlah] |
+| Docker container | [jumlah] | [jumlah] |
+
+### Kesimpulan
+
+[Bandingkan hasil pengujian lokal dengan Docker. Jelaskan apakah mekanisme Lock memberikan hasil yang konsisten.]
+
+Pengujian ini berfokus pada validasi fungsional, bukan pengukuran performa CPU dan penggunaan memori.
+
 ## Pembagian Tugas
 
 | Nama | NIM | Kontribusi |
@@ -129,3 +151,4 @@ waktu tunggu thread tidak bertambah tanpa perlu.
 | Aria Restu Pambudi | 103072400168 | Mengaudit dan menguji implementasi multithreading pada simulasi pemrosesan pesanan FoodGo, serta menganalisis race condition dan penerapan Lock sebagai mekanisme sinkronisasi. |
 | Brian Alfredo Adhita Putra | 103072400165 | Melengkapi Dockerfile, build image, menjalankan container, dan mendokumentasikan hasilnya. |
 | Bagas Dwi Andra | 103072400144 | Menganalisis alasan penggunaan threading dibandingkan proses OS, membandingkan hasil counter tanpa dan dengan Lock, serta menjelaskan mekanisme Lock pada README. |
+| M Andra Putra Hendriyanto | 103072400138 | Analisis containerization, portabilitas aplikasi, dan pengujian mandiri menggunakan Python lokal serta Docker. |

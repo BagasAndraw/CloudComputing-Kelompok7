@@ -18,6 +18,39 @@
 - Tidak ada kendala build. Flag `--no-cache-dir` ditambahkan pada pip install untuk menjaga ukuran image tetap kecil.
 - Screenshot output container disimpan di [`bukti/04-docker-container-run.png`](bukti/04-docker-container-run.png).
 
+## Kontribusi M Andra Putra Hendriyanto (103072400138) — 2026-12-18
+
+### Lingkungan Pengujian
+
+- **Sistem operasi:** Windows
+- **Python lokal:** [versi Python]
+- **Python container:** [versi Python Docker]
+- **Docker image:** foodgo-order-sim-andra
+- **Ukuran image:** [ukuran image]
+
+### Hasil Pengujian
+
+| Pengujian | Hasil Aktual |
+|---|---|
+| Python tanpa Lock | [jumlah] dari 100 |
+| Python dengan Lock | [jumlah] dari 100 |
+| Docker build | [hasil] |
+| Docker tanpa Lock | [jumlah] dari 100 |
+| Docker dengan Lock | [jumlah] dari 100 |
+
+### Bukti Pengujian
+
+- [Validasi Python lokal](bukti/05-validasi-lokal.png)
+- [Validasi Docker](bukti/06-validasi-docker.png)
+- [Informasi Docker image](bukti/07-gambar-docker.png)
+
+### Catatan Integrasi
+
+- Tidak mengubah order_simulator.py.
+- Tidak mengubah Dockerfile milik anggota lain.
+- Pengujian menggunakan Docker image terpisah.
+- Tidak melakukan pengukuran penggunaan CPU maupun memori.
+
 ## Log Penggunaan AI (Level 2)
 
 > Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
@@ -26,3 +59,4 @@
 |---|---|---|---|---|
 | 2026-12-18 | ChatGPT | Tanya flag apa yang sebaiknya ditambahkan pada pip install di Dockerfile supaya image lebih ringan. | Gunakan `--no-cache-dir` agar pip tidak menyimpan cache yang tidak diperlukan di dalam image. | Hanya flag itu yang diambil. Pemilihan base image, penulisan CMD, proses build, dan pengujian dikerjakan sendiri. |
 | 2026-12-18 | ChatGPT | Meminta saran Codex untuk memberikan penyusunan analisis tentang threading, perbandingan hasil counter, dan mekanisme Lock. | Menyusun penjelasan perbedaan overhead proses dan thread, variasi hasil no-lock, serta bagian kritis yang dilindungi Lock. | Draf analisis disusun dengan merujuk angka yang tercatat di jurnal; anggota perlu meninjau dan memastikan narasi sesuai pemahamannya sebelum diserahkan. |
+| 2026-12-18 | ChatGPT | Meminta panduan analisis containerization, validasi Docker, dan troubleshooting WSL serta Windows Hypervisor. | Memberikan panduan pengujian lokal, Docker build, Docker run, diagnosis kendala virtualisasi, dan kerangka dokumentasi. | Pengujian dan pengambilan screenshot dilakukan langsung oleh Andra. Dokumentasi dilengkapi berdasarkan hasil terminal aktual. |
