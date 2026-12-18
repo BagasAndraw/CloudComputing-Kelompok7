@@ -75,6 +75,13 @@
 
 Aplikasi dapat diakses melalui jaringan publik pada saat pengujian. Pengujian ini berfokus pada ketersediaan dan validasi fungsi aplikasi, bukan pengukuran performa atau skalabilitas.
 
+## Audit Integrasi & Verifikasi Live — M Gibran Khalilullah (103072430014), 2026-12-18
+- Menjalankan `python -m py_compile app/app.py` (Python 3.12.10): **PASS** (exit code 0).
+- Menjalankan verifikasi HTTP langsung terhadap URL publik PythonAnywhere (`Invoke-WebRequest`) pada 2026-12-18 08:10:06 WIB:
+  - `https://bri.pythonanywhere.com/` → **HTTP 200** (`Aplikasi FoodGo - Kelompok 7<br>Waktu server: 2026-12-18 08:10:06`).
+  - `https://bri.pythonanywhere.com/health` → **HTTP 200** (`{"status":"ok","timestamp":"2026-12-18 08:10:06"}`).
+- Memverifikasi kelengkapan 5 screenshot bukti di `bukti/` (`01-local-run.png` s.d. `05-validasi-publik.png`), memperbarui tabel kontribusi, serta menambahkan bagian audit integrasi & rubrik pada `README.md` tanpa mengubah bagian anggota sebelumnya.
+
 ### Log Penggunaan AI
 
 | 2026-12-18 | ChatGPT | Tanya cara deploy Flask ke PythonAnywhere tanpa kartu kredit. | Buat akun Beginner, ganti isi flask_app.py dengan kode sendiri, reload dari tab Web. | Langkah diikuti manual. Perintah curl dijalankan sendiri di Bash console PythonAnywhere. |
@@ -85,3 +92,4 @@ Klarifikasi dosen yang diterima Aria mengizinkan penggunaan AI secara bebas untu
 |---|---|---|---|---|
 | 2026-12-17 | Codex | Membaca instruksi Tugas 12, mengimplementasikan aplikasi Flask, menyiapkan dokumentasi PaaS vs IaaS, dan menguji aplikasi. | Membantu memeriksa struktur repository, mengisi endpoint Flask, merancang konfigurasi Render, serta menyusun daftar pengujian dan dokumentasi. | Kode dan dokumentasi diterapkan pada file lingkup Tugas 12; klaim hasil deployment dan hasil pengujian hanya akan ditambahkan setelah benar-benar dilakukan. |
 | 2026-12-18 | Codex | Menjalankan pengujian lokal Flask Bagas, mencatat hasil endpoint `/` dan `/health`, serta mendokumentasikannya. | Membantu menjalankan environment lokal, memeriksa status HTTP dan response aktual, serta menyimpan bukti terminal. | Virtual environment dan dependency dipasang di Windows dengan Python 3.10.6; hasil jurnal dan screenshot mengikuti output aktual. |
+| 2026-12-18 | Antigravity AI | Memverifikasi `app/app.py`, menguji langsung endpoint live PythonAnywhere (`/` & `/health`), serta menambahkan audit integrasi & rubrik pada `README.md` dan `JURNAL.md` Tugas 12 untuk M Gibran Khalilullah. | AI menjalankan `py_compile`, memeriksa HTTP 200 dari `https://bri.pythonanywhere.com/` dan `/health`, serta merangkum kelengkapan 5 bukti di folder `bukti/`. | AI menjalankan verifikasi nyata di lingkungan lokal dan menambahkan catatan audit integrasi pada `README.md` serta `JURNAL.md` atas permintaan M Gibran Khalilullah tanpa mengubah bagian anggota lain. Kebijakan tertulis Level 2 pada repository tidak diubah. |

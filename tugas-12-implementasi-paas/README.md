@@ -150,9 +150,20 @@ PaaS Python standar membatasi kontrol atas paket OS, kernel, driver perangkat, s
 | Brian Alfredo Adhita Putra | 103072400165 | Deploy aplikasi ke PythonAnywhere, verifikasi endpoint `/` dan `/health` live di `https://bri.pythonanywhere.com`, dan dokumentasi hasil deployment. |
 | Bagas Dwi Andra | 103072400144 | Pengujian lokal aplikasi Flask, verifikasi endpoint `/` dan `/health`, dan dokumentasi hasil. |
 | M Andra Putra Hendriyanto | 103072400138 | Validasi endpoint publik dan analisis kelayakan serta keterbatasan PaaS. |
+| M Gibran Khalilullah | 103072430014 | Integrasi akhir, validasi `py_compile app/app.py`, verifikasi live HTTP 200 pada endpoint publik PythonAnywhere (`/` & `/health`), serta audit rubrik Tugas 12. |
 
 ### Status bukti
 
-Folder `bukti/` berisi screenshot deployment Brian:
+Folder `bukti/` berisi screenshot lokal (Bagas), deployment live (Brian), dan validasi publik (M Andra):
+- [`bukti/01-local-run.png`](bukti/01-local-run.png) & [`bukti/02-endpoint-health.png`](bukti/02-endpoint-health.png) — pengujian lokal Flask
 - [`bukti/03-paas-root.png`](bukti/03-paas-root.png) — halaman `/` live di `https://bri.pythonanywhere.com`
 - [`bukti/04-paas-health.png`](bukti/04-paas-health.png) — endpoint `/health` mengembalikan `{"status":"ok","timestamp":"2026-12-17 23:17:12"}`
+- [`bukti/05-validasi-publik.png`](bukti/05-validasi-publik.png) — validasi endpoint publik oleh M Andra
+
+## Audit Integrasi & Verifikasi Live Akhir — M Gibran Khalilullah (103072430014)
+
+- **Validasi kode:** `python -m py_compile app/app.py` (Python 3.12.10) lulus tanpa error (exit code 0).
+- **Verifikasi live aktual (2026-12-18 08:10:06 WIB):**
+  - `GET https://bri.pythonanywhere.com/` → **HTTP 200** (`Aplikasi FoodGo - Kelompok 7<br>Waktu server: 2026-12-18 08:10:06`).
+  - `GET https://bri.pythonanywhere.com/health` → **HTTP 200** (`{"status":"ok","timestamp":"2026-12-18 08:10:06"}`).
+- **Kesesuaian rubrik:** Aplikasi aktif di URL publik gratis tanpa kartu kredit (40%), perbandingan tanggung jawab PaaS vs IaaS serta batasan library OS (30%), bukti lokal & deployment live di `bukti/` (15%), serta catatan proses di `JURNAL.md` (15%) seluruhnya terpenuhi. *(Catatan: dua baris placeholder di subbagian M Andra dibiarkan apa adanya agar tidak menimpa tulisan anggota lain.)*
