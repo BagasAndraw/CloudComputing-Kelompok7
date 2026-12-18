@@ -63,6 +63,20 @@
 - Fungsi `find_successor()`, `register_kurir()`, dan `lookup()` milik anggota sebelumnya tidak diubah.
 - Implementasi `leave()`, pengujian integrasi penuh, dan finalisasi README menjadi tanggung jawab M Gibran Khalilullah.
 
+## Implementasi leave(), Integrasi End-to-End & Finalisasi — M Gibran Khalilullah (103072430014), 2026-12-18
+- Mengimplementasikan TODO 4–5 pada `leave()` di `src/chord_simulation.py` tanpa mengubah `hash_id()`, `M_BITS`, `RING_SIZE`, `find_successor()`, `register_kurir()`, `lookup()`, maupun `join()`.
+- Penanganan edge-case pada `leave()`:
+  - Ring kosong melempar `ValueError`.
+  - Node yang tidak terdaftar di ring melempar `ValueError`.
+  - Ring dengan satu node terakhir yang keluar mencetak informasi bahwa ring menjadi kosong tanpa memicu crash pada `find_successor()`.
+  - Node yang keluar memindahkan seluruh key yang sebelumnya menjadi tanggung jawabnya ke successor berikutnya (termasuk kasus *wrap-around*) dan mencetak log `[LEAVE]`, `[RING]`, `[MOVE]`, dan total mapping berpindah.
+- Pengujian aktual dijalankan menggunakan Python 3.12.10:
+  - `python -m py_compile src/chord_simulation.py`: lulus tanpa error.
+  - `python src/chord_simulation.py`: seluruh skenario `join`, `register_kurir`, `lookup`, `join` baru (`node-medan-1`, id=123), dan `leave` (`node-jakarta-1`, id=177) berjalan sukses. Output disimpan di [`bukti/hasil-simulasi-chord-gibran.txt`](bukti/hasil-simulasi-chord-gibran.txt).
+  - Uji tambahan perpindahan mapping pada `leave()`: keluarnya `node-jakarta-2` (102) memindahkan `kurir-001` (hash=50) ke node 123; keluarnya `node-bandung-1` (40) memindahkan `kurir-002` (hash=28) dan `wrap-0` (hash=212, *wrap-around*) ke node 123, dengan `lookup()` tetap mengembalikan IP akurat. Output disimpan di [`bukti/hasil-uji-leave-gibran.txt`](bukti/hasil-uji-leave-gibran.txt).
+  - Uji edge-case (empty ring, single-node ring, missing node, IP update tanpa duplikat): seluruhnya lulus (`PASS`).
+- Memfinalisasi `README.md` dengan perbandingan DHT/Chord vs flat naming/DNS, diagram Mermaid ring berdasarkan ID hash aktual, penelusuran manual `lookup("kurir-001")`, serta penjelasan `leave()` berbasis output aktual.
+
 ## Log Penggunaan AI (Level 2)
 
 > Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
@@ -72,3 +86,4 @@
 | 2026-12-13 | ChatGPT/Codex | Implementasikan TODO 6 `find_successor()` sesuai aturan successor Chord, uji enam kasus parsial, dan catat hasil sebenarnya di jurnal. | Mengurutkan node ID, memilih ID pertama yang >= hash key, melakukan wrap-around ke ID terkecil, serta melempar `ValueError` jika ring kosong. | Codex mengimplementasikan fungsi dan menjalankan uji terkontrol sesuai permintaan pengguna. Pengguna menyampaikan dosen mengizinkan penggunaan AI secara bebas; penggunaan AI dicatat transparan. Tidak mengklaim pengolahan ulang atau review manusia yang belum terjadi. |
 | 2026-12-18 | ChatGPT | Tanya bagaimana cara Chord menentukan node penanggung jawab sebuah key. | Hitung hash key, cari node dengan ID terkecil yang >= hash tersebut (successor). | Referensi untuk memahami alur lookup. Penulisan kode dan pengujian dikerjakan sendiri. |
 | 2026-12-18 | ChatGPT | Meminta bantuan implementasi join(), pengujian perubahan successor, validasi lookup, wrap-around, penolakan node duplikat, dan dokumentasi hasil pengujian. | Membandingkan successor sebelum dan sesudah node bergabung, mempertahankan struktur self.data, serta menampilkan log perpindahan mapping. | ChatGPT memberikan contoh kode implementasi, panduan pengujian, bantuan troubleshooting, dan draf dokumentasi. Kode diterapkan dan pengujian dijalankan langsung oleh M Andra Putra Hendriyanto. Seluruh hasil pengujian dicatat berdasarkan output terminal aktual. |
+| 2026-12-18 | Antigravity AI | Mengimplementasikan `leave()` pada `src/chord_simulation.py`, menjalankan pengujian end-to-end & edge-case dengan Python 3.12.10, menyimpan bukti log, serta memfinalisasi `README.md` dan `JURNAL.md` Tugas 6 untuk M Gibran Khalilullah. | AI mengimplementasikan `leave()` dengan migrasi key ke successor baru (termasuk wrap-around, ring kosong, node tidak ditemukan, dan single-node ring), menjalankan uji nyata di Python 3.12.10, dan menyusun diagram Mermaid + penelusuran manual `lookup("kurir-001")`. | AI menerapkan kode, menjalankan pengujian aktual di lingkungan lokal, menyimpan log bukti di `bukti/`, dan menyusun dokumentasi atas permintaan M Gibran Khalilullah. Seluruh output yang dicatat berasal dari eksekusi Python nyata. Kebijakan tertulis Level 2 pada repository tidak diubah. |

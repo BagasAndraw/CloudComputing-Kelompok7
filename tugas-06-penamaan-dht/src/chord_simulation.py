@@ -66,10 +66,43 @@ class ChordRing:
         berpindah ke successor-nya."""
         node_id = hash_id(node_name)
 
-        # TODO 4: hapus node_id dari self.nodes.
-        # TODO 5: cari successor BARU untuk tiap key yang tadinya dipegang
-        # node ini, pindahkan ke successor tersebut.
-        print(f"[TODO] Node '{node_name}' (id={node_id}) keluar dari ring")
+        if not self.nodes:
+            raise ValueError("Ring kosong; tidak ada node yang dapat keluar")
+
+        if node_id not in self.nodes:
+            raise ValueError(f"Node '{node_name}' (id={node_id}) tidak ditemukan di ring")
+
+        affected_keys = [
+            key_hash
+            for key_hash in self.data
+            if self.find_successor(key_hash) == node_id
+        ]
+
+        del self.nodes[node_id]
+
+        print(f"[LEAVE] Node '{node_name}' (id={node_id}) keluar dari ring")
+        print(f"[RING] Node aktif: {sorted(self.nodes)}")
+
+        if not self.nodes:
+            if affected_keys:
+                print(
+                    f"[LEAVE] Ring kini kosong; {len(affected_keys)} mapping "
+                    "tidak lagi memiliki node successor"
+                )
+            print("[LEAVE] Total mapping berpindah: 0")
+            return
+
+        moved_count = 0
+        for key_hash in affected_keys:
+            kurir_id, ip_kurir = self.data[key_hash]
+            new_node = self.find_successor(key_hash)
+            print(
+                f"[MOVE] {kurir_id} (hash={key_hash}), "
+                f"IP {ip_kurir}: node {node_id} -> node {new_node}"
+            )
+            moved_count += 1
+
+        print(f"[LEAVE] Total mapping berpindah: {moved_count}")
 
     def find_successor(self, key_hash: int) -> int:
         """Cari node_id dengan nilai hash TERKECIL yang >= key_hash

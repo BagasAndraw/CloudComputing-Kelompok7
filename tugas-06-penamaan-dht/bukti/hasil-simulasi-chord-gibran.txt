@@ -1,0 +1,32 @@
+﻿[JOIN] Node 'node-jakarta-1' (id=177) bergabung, alamat 10.0.0.1
+[RING] Node aktif: [177]
+[JOIN] Total mapping berpindah: 0
+[JOIN] Node 'node-jakarta-2' (id=102) bergabung, alamat 10.0.0.2
+[RING] Node aktif: [102, 177]
+[JOIN] Total mapping berpindah: 0
+[JOIN] Node 'node-bandung-1' (id=40) bergabung, alamat 10.0.0.3
+[RING] Node aktif: [40, 102, 177]
+[JOIN] Total mapping berpindah: 0
+[JOIN] Node 'node-surabaya-1' (id=136) bergabung, alamat 10.0.0.4
+[RING] Node aktif: [40, 102, 136, 177]
+[JOIN] Total mapping berpindah: 0
+[REGISTER] kurir-001 (hash=50) -> node 102, IP 192.168.1.10
+[REGISTER] kurir-002 (hash=28) -> node 40, IP 192.168.1.11
+[REGISTER] kurir-003 (hash=132) -> node 136, IP 192.168.1.12
+
+--- Lookup sebelum perubahan topologi ---
+kurir-001 -> 192.168.1.10
+kurir-002 -> 192.168.1.11
+
+--- Node baru bergabung ---
+[JOIN] Node 'node-medan-1' (id=123) bergabung, alamat 10.0.0.5
+[RING] Node aktif: [40, 102, 123, 136, 177]
+[JOIN] Total mapping berpindah: 0
+kurir-001 -> 192.168.1.10
+
+--- Sebuah node keluar ---
+[LEAVE] Node 'node-jakarta-1' (id=177) keluar dari ring
+[RING] Node aktif: [40, 102, 123, 136]
+[LEAVE] Total mapping berpindah: 0
+kurir-001 -> 192.168.1.10
+kurir-002 -> 192.168.1.11
