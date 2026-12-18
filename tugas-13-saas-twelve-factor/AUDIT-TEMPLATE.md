@@ -34,10 +34,25 @@ export PAYMENT_API_URL='https://payment-gateway.invalid/v1/notify'
 
 Jangan memasukkan nilai produksi ke source, jurnal, atau repository. Untuk penerapan bersama, gunakan penyimpanan secret yang disetujui dan atur hak akses environment sesuai kebutuhan. Pada versi kerja ini, path log masih mengikuti contoh awal dan akan diperbaiki terpisah; uji konfigurasi dapat dilakukan dengan mengimpor modul menggunakan nilai dummy tanpa menjalankan logging ke path tersebut.
 
-**Temuan 2:** [path lokal apa yang hardcoded?]
-**Perbaikan 2:** [...]
+**Temuan 2:** Pada `bad_app.py`, konfigurasi `LOG_PATH` menggunakan path absolut `/Users/developer-a/foodgo/logs/app.log` yang bergantung pada struktur direktori komputer developer tertentu. Path tersebut belum tentu tersedia pada Windows maupun server produksi sehingga dapat menyebabkan kegagalan penulisan log.
+
+**Perbaikan 2:** Lokasi file log pada `fixed_app.py` diatur melalui environment variable `LOG_PATH` dengan menggunakan `pathlib.Path`. Jika environment variable tidak tersedia atau kosong, aplikasi menggunakan lokasi default `logs/app.log` yang relatif terhadap working directory.
+
+Fungsi `catat_log()` membuat direktori tujuan secara otomatis, menggunakan mode append dengan encoding UTF-8, dan menangani kegagalan penulisan melalui RuntimeError.
+
+Pengujian pada Windows membuktikan bahwa aplikasi berhasil menggunakan custom path, membuat direktori baru, mempertahankan isi log sebelumnya, dan menggunakan lokasi default. Pengujian dengan lokasi yang tidak valid menghasilkan RuntimeError dan exit code 1 sesuai perilaku yang diharapkan.
+
+Perbaikan ini berfokus pada Factor III (Config), yaitu memisahkan konfigurasi lokasi log dari source code. Untuk penerapan Factor XI secara penuh, log dapat dialirkan melalui standard output dan dikelola oleh lingkungan eksekusi.**Temuan 2:** Pada `bad_app.py`, konfigurasi `LOG_PATH` menggunakan path absolut `/Users/developer-a/foodgo/logs/app.log` yang bergantung pada struktur direktori komputer developer tertentu. Path tersebut belum tentu tersedia pada Windows maupun server produksi sehingga dapat menyebabkan kegagalan penulisan log.
+
+**Perbaikan 2:** Lokasi file log pada `fixed_app.py` diatur melalui environment variable `LOG_PATH` dengan menggunakan `pathlib.Path`. Jika environment variable tidak tersedia atau kosong, aplikasi menggunakan lokasi default `logs/app.log` yang relatif terhadap working directory.
+
+Fungsi `catat_log()` membuat direktori tujuan secara otomatis, menggunakan mode append dengan encoding UTF-8, dan menangani kegagalan penulisan melalui RuntimeError.
+
+Pengujian pada Windows membuktikan bahwa aplikasi berhasil menggunakan custom path, membuat direktori baru, mempertahankan isi log sebelumnya, dan menggunakan lokasi default. Pengujian dengan lokasi yang tidak valid menghasilkan RuntimeError dan exit code 1 sesuai perilaku yang diharapkan.
+
+Perbaikan ini berfokus pada Factor III (Config), yaitu memisahkan konfigurasi lokasi log dari source code. Untuk penerapan Factor XI secara penuh, log dapat dialirkan melalui standard output dan dikelola oleh lingkungan eksekusi.
 
 ## Ringkasan Perubahan di `fixed_app.py`
 
 - Bagian Brian: database URL, payment API key, dan payment endpoint dibaca dari environment variable wajib; tidak ada nilai konfigurasi rahasia default atau output log yang menampilkan nilainya.
-- Path log pada contoh tetap dipertahankan untuk kontribusi Andra; bagian Factor III tersebut belum diselesaikan di sini.
+- Bagian Andra Putra: lokasi log dapat dikonfigurasi melalui environment variable LOG_PATH, menggunakan pathlib, menyediakan lokasi default relatif, membuat direktori secara otomatis, mempertahankan isi log, dan menangani kegagalan penulisan file.

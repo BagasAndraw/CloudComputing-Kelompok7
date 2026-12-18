@@ -1,11 +1,12 @@
 """
 Tugas 13 - Contoh aplikasi setelah perbaikan Factor III (Config).
 
-Kredensial dan endpoint disediakan melalui environment variable. Path log
-dipertahankan dari contoh awal agar dapat diperbaiki pada kontribusi Andra.
+Kredensial, endpoint, dan lokasi log dapat dikonfigurasi melalui
+environment variable agar aplikasi lebih portabel antar lingkungan.
 """
 
 import os
+from pathlib import Path
 
 import requests
 
@@ -22,7 +23,9 @@ DATABASE_URL = required_env("DATABASE_URL")
 PAYMENT_API_KEY = required_env("PAYMENT_API_KEY")
 PAYMENT_API_URL = required_env("PAYMENT_API_URL")
 
-LOG_PATH = "/Users/developer-a/foodgo/logs/app.log"
+LOG_PATH = Path(
+    os.environ.get("LOG_PATH", "").strip() or "logs/app.log"
+)
 
 
 def kirim_notifikasi_pembayaran(user_id, jumlah):
@@ -36,8 +39,17 @@ def kirim_notifikasi_pembayaran(user_id, jumlah):
 
 
 def catat_log(pesan):
-    with open(LOG_PATH, "a") as f:
-        f.write(pesan + "\n")
+    """Menulis pesan ke file log dengan path yang portabel."""
+    try:
+        LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+        with LOG_PATH.open("a", encoding="utf-8") as f:
+            f.write(pesan + "\n")
+
+    except OSError as e:
+        raise RuntimeError(
+            f"Gagal menulis file log: {LOG_PATH}"
+        ) from e
 
 
 if __name__ == "__main__":

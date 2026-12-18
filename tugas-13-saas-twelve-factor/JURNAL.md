@@ -18,6 +18,49 @@
 - Path log lokal dipertahankan agar tetap menjadi ruang lingkup Andra. Tidak ada koneksi database atau request pembayaran nyata yang dibuat.
 - Pengujian: masing-masing dari tiga environment variable diuji dalam kondisi hilang; setiap kasus berhenti dengan pesan yang menyebut nama variabel dan tidak membocorkan nilai dummy. Dengan nilai dummy, konfigurasi terbaca dan endpoint serta header key diperiksa melalui mock `requests.post()` yang mengembalikan status simulasi 204. Output startup diperiksa dan tidak memuat URL database, key, atau endpoint. Pemeriksaan `py_compile` lulus. Tidak ada request jaringan maupun koneksi database nyata.
 
+### Factor III — Portable Logging — M Andra Putra Hendriyanto (103072400138), 2026-12-18
+
+#### Implementasi
+
+- Mengidentifikasi penggunaan path absolut LOG_PATH yang bergantung pada direktori komputer developer tertentu.
+- Menggunakan environment variable LOG_PATH dan pathlib.Path agar lokasi file log dapat dikonfigurasi.
+- Menentukan lokasi default logs/app.log yang relatif terhadap working directory.
+- Menambahkan pembuatan direktori secara otomatis.
+- Mempertahankan mode append dengan encoding UTF-8.
+- Menambahkan penanganan OSError melalui RuntimeError dengan pesan yang informatif.
+
+#### Lingkungan Pengujian
+
+- Sistem operasi: Windows.
+- Python: 3.15 melalui Python Launcher (py).
+- Dependency: requests==2.34.2 berhasil dipasang pada virtual environment.
+- Pengujian menggunakan direktori sementara di TEMP dan environment variable dengan nilai dummy.
+- Tidak melakukan koneksi database atau request pembayaran sungguhan.
+
+#### Hasil Pengujian
+
+| Pengujian | Hasil Aktual | Status |
+|---|---|---|
+| Custom log path | Test-Path menghasilkan False sebelum eksekusi dan True setelah eksekusi | PASS |
+| Pembuatan direktori | Direktori custom/nested berhasil dibuat secara otomatis | PASS |
+| Append log | File log berisi dua baris Aplikasi dimulai setelah dua kali eksekusi | PASS |
+| Default log path | File logs/app.log berhasil dibuat ketika LOG_PATH tidak ditentukan | PASS |
+| Penanganan error | FileExistsError dengan WinError 183 ditangani menjadi RuntimeError, exit code 1 | PASS |
+
+#### Kendala dan Penyelesaian
+
+Pada pengujian penanganan error, sebuah file biasa sengaja dibuat pada lokasi yang seharusnya menjadi direktori log. Aplikasi menghasilkan FileExistsError yang kemudian ditangani melalui RuntimeError dengan pesan Gagal menulis file log.
+
+Error tersebut merupakan hasil pengujian yang diharapkan, bukan kegagalan implementasi.
+
+#### Kesimpulan
+
+Seluruh pengujian fungsional portable logging berhasil. Aplikasi tidak lagi bergantung pada direktori personal developer tertentu dan dapat menyesuaikan lokasi penyimpanan log melalui konfigurasi lingkungan.
+
+Tidak ada perubahan pada bad_app.py, requirements.txt, maupun konfigurasi kredensial dan fungsi pembayaran milik Brian.
+
+Laporan audit Factor III dan tabel kontribusi README diperbarui. Pengujian integrasi penuh tetap menjadi tanggung jawab Gibran.
+
 ## Log Penggunaan AI (Level 2)
 
 > Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
@@ -27,3 +70,4 @@
 | 2026-12-18 | Codex | Audit dependency bad_app.py, pin requests, isi Factor II dan catat uji instalasi. | requests 2.34.2 terpasang dan berhasil diimpor berdasarkan screenshot terminal dari pengguna. | Codex menyiapkan requirements dan laporan. Pengguna menjalankan uji serta memberikan screenshot. |
 | 2026-12-16 | Codex | Audit Factor I dengan memeriksa codebase yang dilacak, kemungkinan salinan untuk development/testing/production, serta apakah `bad_app.py` memberi bukti pelanggaran; isi bagian Factor I dan catat kontribusi secara faktual. | Setelah memeriksa repository dan definisi resmi Factor I, tidak ditemukan pelanggaran langsung di `bad_app.py`; repository juga tidak membuktikan proses deploy FoodGo. Disarankan satu codebase terlacak dengan beberapa deploy yang dapat menjalankan revisi berbeda dan rilis yang dapat ditelusuri. | Temuan ditulis berdasarkan file dan status repository yang diperiksa, serta dibandingkan dengan definisi Factor I resmi. AI digunakan untuk membantu analisis dan penyusunan; Aria perlu meninjau serta memahami isi audit sebelum submission. |
 | 2026-12-18 | ChatGPT/Codex | Audit konfigurasi Factor III tanpa menampilkan atau menyalin nilai kredensial dari `bad_app.py`; pindahkan database URL, payment key, dan endpoint ke environment variable pada `fixed_app.py`, jelaskan cara lokal dan kegagalan konfigurasi, lalu uji hanya dengan dummy/mock. | Gunakan tiga variabel wajib tanpa default; keluarkan error informatif yang hanya menyebut nama variabel; jangan cetak secret; mock request pembayaran agar tidak menghubungi layanan eksternal. | Codex menulis bagian konfigurasi, audit Factor III, dan catatan jurnal berdasarkan instruksi Brian. Pengujian memakai dummy lokal serta mock. Nilai kredensial contoh dari `bad_app.py` tidak disalin atau ditampilkan. |
+| 2026-12-18 | ChatGPT | Meminta bantuan memperbaiki path log hardcoded menggunakan environment variable dan pathlib serta melakukan pengujian portable logging. | Memberikan contoh implementasi, panduan pengujian custom path, pembuatan direktori, append log, default path, dan penanganan error. | ChatGPT membantu penyusunan kode, troubleshooting, dan draf dokumentasi. Kode diterapkan dan seluruh pengujian fungsional dijalankan oleh M Andra Putra Hendriyanto. Hasil dicatat berdasarkan output PowerShell aktual. |
