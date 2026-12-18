@@ -53,7 +53,7 @@
 - Aplikasi dijalankan dengan `python app.py`; Flask mendengarkan pada `0.0.0.0:5000`.
 - `GET /` melalui `http://localhost:5000/` menghasilkan HTTP 200 dan body `Aplikasi FoodGo - Kelompok 7<br>Waktu server: 2026-12-18 11:10:28`.
 - `GET /health` melalui `http://localhost:5000/health` menghasilkan HTTP 200 dan JSON `{"status":"ok","timestamp":"2026-12-18 11:10:54"}`.
-- Bukti terminal disimpan sebagai [`bukti/01-local-run-bagas.png`](bukti/01-local-run-bagas.png) dan [`bukti/02-endpoint-health-bagas.png`](bukti/02-endpoint-health-bagas.png).
+- Bukti terminal disimpan sebagai [`bukti/01-local-run.png`](bukti/01-local-run.png) dan [`bukti/02-endpoint-health.png`](bukti/02-endpoint-health.png).
 - Kendala: alias `python3` tidak tersedia di Windows, jadi digunakan `python` versi 3.10.6 sesuai cara Windows di README. Perintah membuka URL melalui shell ditolak oleh kebijakan eksekusi lokal; kedua URL tetap diuji dengan `Invoke-WebRequest` dan memberi HTTP 200. Tidak ada kendala pada aplikasi atau instalasi dependency.
 
 ### Log Penggunaan AI
