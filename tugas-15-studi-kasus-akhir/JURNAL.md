@@ -10,6 +10,13 @@
 - Dependency `pika==1.3.2` dan `minio==7.2.7` berhasil dipasang di virtual environment `venv` lokal yang diabaikan Git.
 - Klarifikasi lisan dosen yang diterima Aria mengizinkan penggunaan AI secara bebas untuk pengerjaan tugas. Codex digunakan membantu pemeriksaan instruksi, implementasi publisher, debugging setup, dan dokumentasi. Teks kebijakan tertulis repository tidak diubah.
 
+## Catatan kontribusi Brian Alfredo Adhita Putra - 103072400165
+
+- Mengisi empat TODO di `processor/consumer_to_storage.py`. Consumer sekarang mengecek bucket MinIO dan membuatnya kalau belum ada, menyimpan pesan sensor sebagai file JSON, lalu mengirim ACK ke RabbitMQ setelah file berhasil tersimpan. Kalau upload gagal, ACK tidak dikirim supaya pesan tidak dianggap selesai.
+- Setelah itu saya jalankan Docker Compose, publisher, dan consumer untuk mencoba alur lengkapnya. Data dari tiga sensor berhasil masuk ke bucket MinIO; hasil pengecekan menunjukkan ada 36 object, masing-masing 12 object per sensor.
+- Nama file yang awalnya berupa timestamp saya rapikan jadi `data-01.json`, `data-02.json`, dan seterusnya supaya lebih gampang dibaca di dashboard. Saya juga memastikan jumlah object tetap sama dan data hasil penamaan ulang cocok dengan data sebelumnya.
+- Bukti hasilnya saya simpan di [`bukti/bukti-minio-object-tersimpan.png`](./bukti/bukti-minio-object-tersimpan.png).
+
 ## Pemilihan konsep integrasi
 - Konsep yang tampak pada bagian Aria: Message Queue dari Tugas 4. Sensor mem-publish pesan tanpa bergantung pada consumer saat itu. Konsep arsitektur final kelompok masih menunggu koordinasi.
 
@@ -63,3 +70,4 @@ Hasil tersebut digunakan sebagai referensi untuk menjelaskan pemisahan ketergant
 |---|---|---|---|---|
 | 2026-12-17 | Codex | Memeriksa starter Tugas 15, membantu implementasi publisher sensor dan pengujian RabbitMQ lokal. | Membantu menelaah skeleton, implementasi pembangkitan nilai sensor dan publish persisten, serta menganalisis kendala Compose. | Codex digunakan dalam implementasi dan debugging sesuai klarifikasi lisan dosen; hasil publish diverifikasi dengan log dan jumlah pesan di queue. |
 | 2026-12-18 | ChatGPT | Meminta bantuan menyusun diagram arsitektur Mermaid dan menganalisis integrasi Message Queue dengan MinIO berdasarkan repository Tugas 15. | Membantu memetakan publisher, RabbitMQ, consumer, object storage, acknowledgement, asynchronous decoupling, serta keterbatasan arsitektur. | ChatGPT membantu pemeriksaan source code, penyusunan diagram, dan draf dokumentasi. Analisis menggunakan konfigurasi repository dan hasil pengujian anggota yang sudah tercatat. Tidak ada hasil pengujian baru yang diklaim. |
+| 2026-12-18 | ChatGPT | Meminta bantuan melengkapi consumer, memahami alur RabbitMQ–MinIO, menjalankan pengujian end-to-end, dan memperbarui dokumentasi kontribusi Brian. | Membantu implementasi TODO consumer, menjelaskan penyimpanan JSON dan ACK, serta merapikan catatan hasil pengujian. | Hasil implementasi dan penyimpanan object diperiksa melalui pengujian end-to-end serta dashboard MinIO; bantuan AI dicatat sebagai bagian dari proses pengerjaan. |

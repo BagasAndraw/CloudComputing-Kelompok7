@@ -94,8 +94,9 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 |---|---|---|
 | Aria Restu Pambudi | 103072400168 | Implementasi dan uji publisher sensor bertipe menggunakan thread, JSON, dan antrean RabbitMQ durable. |
 | M Andra Putra Hendriyanto | 103072400138 | Menyusun diagram arsitektur Mermaid, menjelaskan integrasi Message Queue dengan MinIO, menganalisis asynchronous decoupling, serta memberikan alasan pemilihan konsep sistem terdistribusi. |
+| Brian Alfredo Adhita Putra | 103072400165 | Melengkapi consumer agar mengecek/membuat bucket MinIO, menyimpan pesan sebagai JSON, dan mengirim ACK setelah upload sukses. Menjalankan Docker Compose bersama publisher dan consumer; 36 object dari tiga sensor terverifikasi tersimpan di MinIO. Nama object dirapikan agar mudah dibaca. Bukti: [Screenshot MinIO](./bukti/bukti-minio-object-tersimpan.png). |
 
-Pembagian bagian untuk anggota lain belum tercatat di dokumen ini. Implementasi consumer, penyimpanan MinIO, skenario gangguan end-to-end, diagram dan refleksi akhir kelompok masih menunggu koordinasi serta pengujian kelompok.
+Pembagian tugas dan kontribusi anggota lainnya dicatat oleh kelompok masing-masing.
 
 ## Arsitektur Smart City dan Integrasi Message Queue — M Andra Putra Hendriyanto (103072400138)
 
@@ -230,7 +231,7 @@ Berdasarkan JURNAL.md, pengujian publisher yang dilakukan Aria menunjukkan bahwa
 
 Hasil tersebut menunjukkan bahwa publisher dapat mengirimkan data ke RabbitMQ tanpa keberadaan consumer selama pengujian berlangsung.
 
-Pada saat penyusunan analisis ini, implementasi consumer, pengujian penyimpanan MinIO, dan skenario pemulihan consumer masih menunggu penyelesaian anggota terkait. Oleh karena itu, diagram menggambarkan arsitektur target dan belum menjadi bukti keberhasilan sistem secara end-to-end.
+Analisis ini disusun sebelum uji end-to-end Brian. Karena itu, diagram menjelaskan rancangan arsitektur; hasil implementasi dan verifikasi penyimpanan terbaru dicatat pada kontribusi Brian di atas. Skenario pemulihan consumer masih belum diuji.
 
 Simulasi juga menggunakan satu RabbitMQ dan satu MinIO lokal sehingga belum merepresentasikan sistem cloud dengan high availability, replikasi lintas wilayah, atau failover otomatis.
 
