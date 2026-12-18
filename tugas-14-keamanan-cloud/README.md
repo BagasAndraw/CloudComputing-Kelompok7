@@ -95,6 +95,7 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 | Bagas Dwi Andra | 103072400144 | Menganalisis Shared Responsibility Model untuk kasus access key yang terpublikasi. |
 | Brian Alfredo Adhita Putra | 103072400165 | Melengkapi workflow GitHub Actions agar memakai repository secret `DUMMY_API_KEY` tanpa mencetak nilainya, serta mendokumentasikan setup dan batas masking. |
 | M Andra Putra Hendriyanto | 103072400138 | Menganalisis IAM Least Privilege, pembatasan dampak kebocoran access key, fungsi dan keterbatasan .gitignore, serta perlindungan konfigurasi melalui .env.example. |
+| M Gibran Khalilullah | 103072430014 | Integrasi akhir, verifikasi artefak bukti (`gitleaks-report.json`, `workflow-run-success.png`, workflow YAML, `.gitignore`, `.env.example`), serta audit rubrik submission Tugas 14. |
 
 ## Analisis Shared Responsibility Model — Bagas Dwi Andra
 
@@ -239,3 +240,16 @@ Apabila kredensial asli sudah bocor, langkah utama adalah mencabut atau menonakt
 Least privilege dan .gitignore memiliki fungsi keamanan yang saling melengkapi. .gitignore membantu mengurangi risiko file konfigurasi sensitif masuk ke repository, sedangkan least privilege membatasi dampak apabila suatu kredensial berhasil disalahgunakan.
 
 Kedua mekanisme tersebut perlu didukung oleh secret management, pemindaian kredensial, pemantauan aktivitas, serta prosedur pencabutan dan rotasi kredensial untuk meningkatkan keamanan sistem FoodGo.
+
+---
+
+## Audit Integrasi, Verifikasi Bukti & Kesesuaian Rubrik — M Gibran Khalilullah (103072430014)
+
+Pemeriksaan akhir terhadap seluruh artefak Tugas 14 dilakukan tanpa mengubah konten anggota sebelumnya:
+
+| Komponen Rubrik | Bobot | Hasil Verifikasi Artefak |
+|---|---|---|
+| **Hasil scan Gitleaks & dokumentasinya** | 25% | **Terverifikasi.** [`bukti/gitleaks-report.json`](bukti/gitleaks-report.json) valid secara sintaks JSON (diuji dengan `json.loads`), memuat 1 temuan `stripe-access-token` pada `tugas-13-saas-twelve-factor/app/bad_app.py` baris 16 (fixture dummy latihan) dengan `Match` dan `Secret` berstatus `[REDACTED]`. |
+| **Implementasi GitHub Secrets & workflow** | 30% | **Terverifikasi.** [`.github/workflows/tugas-14-ci-example.yml`](../.github/workflows/tugas-14-ci-example.yml) menggunakan `${{ secrets.DUMMY_API_KEY }}` sebagai env var tanpa mencetak nilainya dan dibatasi `paths: tugas-14-keamanan-cloud/**` + `workflow_dispatch`. Bukti run aktual [`bukti/workflow-run-success.png`](bukti/workflow-run-success.png) memperlihatkan **Run #8 berhasil (Success)** dengan output `DUMMY_API_KEY tersedia untuk langkah workflow (25 karakter); nilainya tidak ditampilkan.` *(Catatan jujur: screenshot halaman `Settings → Secrets` secara terpisah belum tersedia di `bukti/` dan hanya dapat diambil oleh pemilik repository `BagasAndraw`.)* |
+| **Analisis Shared Responsibility Model, `.gitignore`, & Least Privilege** | 30% | **Terverifikasi.** Pemetaan tanggung jawab penyedia vs pengguna (Bagas), mekanisme serta keterbatasan auto-masking GitHub Actions (Brian & Bagas), serta IAM Least Privilege, `.gitignore`, dan `.env.example` (M Andra) saling konsisten dan bebas dari kredensial asli. |
+| **Proses & kontribusi kelompok** | 15% | **Terverifikasi.** Seluruh proses, pengujian lokal, kendala, dan log penggunaan AI tercatat jujur di [`JURNAL.md`](JURNAL.md); tidak ada file `.env` yang ikut terlacak Git. |
